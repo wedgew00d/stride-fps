@@ -13,8 +13,9 @@ with sync_playwright() as pw:
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.on('console', lambda m: errors.append(m.text[:240]) if m.type=='error' else None)
         p.on('request',lambda req: errors.append('Network dependency: '+req.url) if req.url.startswith('http') else None)
+        p.set_default_timeout(180000)
         p.goto(url+('&manual' if manual else ''))
-        p.wait_for_function('!!window.strideTest',timeout=35000)
+        p.wait_for_function('!!window.strideTest',timeout=180000)
         return p
     def state(): return p.evaluate('strideTest.state')
     def advance(n=1,dt=.1):

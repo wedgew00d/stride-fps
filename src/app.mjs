@@ -11,6 +11,8 @@ import {settings,names} from './settings.mjs'
 import {findClimb} from '../kit/traversal.mjs'
 import {assistTarget,aimCorrection,visibleThroughBoxes} from '../kit/assist.mjs'
 import {climbingHands} from './hands.mjs'
+import {createViewmodel} from '../model/viewmodel.mjs'
+import {createStudio} from '../studio/index.mjs'
 import {course,race,checkpoints,freshRun,START,WALL,CLOSE} from './course.mjs'
 import {createArsenal} from '../kit/arsenal.mjs'
 import {autopilot} from './demo.mjs'
@@ -30,9 +32,10 @@ async function app(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.046,459)
   const {solid,world}=course()
   const wind=alpine(scene,renderer,touch),ambient=range(scene,solid)
-  const weapon=instrument(),hands=climbingHands(),audio=synth(),plates=targets(scene,world)
+  const weapon=createViewmodel(),audio=synth(),plates=targets(scene,world)
   const gear=createArsenal(),impacts=[]
   const debug=new URLSearchParams(location.search).has('test')
+  let studio,legacy,hands,compare=false,free=false,resumeAfterStudio=false
   let playing=false,showing=false,hidden=false,previousZ=16,lastTime=0,elapsed=0,hold=0
   let s,v,run,hits,hitTime,toastTime=0,finished=0
   let assist=null,manual=0,nearby=null,practice=false
@@ -41,8 +44,8 @@ async function app(){
   const lowBtn=document.querySelector('[data-act=low]')
   const aimBtn=document.querySelector('[data-act=aim]')
   let frameCount=0,frameSum=0,resizeNeeded=true,invalidated=true,suspended=false
-  const active=()=>playing&&!showing
-  const menu=()=>!$('menu').hidden
+  const active=()=>playing&&!showing&&!studio?.active
+  const menu=()=>!$('menu').hidden||!!studio?.active
   const input=browserInput({canvas,touchPanel:$('touch'),stick:$('stick'),active,menu,start:play,pause:pause,action,settings:opts,getBody:()=>s,
     turn(dx,dy){
       manual+=Math.hypot(dx,dy)
@@ -154,7 +157,7 @@ async function app(){
       ui();toast('正面の壁に近づいて '+(input.device==='touch'?'「登る」':input.device==='pad'?'L1':'E'),1.25)
     }
     if(key==='reset'){if(showing){showing=false;playing=false;ui()}reset()}
-    if(key==='weapon'){config.weapon();gear.update(0,false);invalidated=true}
+    if(key==='weapon'){free=false;config.weapon();gear.update(0,false);invalidated=true}
     if(key==='hud'&&playing){hidden=!hidden;ui()}
     if(key==='demo')demo()
     if(key==='locked'&&$('toast').textContent.includes('ドラッグ'))toast('',0)
@@ -317,7 +320,7 @@ async function app(){
     camera.updateMatrixWorld()
     for(const e of impacts){
       const melee=e.type==='strike'
-      if(!melee){weapon.fire();audio.event(e.slot?'pistol':'shot')}
+      if(!melee){weapon.fire();if(compare)legacy?.fire();audio.event(e.slot?'pistol':'shot')}
       if(melee?plates.melee(eye):plates.fire(camera)){
         hitTime=.17;hits++;audio.event('hit')
         if(melee)audio.event('punch')
@@ -327,16 +330,53 @@ async function app(){
     impacts.length=0
     renderer.clear()
     renderer.render(scene,camera)
-    if(s.climb)hands(renderer,camera,s,config.tune)
-    if(opts.weapon)weapon.draw(renderer,s,v,eye,dt,camera.aspect,elapsed,opts.motion*.01,gear.state)
+    if(compare){
+      if(s.climb)(hands??=climbingHands())(renderer,camera,s,config.tune)
+      if(opts.weapon)(legacy??=instrument()).draw(renderer,s,v,eye,dt,camera.aspect,elapsed,opts.motion*.01,gear.state)
+    }else if(opts.weapon||s.climb||free)weapon.draw(renderer,s,v,eye,dt,camera.aspect,elapsed,opts.motion*.01,gear.state,camera,world,config.tune.radius,opts.weapon?'armed':'relax')
+    $('revision').hidden=!compare
     updateHud()
     invalidated=false
   }
+  function openStudio(){
+    if(studio?.active)return
+    if(showing){reset();showing=false}
+    resumeAfterStudio=playing
+    playing=false;input.clear();input.unlock();gear.clearInput();audio.update(0,0,false)
+    $('menu').hidden=true
+    studio??=createStudio({renderer,weapon,legacyHands:climbingHands,legacy:()=>legacy??=instrument(),onExit(){
+      resizeNeeded=true;invalidated=true;lastTime=0
+      if(resumeAfterStudio)play();else{playing=false;ui()}
+    }})
+    studio.open(gear.state.slot)
+  }
+  function handsMode(){
+    if(opts.weapon){config.weapon();free=true;compare=false;gear.update(0,false);toast('非武装　/　B で装備')}
+    else{free=false;config.weapon();toast('武器を装備')}
+    invalidated=true
+  }
+  document.querySelectorAll('[data-studio]').forEach(b=>b.onclick=openStudio)
+  $('freeHands').onclick=()=>{handsMode();play()}
+  window.addEventListener('keydown',e=>{
+    if(studio?.active){
+      if(!['Tab','ShiftLeft','ShiftRight'].includes(e.code))e.stopImmediatePropagation()
+      studio.key(e)
+      return
+    }
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
+    if(e.code==='KeyM'){e.preventDefault();openStudio()}
+    if(!menu()&&!showing&&e.code==='KeyB')handsMode()
+    if(!menu()&&!showing&&e.code==='KeyN'&&opts.weapon){
+      compare=!compare;legacy?.reset();weapon.reset()
+      $('revision').hidden=!compare;invalidated=true
+    }
+  },true)
   function frame(now){
     if(suspended)return
     const delta=lastTime?(now-lastTime)/1000:0
     lastTime=now
     if(resizeNeeded)resize()
+    if(studio?.active){studio.update(Math.min(delta,.12));requestAnimationFrame(frame);return}
     input.poll()
     if(playing||invalidated){
       const dt=clamp(delta,0,.125)
@@ -350,11 +390,12 @@ async function app(){
   }
   reset();resize();ui();draw(0)
   $('boot').hidden=true
+  if(body.hasAttribute('data-direct')||location.hash==='#studio'||new URLSearchParams(location.search).has('studio'))openStudio()
   if(debug){
     // Link-only QA harness, used by the included regression test. No network or input capture.
     window.strideTest={
       get state(){return {gear:gear.state,nearby,assist:assist?assist.angle:null,s:{...s},view:{...v},run:{...run},hits,playing,showing,locked:input.locked(),id:config.id,options:{...opts}}},
-      pause,reset,play:()=>play(false),demo,action,
+      get studio(){return studio},weapon,openStudio,camera,renderer,world,pause,reset,play:()=>play(false),demo,action,
       step(dt){if(resizeNeeded)resize();input.poll();progress(dt);draw(dt)},
       setAim(yaw,pitch){s.yaw=yaw;s.pitch=pitch},
       select(i){config.select(i)}

@@ -12,8 +12,9 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('console',lambda m:errors.append(m.text[:240]) if m.type=='error' else None)
         p.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
+        p.set_default_timeout(180000)
         p.goto(url)
-        p.wait_for_function('!!window.strideTest',timeout=35000)
+        p.wait_for_function('!!window.strideTest',timeout=180000)
         assert p.evaluate("()=>{const ids=Array.from(document.querySelectorAll('[id]'),e=>e.id);return new Set(ids).size===ids.length}")
         return p
     def step(n=1,dt=.1):

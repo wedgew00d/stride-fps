@@ -1,0 +1,26 @@
+# Existing public Pages site, main / (root). The three HTML builds are self-contained.
+exclude:
+  - README.md
+  - KIT.md
+  - NOTES.md
+  - SHA256SUMS
+  - THREE-LICENSE.txt
+  - build.mjs
+  - package.json
+  - package-lock.json
+  - node_modules
+  - dist
+  - fonts
+  - kit
+  - media
+  - model
+  - portable
+  - review
+  - src
+  - studio
+  - tests
+  - verification
+  - examples/controller.mjs
+  - examples/pilot.mjs
+  - examples/prop.mjs
+  - examples/view.mjs

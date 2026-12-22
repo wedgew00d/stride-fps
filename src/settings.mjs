@@ -2,7 +2,7 @@ import {PROFILES,clamp} from '../kit/controller.mjs'
 import {controls} from '../kit/gestures.mjs'
 import {measure} from '../kit/bench.mjs'
 const $=id=>document.getElementById(id)
-const storeKey='stride.human.v030'
+const storeKey='stride.human.v041'
 export const names=Object.keys(PROFILES)
 const comments=[
   'Emberline の基本値を引き継いだ標準型。地上の応答とジャンプの勢いを両立します。',
@@ -29,7 +29,7 @@ const aimSwitch=[['assist','照準中のエイムアシスト']]
 const defaults={...controls,sense:100,touch:100,pad:100,aimScale:68,fov:103,fovGain:6.4,motion:70,volume:38,quality:100,weapon:true,auto:false,invert:false}
 export function settings(changed){
   let saved={}
-  try{saved=JSON.parse(localStorage.getItem(storeKey)||localStorage.getItem('stride.human.v020')||localStorage.getItem('stride.human.v010'))||{}}catch{}
+  try{saved=JSON.parse(localStorage.getItem(storeKey)||localStorage.getItem('stride.human.v040')||localStorage.getItem('stride.human.v030')||localStorage.getItem('stride.human.v020')||localStorage.getItem('stride.human.v010'))||{}}catch{}
   let id=names.includes(saved.id)?saved.id:'FLOW'
   const profiles={},options={...defaults}
   function bounds(name){
@@ -133,9 +133,9 @@ export function settings(changed){
     views();persist();changed('quality')
   }
   $('save').onclick=()=>{
-    const content=JSON.stringify({version:'0.3.0',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
+    const content=JSON.stringify({version:'0.4.1',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
     const a=document.createElement('a')
-    a.download='Stride-'+id+'-v030.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
+    a.download='Stride-'+id+'-v041.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
   refresh();views()

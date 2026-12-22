@@ -1,6 +1,8 @@
 node_modules/
 *.mp4
 !media/Stride-v030.mp4
+!media/Stride-v041-Compare.mp4
 *.log
 .DS_Store
 __pycache__/
+review/

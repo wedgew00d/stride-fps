@@ -1,0 +1,97 @@
+✔ KeyW double press runs, release gap and second pair slide in the same direction (9.775365ms)
+✔ KeyS double press runs, release gap and second pair slide in the same direction (3.335579ms)
+✔ KeyD double press runs, release gap and second pair slide in the same direction (4.942453ms)
+✔ KeyA double press runs, release gap and second pair slide in the same direction (1.514259ms)
+✔ W held during D,D yields a rightward slide without residual forward drift (7.016415ms)
+✔ ignore key repeat, mismatched keys, slow pairs, disabled pairs and expired running state (0.420589ms)
+✔ two pairs between display updates produce one sprint and one buffered slide (3.1873ms)
+✔ tap C at rest toggles, even across a frame shorter than one fixed step (2.197614ms)
+✔ a short crouch at 0, 83 and 225 ms into a run is enough for a full slide on every profile (52.483013ms)
+✔ a second C cancels slide or pending request, a beam prevents unsafe standing (1.091657ms)
+✔ toggle by default on all devices and explicit hold option for both actions (0.861708ms)
+✔ assist checks angle, range, enabled and hit flags, occlusion and closest candidate (0.720611ms)
+✔ assist strength, angular wrap, intentional flicks, hip fire and near-centre convergence (1.253385ms)
+✔ two independent E presses climb the front faces to 2.05 m and 4.20 m (11.64023ms)
+✔ 4.20 m side climb and roof access through the rail opening (4.823308ms)
+✔ climb requires a clear facing edge, the correct tag, safe ceiling and reachable top (1.604451ms)
+✔ E can be queued approaching a box, and a new obstacle interrupts without clipping (4.061617ms)
+✔ high-level factory loads a JSON profile and keeps independent body state (16.406844ms)
+✔ presentation can be sampled many times, movement events still occur only once (3.228831ms)
+✔ missing world or invalid tuning fails explicitly (9.212888ms)
+✔ portable factory exposes a climb prompt and supports an interact press shorter than one tick (3.172559ms)
+✔ portable assist obeys ADS, visibility, target state and manual turn priority (1.65856ms)
+✔ CORE airborne slide changes horizontal speed, not the arc, landing tick or head height abruptly (36.459733ms)
+✔ SNAP airborne slide changes horizontal speed, not the arc, landing tick or head height abruptly (14.198965ms)
+✔ FLOW airborne slide changes horizontal speed, not the arc, landing tick or head height abruptly (20.491645ms)
+✔ a jump buffered during the slide takes off with full horizontal speed, then rearms the air move (2.910423ms)
+✔ one forward launch per flight including simultaneous jump and crouch, no repeat stacking (1.240366ms)
+✔ air steering honors the explicit slide direction, zero tuning preserves the older crouch (9.229051ms)
+✔ showcase FLOW air slide goes under the beam and a second one clears the jump gate (19.038637ms)
+✔ upper deck airborne slide cannot carry the player out of the arena (2.411909ms)
+✔ held primary fires automatically, changes only the active magazine, and auto-reloads empty (5.56527ms)
+✔ pistol is semiautomatic and each slot retains its own count across switches and reloads (5.417633ms)
+✔ reload interrupt before and after insertion retains the correct ammo, and strike occurs once (0.776603ms)
+✔ climbing clears pending attacks and no shot or punch leaks into the landing (0.241375ms)
+✔ short trigger edge survives a render frame with no physics; a late melee input queues a swap (0.239303ms)
+✔ nearby strikes choose a single visible target inside the arc and respect obstructions (1.184733ms)
+✔ 0.3.0 portable API preserved and movement has no Three.js dependency (3.823737ms)
+✔ CORE replays 1,200 original frames with weapons, inputs and camera (153.635377ms)
+✔ SNAP replays 1,200 original frames with weapons, inputs and camera (52.08653ms)
+✔ FLOW replays 1,200 original frames with weapons, inputs and camera (29.233148ms)
+✔ no firearm required for gloves, props or cockpit (458.228906ms)
+✔ one glove without an arm, custom hand and receiver factories, guns without arms (1229.305638ms)
+✔ close wall and portrait sweeps: no detached wrist at default grip offsets (675.868991ms)
+✔ driver hand-off consumes pending commands without resetting ammunition (1.10117ms)
+✔ reproducible profile benchmarks and an independent config (52.041147ms)
+✔ same held inputs and jump edge at 24/30/60/75/90/120/144/240 Hz (66.952647ms)
+✔ diagonal is normalized, analog magnitude is kept, aim cancels sprint (1.531975ms)
+✔ mouse deltas apply immediately without dt, look changes do not steer a ballistic jump (0.687111ms)
+✔ variable FOV, view motion, aspect and view sampling do not write the controller (10.014267ms)
+✔ a substep jump is kept and consumed once, large dt is bounded (0.715122ms)
+✔ jump at the edge, expiry after walking off, and no extra mid-air jump (0.7611ms)
+✔ early jump/slide near the ground and long-held crouch (2.136234ms)
+✔ late crouch release and jump below the low beam do not push eye through concrete (2.168912ms)
+✔ wall preserves the tangent, not the inward component (1.029355ms)
+✔ stair height, step limit and head clearance during a step (3.722718ms)
+✔ ten steps up and down cause no false landing or missed tread (2.525606ms)
+✔ ceiling clamps an upward jump without teleporting (0.845264ms)
+✔ an ordered timed run completes on all three profiles including an actual slide and jump (6.618129ms)
+✔ cannot earn the finish by bypassing a gate (0.194656ms)
+✔ arbitrary movement stays finite and clear of obstacles after each tick (234.52649ms)
+Full inventory excluding labels/glass/flash 166080
+{
+  slot: 0,
+  num: 3818,
+  max: 1.6711069443220838e-16,
+  turn: 16.85330085869001,
+  wrist: 66.55794176624757,
+  maxStep: 0.08802872449335847
+}
+{
+  slot: 1,
+  num: 3772,
+  max: 1.6653345369377348e-16,
+  turn: 16.85330085869001,
+  wrist: 71.66528182542184,
+  maxStep: 0.08802872449335847
+}
+✔ all pieces have finite positions, normals, indices and independent material channels (219.627059ms)
+✔ 120 Hz pose sweep, slot 0 • rigid bone lengths, poles and reachable goals (184.94404ms)
+✔ 120 Hz pose sweep, slot 1 • rigid bone lengths, poles and reachable goals (110.368932ms)
+✔ full ADS stays on optical axis over recoil, all aspect ratios and pose offsets (2.804537ms)
+✔ magazine, ammunition, charging handle, strike and swap follow gameplay ticks (4.747747ms)
+✔ reload interrupt resets motion without granting a cancelled mag (2.809554ms)
+✔ five articulated chains per hand, preset isolation and individual finger offset (1.556371ms)
+✔ primary tangencies and SR support pads stay around the nominal 34 mm grips (5.438002ms)
+✔ IK/FK interpolation conserves lengths including unreachable, singular and near targets (0.807568ms)
+✔ world projection, wall retraction and shadow do not change game state (2.038339ms)
+✔ cockpit sample uses moving sockets, world-space camera and independent pilot scale (176.164776ms)
+✔ JSON pose validates version, clip names, array bounds and control ranges (1.503162ms)
+ℹ tests 72
+ℹ suites 0
+ℹ pass 72
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2707.814121

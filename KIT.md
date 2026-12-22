@@ -1,0 +1,117 @@
+# STRIDE v0.4.1　移植ガイド
+
+## 何を持っていくか
+
+一番小さな動作確認は `node examples/controller.mjs`。ブラウザの最小構成は `examples/Stride-v041-Minimal.html` を開き、`1` 武装、`2` 両腕、`3` 操縦桿、`4` ハンドライトを切り替える。視点固定の組み込み例で、`WASD`、`Shift`、`C`、`Space`、左右クリック、`R`、`Q`、`F` を試せる。ここでの数字キーは試験場と異なる。ライトは手元の小物への追従例で、ワールドの床を照らす描画は含まない。
+
+| 機能 | 必要な入口 | ホストの担当 |
+| --- | --- | --- |
+| Human FPS Controller | `portable/Stride-v041.mjs` または `kit/index.mjs` | 衝突、入力、時間、カメラ |
+| 武器の状態と判定タイミング | `kit/arsenal.mjs` の `createArsenal` | 発射・近接イベントからワールドで命中を判定 |
+| 任意の手元描画 | `portable/Stride-Arms-v041.mjs` または `model/index.mjs` | Three.js 0.170.0 をホストと一つに統一 |
+| First-Person Arms / Arm IK | `model/arms.mjs`、`model/ik.mjs` | 肩・手首目標・肘の向き。単体 IK に DOM は不要 |
+| Hand Rig / Finger Pose | `model/hand.mjs`、`model/fingers.mjs` | 手首の姿勢とプリセット、指の補正 |
+| 武器・機構・表面 | `model/weapons.mjs`、`model/shapes.mjs`、`model/surfaces.mjs` | 工場関数とソケット、素材プロファイル |
+| Weapon Animation / Viewmodel Camera | `model/animation.mjs`、`model/viewmodel.mjs` | ロジックの結果、ワールドカメラ、描画順 |
+| Interaction | `model/interaction.mjs`、`kit/traversal.mjs` | 掴む対象と移動可能な経路、接触の開始と終了 |
+| VFX / Audio | `model/vfx.mjs`、`src/sound.mjs` | 銃口、発射イベント、ユーザー操作後の音声開始 |
+| Model & Motion Studio | `studio/index.mjs`、`clips.mjs`、`panel.mjs`、`viewport.mjs`、`studio.css` | 専用画面での入力所有と描画。旧版比較は任意 |
+
+`kit` は Three.js と DOM の初期化を行わない。単一ファイルだけなら `portable/Stride-v041.mjs` をコピーする。ソース版とバンドル版はどちらか一方を選ぶ。腕を使う際はホストのバンドラーで `three` を解決する。配布 HTML では依存を埋め込んでいる。ソースの import を直接 `file:` で動かす必要はない。
+
+## 1　人間の移動だけ
+
+```js
+import {createHumanFPS, flatWorld, STEP} from './portable/Stride-v041.mjs'
+const pilot = createHumanFPS(flatWorld(), {name:'FLOW'})
+pilot.update({forward:1, run:true}, STEP)
+const eye = pilot.camera(16/9)
+```
+
+引数省略時は互換性のため CORE。`pilot.body` は足元、`pilot.view` は補間用内部状態の参照、`pilot.camera(aspect)` は描画用サンプル。`view` は読み取り専用として扱う。`reset` 後は参照を取り直す。単位は m、秒、rad、右手系で Y 上、視線 −Z。正の入力 yaw が右旋回なので Three の Y 回転はマイナスを使う。入力を実時間で1回集めて `update` に渡す。移動、カメラ、銃に別々の固定更新ループを持たせない。
+
+## 2　既存のシーンへ銃と手元を追加
+
+以下の `render` はシーン・レンダラー・ワールドカメラを持つホスト向け。`cmd` は `forward, right, aim, run, lowTap, jump, interact, shot, fire, reload, swap, melee` など。`resolve` はワールド側の命中処理を受け取る。動作する全体例は `examples/view.mjs` にある。
+
+```js
+import {createHumanFPS, createArsenal, STEP} from './kit/index.mjs'
+import {createViewmodel} from './model/index.mjs'
+import {synth} from './src/sound.mjs'
+
+export function mount(world, scene, renderer, camera, resolve) {
+  const pilot = createHumanFPS(world, {name:'FLOW'})
+  const gear = createArsenal(), hands = createViewmodel(), audio = synth()
+  renderer.autoClear = false
+  let clock = 0
+  function render(cmd, dt) {
+    dt = Math.min(.125, dt)
+    clock += dt
+    gear.queue(cmd)
+    const strikes = []
+    pilot.update({...cmd, aim:cmd.aim && gear.state.action==='ready'}, dt, body => {
+      for (const e of gear.update(STEP, !body.climb)) {
+        if (e.type==='shot' || e.type==='strike') strikes.push(e)
+        if (e.type==='shot') hands.fire()
+        audio.event(e.type==='shot' && e.slot ? 'pistol' : e.type)
+      }
+    })
+    // 必要ならここで pilot.assist(targets, dt, canSee) を1回だけ呼ぶ
+    const eye = pilot.camera(camera.aspect)
+    camera.position.set(eye.x, eye.y, eye.z)
+    camera.rotation.set(eye.pitch, -eye.yaw, eye.roll, 'YXZ')
+    camera.fov = eye.fov
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    for (const e of strikes) resolve(e, eye, camera)
+    renderer.clear()
+    renderer.render(scene, camera)
+    hands.draw(renderer, pilot.body, pilot.view, eye, dt, camera.aspect,
+      clock, .7, gear.state, camera, world, pilot.tune.radius, 'armed')
+  }
+  return {pilot, gear, hands, render, startAudio:()=>audio.start()}
+}
+```
+
+`startAudio` はクリックなどで呼ぶ。SFX の音量・滑走音・停止時は `audio.update(volume, slide, active)`。`shot` は単発、`fire` は継続。`gear.update` のイベントはその回に消費し、入力解除には `gear.clearInput()` を使う。装填、持ち替えとキャンセルは `gear.state` に従う。`hands.fire()` は表示用で、弾を減らしたり弾道を発生させたりしない。`hands.dispose()` は専有するマテリアルや環境テクスチャも破棄する。共有リソースがある場合はホストで寿命を管理する。
+
+## 3　手首・指だけ、または両腕だけ
+
+```js
+import * as T from 'three'
+import {createSurfaces, createHand, createArms, fingerPose, gripTarget,
+        freeHand, blendTarget} from './model/index.mjs'
+const space = new T.Scene()
+const material = createSurfaces({accent:'#67c6cb', cloth:'#333d45'})
+const glove = createHand(space, material, 1)
+const pose = fingerPose('stick')
+pose[1][1] -= 12
+glove.pose(pose)
+glove.root.visible = false
+const arms = createArms(space, material)
+const seat = new T.Object3D()
+seat.position.set(.16, -.12, -.46)
+const reach = gripTarget(seat, 1, 'stick')
+arms.right.solve(blendTarget(freeHand(1, 'open'), reach, .85), {
+  weight:1, pole:new T.Vector3(.47,-1,.22)
+})
+arms.left.solve(freeHand(-1, 'relax'))
+```
+
+- 左は −1、右は +1。手のローカル −Z は指先、+Y は人差し指側、右手の +X は手の甲。`hand.digits[i].joints[0..2]` が関節、`tip` は指腹、`hand.contact` は掌。親指、人差し指、中指、薬指、小指の順で、各行に3つの曲げ角と開き角を度で渡す。親指は対立・MCP・IP・挙上。`fingerPose` は複製を返す。
+- `arm.solve({pos,rot,pose}, options)` は肩から手首を解く。`pos` は手首の絶対位置、`rot` は Quaternion。`weight=1` で IK、0 で FK の骨方向を使う。`fk` は上腕と前腕の方向ベクトル2本。`pole` は肘を向けたい方向。`arm.roll` は前腕の捻りを rad で加算。手首の向きと指は目標から独立して指定できる。`arm.state.error` の単位は m。
+- グリップ中心を渡すときは `gripTarget` を使う。手首基準の行列を持つときは `worldTarget(matrix, camera, pose)`。親のスケールを除き、モデル用シーンとソケットの基準座標を揃える。描画用の手元空間へ変換済みのものを再度変換しない。
+- `createArms(scene,surface,handFactory)` の手袋を差し替える場合は `(parent,surface,side) => hand` を実装する。`root, pose, digits, contact` と指の節点名を保つ。配色だけなら `surface.setAccent(hex)`、`surface.setCloth(hex)`。
+- `createViewmodel({weapons:[]})` で銃を生成せず手を出せる。`createViewmodel({arms:false})` は武器単体。銃も操縦桿も不要なら `createArms` や `createHand` を直接使う。`examples/prop.mjs` は右手の小物が動いた後に手首目標を作る例。
+
+## 4　操縦桿と搭乗時の受け渡し
+
+`examples/pilot.mjs` の `cabinHands(viewScene)` は更新関数を返す。`update(camera, {left, right}, weight)` にワールド空間のグリップ中心2個を渡し、weight を 0 → 1 → 0 と動かす。ソケットの +Y がグリップ軸、機首方向が −Z。ホスト側でカメラと操縦桿の行列を先に確定する。ワールドと重ねる場合はカメラと同じ投影、単位、深度を使う。
+
+Mecha Action Lab v0.1.0 は 1 H = 18 m。`heightToMetres` は機体側からの境界で一度使う。腕や操縦桿を18倍しない。乗り換え時は徒歩側の入力を停止し、`transferPilot(session, machineDriver, keyboard, arsenal)` で押下を解放して `session.setDriver` へ渡す。明示した `session.step(input)` がドライバーより優先されるため、同じ入力を両方に送らない。降機時は着地空間を検証し、機体の入力所有を戻して徒歩を再開する。今回のサンプルは受け渡し境界の検証まで。機体・ハッチ・座席の実装は含まない。
+
+## 5　新しい装備と Studio
+
+`createViewmodel({weapons:[factoryA,factoryB]})` で既存の2枠を入れ替えられる。各関数は `(scene,surfaces)` から `root, main, front, sight, muzzle, well, mag, magSeat, action, trigger, pistol` を返す。`main/front` は把持中心、`sight` は光軸、`well` は挿入原点、`magSeat` は動く弾倉の子。文字盤の `readout(n)` は任意。`model/shapes.mjs` の生成関数の寸法は mm で入力し、オブジェクトの transform は m。3枠以上や異なる装填機構には `WEAPONS` と `model/animation.mjs` の拡張が必要。現在は2枠の固定仕様。
+
+Studio は `studio/index.mjs` の `createStudio({renderer,weapon,onExit})` を単一の専用ページまたは iframe から使う。`studio/studio.css` を読み込み、canvas を body 直下の `#scene` に置く。試験場版の `src/ui.css` に基本のフォントと色変数がある。`open(0)`、毎フレーム `update(dt)`、キー入力時 `key(event)`。`selectClip('reload')`、`scrub(140)`、`look('left')`、`render()` で挿入時点を表示。`restore(JSON.stringify(studio.state))` は v0.4.1 用。終了時はホストの描画サイズ・入力所有を復帰させる。旧版比較を追加する場合は `legacy` に同じ instrument を返す関数、`legacyHands` に climbingHands の工場関数を渡す。試験場から分離したい場合は `examples/Stride-v041-Studio.html` をそのまま単独で使える。

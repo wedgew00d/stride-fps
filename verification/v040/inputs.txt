@@ -1,0 +1,7 @@
+Chromium 158.0.8127.0
+Toggle ADS + crouch, W,W then D,D, short C during acceleration OK
+Visible-target assist and hit, hip fire, narrower cutoff, hold mode, reload and restore OK
+Keyboard 4 and E twice, prompts and 4.2 m top OK
+Simulated pad L2 / circle toggles and L1 climb OK
+Touch toggle, practice route, contextual climb and release OK
+No console errors or external requests.

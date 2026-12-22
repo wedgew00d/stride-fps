@@ -245,3 +245,7 @@ dl{display:grid;grid-template-columns:1fr 1.2fr;font-size:12px;line-height:2.35}
 #reset kbd{font-size:10px}
 #race.elevation .chrono{min-width:120px;justify-content:center}
 #race.practice .chrono::before{display:none}
+#revision{position:fixed;top:18%;left:var(--in);font:700 16px var(--mono);background:#101b25dc;border-left:3px solid var(--hot);padding:8px 16px}
+#modelEntry,.studioLink{font:700 16px var(--mono);letter-spacing:.065em;background:#10202eea;color:#e5f5ff;padding:9px 18px;border:1px solid #c1ffff66;border-radius:4px}
+#modelEntry kbd{color:var(--ice);margin:0}.studioLink{font:700 13px Arial,sans-serif}
+#modelEntry:hover,.studioLink:hover{border-color:var(--ice);color:var(--ice)}

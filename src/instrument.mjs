@@ -153,7 +153,8 @@ export function instrument(){
   }),transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
   sprite.position.set(0,.02,-1.018);rig.add(sprite)
   let kick=0,glow=0,swayX=0,swayY=0,lastYaw,lastPitch
-  function draw(renderer,s,v,eye,dt,aspect,time,amount,state){
+  function draw(renderer,s,v,eye,dt,aspect,time,amount,state,sample){
+    if(sample){kick=sample.kick;glow=sample.glow;cam.fov=sample.fov??58;cam.updateProjectionMatrix()}else if(cam.fov!==58){cam.fov=58;cam.updateProjectionMatrix()}
     if(cam.aspect!==aspect){cam.aspect=aspect;cam.updateProjectionMatrix()}
     const ads=v.ads,loose=1-ads,p=eye.phase,m=eye.weight*loose
     const run=v.fast*loose, lean=v.lean*loose

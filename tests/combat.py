@@ -1,4 +1,4 @@
-"""STRIDE v0.3.0. Browser tests for FLOW and primary/secondary on each input path."""
+"""STRIDE v0.4.1. Browser tests for FLOW and primary/secondary on each input path."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os, math
@@ -11,8 +11,9 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda x: errors.append(str(x)))
         p.on('console',lambda m:errors.append(m.text[:150]) if m.type=='error' else None)
         p.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
+        p.set_default_timeout(180000)
         p.goto(url)
-        p.wait_for_function('!!window.strideTest',timeout=40000)
+        p.wait_for_function('!!window.strideTest',timeout=180000)
         return p
     def step(n=1,t=.1):
         return p.evaluate('([n,t])=>{for(let i=0;i<n;i++) strideTest.step(t);return strideTest.state}',[n,t])

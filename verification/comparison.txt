@@ -1,0 +1,12 @@
+r0_ matched tick, ADS, climb progress, height and equipment visibility at 32 samples
+before changed pixels at threshold 10/255 [37, 20, 29, 2016, 17, 31, 22, 19, 34, 31, 0, 64, 40, 1, 1]
+final changed pixels at threshold 10/255 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+r1_ matched tick, ADS, climb progress, height and equipment visibility at 32 samples
+before changed pixels at threshold 10/255 [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+final changed pixels at threshold 10/255 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+c matched tick, ADS, climb progress, height and equipment visibility at 30 samples
+before late frames with returning fingertip 8/8
+final late frames with returning fingertip 0/8
+l matched tick, ADS, climb progress, height and equipment visibility at 60 samples
+before late frames with returning fingertip 12/13
+final late frames with returning fingertip 0/13

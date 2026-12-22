@@ -1,0 +1,5 @@
+Chromium 158.0.8127.0
+Lock / no warp / aim / unlock / settings OK
+Both Shift keys, slide jump, drag, targets, HUD, profiles, save, demo and simulated gamepad OK
+Touch: move + look + slide, jump, ADS, portrait, pause OK
+No console errors or external requests.
