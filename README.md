@@ -1,24 +1,35 @@
-# STRIDE v0.4.3　ORBIT & AURORA
+# STRIDE v0.4.4　ORBIT & AURORA
 
 2026-12-22　／　C-T DROP　／　AX-04・SR-17・VX-9
 
-[Kit を取得](dist/STRIDE-v043-Kit.zip)　／　[移植ガイド](KIT.md)　／　[制作と検証](NOTES.md)　／　[C-T の動作映像](media/STRIDE-v043-Motion.mp4)　／　[撮影画像](media/v043/)
+**[試験場でプレイ](https://wedgew00d.github.io/stride-fps/)**　／　[Studio を開く](https://wedgew00d.github.io/stride-fps/#studio)　／　[新旧比較](https://wedgew00d.github.io/stride-fps/compare.html)　／　[LINE 用](https://wedgew00d.github.io/stride-fps/?openExternalBrowser=1)　／　[最小構成を試す](https://wedgew00d.github.io/stride-fps/examples/Stride-v044-Minimal.html)
 
-[試験場](index.html)　／　[Studio](examples/Stride-v043-Studio.html)　／　[最小構成](examples/Stride-v043-Minimal.html)　／　[原画と3Dモデルの比較](compare.html)
+[Kit を取得](dist/STRIDE-v044-Kit.zip)　／　[移植ガイド](KIT.md)　／　[制作と検証](NOTES.md)　／　[v0.4.3 と v0.4.4 の握り・リロード比較](media/STRIDE-v044-Comparison.mp4)　／　[撮影画像](media/v044/)
 
-![STRIDE v0.4.3　SR-17 と左前腕。Studio の C-T 視点](media/v043/STRIDE-v043-SR17.jpg)
+初回は **FLOW**。左クリックで1発撃ち、`R` でマガジンを交換。`Q` で VX-9 に持ち替える。続けて `M` で Studio を開くと、同じ武器を外から観察できる。
+
+[試験場を保存](https://github.com/wedgew00d/stride-fps/raw/refs/heads/main/index.html)　／　[Studio 単体版](examples/Stride-v044-Studio.html)　／　[比較ページの HTML](compare.html)　／　[前回公開した v0.4.1 の記録](https://github.com/wedgew00d/stride-fps/blob/15b80e13bdc56ff5ea87ca063ea7716520ea14b2/NOTES.md)
+
+![STRIDE v0.4.4　SR-17 と左前腕。Studio の C-T 視点](media/v044/STRIDE-v044-SR17.jpg)
+
+## リロードと VX-9 の握りを確認する
+
+- 両銃ともマガジンを下へ抜き、左手がフレームを出たところで持ち替える。戻りは引き抜きより内側を通り、差し込むと両手が元の握りに戻る。FLOW の移動、装填時間、残弾を更新するタイミングは v0.4.3 と同じ。
+- `M` で Studio を開く。初期状態で `Q` を押して VX-9 に切り替え、「握りを確認」からドラッグすると左手の親指と反対側の4本を観察できる。`T` で C-T 視点、`R` でリロードを先頭から再生。Studio では空撃ちの準備は不要。
+- 「抜く」「画面下」「差し込み」で対応する途中の姿勢に停止。画面下で外部視点にすると、左手が弾倉を持ち替える場所が分かる。コマごとに両手を確認するなら Shift＋左右キー。
+- [VX-9 の両手](media/v044/STRIDE-v044-VX9-Hands.jpg)　／　[指先側](media/v044/STRIDE-v044-VX9-Wrap.jpg)　／　[SR-17 交換時の外部視点](media/v044/STRIDE-v044-SR17-Carry.jpg)
 
 ## 手元を見る
 
 Studio で `H` を押して画面を広げ、`Q` で SR-17 と VX-9 を切り替える。もう一度 `H` でパネルへ。銃の側面、前腕の「04」、左手の支え方は「左手」「銃」「外部」で確認できる。C-T と白色照明の組み合わせでは、採用画をもとに作った甲板の静止背景を表示。腕、武器、レンズ、残弾表示は3Dシーンで動く。試験場の「ALPINE」ではコースの見通しを優先して構えを下げている。
 
-![STRIDE v0.4.3　VX-9 の構え。サイト直下の表示は実際の残弾数](media/v043/STRIDE-v043-VX9.jpg)
+![STRIDE v0.4.4　VX-9 の構え。サイト直下の表示は実際の残弾数](media/v044/STRIDE-v044-VX9.jpg)
 
-[試験場での構え](media/v043/STRIDE-v043-Range.jpg)　／　[SR-17](media/v043/STRIDE-v043-Rifle.jpg)　／　[VX-9](media/v043/STRIDE-v043-Sidearm.jpg)　／　[掌](media/v043/STRIDE-v043-Palm.jpg)　／　[操縦桿](media/v043/STRIDE-v043-Flight.jpg)　／　[画像一覧](media/v043/)
+[試験場での構え](media/v044/STRIDE-v044-Range.jpg)　／　[SR-17](media/v044/STRIDE-v044-Rifle.jpg)　／　[VX-9](media/v044/STRIDE-v044-Sidearm.jpg)　／　[掌](media/v044/STRIDE-v044-Palm.jpg)　／　[操縦桿](media/v044/STRIDE-v044-Flight.jpg)　／　[画像一覧](media/v044/)
 
 ## まず触ってみる
 
-試験場は `index.html`、配布用の名前は `STRIDE-v043-ORBIT-AURORA.html`。ファイルをローカルに保存し、WebGL 2 が使えるブラウザで直接開く。3D データ、フォント、音源生成、比較用の旧モデルを内蔵し、起動時に GitHub や CDN へ接続しない。Studio 直行版からも試験場へ戻れる。
+試験場は `index.html`、配布用の名前は `STRIDE-v044-ORBIT-AURORA.html`。ファイルをローカルに保存し、WebGL 2 が使えるブラウザで直接開く。3D データ、フォント、音源生成、比較用の旧モデルを内蔵し、起動時に GitHub や CDN へ接続しない。Studio 直行版からも試験場へ戻れる。
 
 1. 画面をクリックして開始。FLOW で `W + Shift → Space → C` と入力し、空中の前進と着地を確認。`T` で中央レーンのお手本が再生される。
 2. `N` で v0.3.0 の手元と交互に比較。右クリックで ADS、射撃後に `R` でリロード。`Q` で VX-9 に切り替え、スライドと左手の包み方を見る。
@@ -138,7 +149,7 @@ Studio で `H` を押して画面を広げ、`Q` で SR-17 と VX-9 を切り替
 単位は m・秒・rad。右手系、Y 上向き、yaw 0 は −Z、正の yaw は右旋回、正の pitch は上向き。原点は両足の中央。接地した状態で開始する場合は床の上面に y を合わせる。空中開始は `grounded:false`。
 
 ```js
-import { createHumanFPS, boxWorld } from './portable/Stride-v043.mjs'
+import { createHumanFPS, boxWorld } from './portable/Stride-v044.mjs'
 
 const world = boxWorld()
 world.add(0, -0.5, 0, 40, 1, 80, 'stone') // 中心 XYZ と幅、高さ、奥行き
@@ -189,7 +200,7 @@ function frame(dtSeconds, input, camera, targets = []) {
 ブラウザ入力をそのまま流用する場合は `browserInput` に `settings: player.options` と `getBody: () => player.body` を渡す。`poll()` のあとに `player.update(adapter.read(dt), dt)` を1回呼ぶ。右スティックなどの旋回は `turn` コールバックで照準倍率を掛けて `player.look` に渡す。イベント処理を自作する場合も判定部分だけ再利用できる。
 
 ```js
-import { movementKeys, buttonState } from './portable/Stride-v043.mjs'
+import { movementKeys, buttonState } from './portable/Stride-v044.mjs'
 const keys = movementKeys(player.options)
 const buttons = buttonState(player.options)
 
@@ -212,7 +223,7 @@ function readFrame(dt, now, jump, interact) {
 `createArsenal()` はプレイヤーごとに1つ生成する。`createHumanFPS` と独立しているため、探索用の作品は武器処理を省略できる。試験場の初回は FLOW、移植APIの引数省略時は既存の CORE を維持した。FLOW で作るには `{name: 'FLOW'}` を渡す。
 
 ```js
-import { createArsenal, STEP, meleeTarget } from './portable/Stride-v043.mjs'
+import { createArsenal, STEP, meleeTarget } from './portable/Stride-v044.mjs'
 const arsenal = createArsenal()
 
 // 移動だけの frame() の代わりに、入力を同じ固定ステップで更新する
@@ -261,10 +272,10 @@ npm run build
 npm test
 node examples/controller.mjs
 node examples/verify.mjs
-node tests/compare.mjs
+node tests/compare.mjs compare.html
 ```
 
-`build.mjs` が本体、Studio 直行版、最小例、portable の移動・描画モジュールを生成する。フロントエンドの再ビルドには同梱の `model/ct-*.mjs` を使う。`tests/compare.mjs` は同梱の画像から `STRIDE-v043-Compare.html` を組み直す。採用画と実装、試験場の新旧、武器の主観と側面をドラッグで比較できる。採用画と Studio の姿勢と照明には差がある。画像に変形や位置合わせは加えていない。
+`build.mjs` が本体、Studio 直行版、最小例、portable の移動・描画モジュールを生成する。フロントエンドの再ビルドには同梱の `model/ct-*.mjs` を使う。`tests/compare.mjs` は同梱の画像から `compare.html` を組み直す（出力先を省略した場合のファイル名は `STRIDE-v044-Compare.html`）。v0.4.3 と v0.4.4 を同じ視点、同じ時刻で撮影。ドラッグで VX-9 主観、左手の拡大、両銃の交換動作を比較できる。ゲーム内の N は v0.3.0 の表示に切り替わる。
 
 ### 造形を編集する場合
 
@@ -280,7 +291,7 @@ npm test
 
 ### ブラウザ検証と再撮影
 
-Python 3、Playwright、Pillow、NumPy と Chromium を使用。環境変数 `CHROME` で Chromium 実行ファイルを指定できる。動画の作成時は FFmpeg も使用。撮影には新しい出力先を渡す。既存の連番があれば中断地点から再開する。
+Python 3、Playwright、Pillow、NumPy と Chromium を使用。環境変数 `CHROME` で Chromium 実行ファイルを指定できる。動画の作成時は FFmpeg も使用。撮影には新しい出力先を渡す。動画は既存の連番があれば中断地点から再開する。比較用の旧版は開発ソースだけに収録。静止画を撮り直したら各版の出力を media の各フォルダへコピーしてから `node tests/compare.mjs compare.html` を再実行する。
 
 ```sh
 python tests/browser.py
@@ -288,8 +299,13 @@ python tests/inputs.py
 python tests/combat.py
 python tests/studio.py
 python tests/focus.py
-python tests/compare.py
-python tests/reel.py takes/v043
+python tests/compare.py compare.html
+python tests/reel.py takes/v044
+python tests/range-reload.py takes/v044
+python tests/old-stills.py takes/v043
+python tests/double.py old tests/fixtures/Stride-v043.html takes/compare
+python tests/double.py new index.html takes/compare
+python tests/double.py join . takes/compare
 ```
 
 実行結果と条件は [NOTES.md](NOTES.md) と [verification](verification/) を参照。配布時のファイル照合は展開直後に `sha256sum -c SHA256SUMS` を実行。フォントとライブラリの使用条件は `fonts/OFL.txt`、`art/OFL.txt`、`THREE-LICENSE.txt`、`FFLATE-LICENSE.txt` に収録。

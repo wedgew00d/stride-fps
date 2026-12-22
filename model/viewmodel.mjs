@@ -69,7 +69,12 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
        if(!plan&&recovery)pose=blendTarget(pose,recoveredHand(arm.side),recovery)
        if(edit.grip)pose.pose=edit.grip
        arm.solve(pose,{offsets:edit.offsets,weight:edit.weight,pole:edit.pole})
-       surfaces.u.contacts.value[i].copy(arm.hand.contact.getWorldPosition(V()))
+       arm.hand.contact.getWorldPosition(surfaces.u.contacts.value[i])
+     const ridge=surfaces.u.contactRidge?.value
+     if(ridge){
+       arm.hand.digits[2].joints[1].getWorldPosition(ridge[i])
+       arm.hand.digits[0].tip.getWorldPosition(ridge[2+i])
+     }
      }
    }
    api.targets=poses

@@ -3,6 +3,7 @@ node_modules/
 !media/Stride-v030.mp4
 !media/Stride-v041-Compare.mp4
 !media/STRIDE-v043-Motion.mp4
+!media/STRIDE-v044-Comparison.mp4
 *.log
 .DS_Store
 __pycache__/

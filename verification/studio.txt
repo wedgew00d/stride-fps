@@ -1,5 +1,6 @@
 Chromium 158.0.8127.0
 21 clips, slow motion, pause, step / tick, scrub and synchronized legacy mode OK
+C-T • grip close-up, R, extract / belt / insert scrub, both slots OK
 Mechanical controls, layers, finger offsets, IK, material, light, wire, bones, orbit/pan/zoom OK
 Studio JSON download, full state round trip and invalid input rejection OK
 Unarmed / re-equip, return when idle and resume from play OK

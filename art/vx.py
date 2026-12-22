@@ -1,4 +1,4 @@
-# STRIDE v0.4.3 • offline art source. Run via export.py (Blender).
+# STRIDE v0.4.4 • offline art source. Run via export.py (Blender).
 part=["base"]
 # STRIDE v0.4.2 — static design maquettes, external game silhouettes in abstract art units
 import bpy as B, math,sys,os,random

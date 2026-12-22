@@ -1,4 +1,4 @@
-// STRIDE v0.4.3 • AX-04 ORBIT, elbow space, -Z towards wrist.
+// STRIDE v0.4.4 • AX-04 ORBIT, elbow space, -Z towards wrist.
 import {piece} from './packed.mjs'
 import ax from './ct-ax.mjs'
 import {node,batch} from './shapes.mjs'

@@ -1,3 +1,4 @@
+import {exchangeTime,carryMagazine} from './reload.mjs'
 import * as T from 'three'
 import {V,D} from './shapes.mjs'
 import {WEAPONS} from '../kit/arsenal.mjs'
@@ -5,21 +6,25 @@ import {target,gripTarget,freeHand,blendTarget,climbTarget,ease,band,rot,sat} fr
 import {blendPose} from './fingers.mjs'
 const mix=T.MathUtils.lerp
 // Called after physics. Progress and ammunition are sampled from the authoritative action state.
-export function mechanism(w,state,kick=0,manual={}){
+export function mechanism(w,state,kick=0,manual={},defer=false){
  const {pistol,mag,well,trigger}=w
  const u=state.action==='reload'?state.progress:0,insert=WEAPONS[state.slot].insert
- const drop=manual.mag??band(.235,.403,.47,insert,u)
+ const track=exchangeTime(u,insert)
+ const drop=manual.mag??track.extension
  const rack=manual.slide??Math.max(band(.77,.835,.835,.917,u),kick,pistol&&state.ammo[1]===0&&u<insert?1:0)
  const seat=band(insert-.042,insert,insert,insert+.083,u)
- const grip=band(.056,.212,insert+.009,.88,u)
+ const grip=band(.025,.208,insert+.016,.91,u)
  mag.position.copy(well.position);mag.quaternion.copy(well.quaternion)
- mag.translateY(-(pistol?.117:.132)*drop)
- mag.position.x-=.029*drop*drop;mag.position.z+=.028*drop*drop
- mag.rotateZ(-.18*drop*drop)
+ if(manual.mag!=null||w.style!=='C-T'){
+   mag.translateY(-(pistol?.117:.132)*drop)
+   mag.position.x-=.029*drop*drop;mag.position.z+=.028*drop*drop
+   mag.rotateZ(-.18*drop*drop)
+ }else if(!defer)carryMagazine(w,track)
+ w.exchange?.(manual.mag==null&&u>0&&track.t>=.50&&track.t<1)
  w.action.position.z=(pistol?.034:.043)*rack
  trigger.rotation.x=-kick*.30
  w.readout?.(state.ammo[+pistol])
- return {drop,rack,grip,seat}
+ return {drop,rack,grip,seat,track}
 }
 export function weaponPose(w,state,v,eye,o){
  const ads=v.ads,loose=1-ads,p=eye.phase,m=eye.weight*loose,pistol=w.pistol
@@ -32,7 +37,7 @@ export function weaponPose(w,state,v,eye,o){
  const clear=action==='melee'?band(0,.18,.64,1,progress):0
  const swap=action==='swap'?Math.sin(progress*Math.PI)**1.65:0
  const load=action==='reload'?band(0,.215,.76,1,progress):0
- const {drop,grip,seat}=mechanism(w,state,kick,o.manual)
+ const {grip,seat,track}=mechanism(w,state,kick,o.manual,true)
  const near=ease(.81,.27,o.distance)*loose
  const pulse=Math.sin(time*1.95)*.0016*o.motion*loose
  // Studio print framing. Keep live gun sockets, recoil, reload and sight projection.
@@ -49,29 +54,43 @@ export function weaponPose(w,state,v,eye,o){
  r.multiply(recoil)
  pos.z+=kick*(pistol?.029:.024)
  if(ads>0)pos.addScaledVector(w.sight.position.clone().sub(w.sight.position.clone().applyQuaternion(recoil)),ads)
- pos.lerp(V((pistol?.116:.127)-narrow*.066,(pistol?.002:-.023)-drop*.006+seat*.017,pistol?-.463:-.399),load)
- r.slerp(rot(-.061+.04*seat,.70,-.826+.05*drop),load)
+ const lifting=track.belt,press=action==='reload'?band(WEAPONS[state.slot].insert,WEAPONS[state.slot].insert+.048,WEAPONS[state.slot].insert+.053,.818,progress):0
+ const outStroke=band(.235,.309,.325,.452,progress),inStroke=band(WEAPONS[state.slot].insert-.166,WEAPONS[state.slot].insert-.075,WEAPONS[state.slot].insert-.04,WEAPONS[state.slot].insert,progress)
+ const cant=(pistol?-.675:-.739)+.105*lifting-.041*outStroke-.07*inStroke-.025*seat+.036*press
+ const brace=V((pistol?.112:.135)-narrow*.066+.014*lifting+.006*outStroke-.016*inStroke-.008*seat,
+    (pistol?.016:-.006)+.012*lifting+.012*seat-.006*press,(pistol?-.422:-.382)+.032*lifting-.016*inStroke-.009*press)
+ pos.lerp(brace,load)
+ r.slerp(rot(-.046+.056*lifting+.053*seat-.033*press,(pistol?.64:.714)-.064*lifting,cant),load)
  const wall=near*(1-load)*(1-clear)
  pos.z+=.068*wall+.064*Math.max(swap,v.climbing);pos.x+=.014*wall
  pos.y-=.026*wall+.31*swap+.185*clear+.26*v.climbing
  pos.x+=.096*clear
  const angle=rot(-.84*wall-.63*swap-.38*clear-.44*v.climbing,.34*wall,.18*wall+.55*clear-.38*swap)
  r.multiply(angle);g.position.copy(pos);g.quaternion.copy(r);g.updateMatrixWorld()
- const right=gripTarget(w.main,1,pistol?'pistol':'rifle',V(),rot(.26,.12,0))
+ if(o.manual?.mag==null&&action==='reload'&&w.style==='C-T')carryMagazine(w,track)
+ const paired=pistol&&w.style==='C-T'
+ const atGrip=(p,r,name)=>target(p.applyQuaternion(w.main.quaternion).add(w.main.position).applyQuaternion(g.quaternion).add(g.position),g.quaternion.clone().multiply(w.main.quaternion).multiply(r),name)
+ const right=paired?atGrip(V(.0445,-.0227,.0702),rot(.26,.108,.03),'vx'):gripTarget(w.main,1,pistol?'pistol':'rifle',V(),rot(.26,.12,0))
  right.pose[1][0]+=kick*5;right.pose[1][1]+=kick*6
- let left=pistol?gripTarget(w.front,-1,'brace',V(-.028,-.012,-.009),rot(.27,-.745,.02)):
+ let left=paired?atGrip(V(-.0929,-.0302,.0246),rot(.229,-.653,-.087),'wrap'):pistol?gripTarget(w.front,-1,'brace',V(-.028,-.012,-.009),rot(.27,-.745,.02)):
     gripTarget(w.front,-1,'fore',V(0,0,a.support/1000),rot(.14,-.235,0))
  if(!pistol&&w.style==='C-T'){
    const q=g.quaternion
    left=target(w.front.position.clone().add(V(0,0,a.support/1000)).applyQuaternion(q).add(g.position),q.clone().multiply(rot(.052,-1.04,1.56)),'cradle')
  }
  if(grip){
-   const grab=pistol?gripTarget(w.magSeat,-1,'brace',V(-.004,.008,-.007),rot(1.04,-.91,.73)):
+   const grab=w.style==='C-T'?(pistol?
+    gripTarget(w.magSeat,-1,'carry',V(-.003,-.012,-.004),rot(.63,-.60,.18)):
+    gripTarget(w.magSeat,-1,'mag',V(-.009,-.004,-.003),rot(.285,-.32,.085))):
+    pistol?gripTarget(w.magSeat,-1,'brace',V(-.004,.008,-.007),rot(1.04,-.91,.73)):
     gripTarget(w.magSeat,-1,'mag',V(-.002,-.002,-.013),rot(.56,-.51,0))
    left=blendTarget(left,grab,grip)
-   left.pos.y-=.063*Math.sin(grip*Math.PI)
+   left.pos.y-=(pistol?.049:.062)*Math.sin(grip*Math.PI)
    left.pos.x-=.061*Math.sin(grip*Math.PI)
-   left.pose=blendPose(left.pose,'relax',.59*Math.sin(grip*Math.PI))
+   const release=o.manual?.mag==null?track.release:0
+   left.pose=blendPose(left.pose,'relax',.59*Math.sin(grip*Math.PI)+release*.8)
+   left.pos.y+=.014*release
+   left.pos.x-=.019*release
  }
  if(clear){
    const punch=target(V(-.245+.225*jab-.017*Math.sin(progress*Math.PI*2),-.238+.229*jab,-.238-.279*jab),rot(-.17*jab,-.16,-1.02*jab),'fist')

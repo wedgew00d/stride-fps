@@ -1,4 +1,4 @@
-// STRIDE v0.4.3 • tiled micro-surface generator. RG normal, B relief, A wear.
+// STRIDE v0.4.4 • tiled micro-surface generator. RG normal, B relief, A wear.
 import * as T from 'three'
 export function micro(weave){
  const n=512,h=new Float32Array(n*n),texel=new Uint8Array(n*n*4),fade=new Float32Array(h.length)
@@ -11,6 +11,22 @@ export function micro(weave){
    const lay=(Math.sin(a+b)>.0?1:-1)*.23
    h[i]=weave?(Math.cos(a*1.5+lay)*.27+Math.sin(b+lay)*.22+Math.cos((a-b)*.5)*.13+k*.42):k*.44+.034*Math.sin(a*.125+b*2)+.05*Math.cos(a*.125+b*.25)
    fade[i]=noise()*.86
+ }
+ if(weave==='hide'){
+   // Tileable leather grain. F2-F1 gives compressed valleys between irregular islands.
+   const count=64,N=count**2*2,points=Float32Array.from({length:N},()=>.09+noise()*.82)
+   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+     const p=index(x,y),u=x/8+.084*Math.sin(y*.122718),v=y/8+.055*Math.cos(x*.147262)
+     const a=Math.floor(u),b=Math.floor(v)
+     let f=9,d=9
+     for(let j=b-1;j<=b+1;j++)for(let i=a-1;i<=a+1;i++){
+       const q=2*((i&63)+((j&63)<<6)),dx=i+points[q]-u,dy=j+points[q+1]-v,r=dx*dx+dy*dy
+       if(r<f){d=f;f=r}else if(r<d)d=r
+     }
+     const crack=Math.exp(-9.2*(d-f))
+     h[p]=.17-.41*crack-.31*f+.145*(noise()-.5)
+     fade[p]=.28+.3*noise()
+   }
  }
  if(!weave){
    // Sparse scuffs and discontinuous hairlines in batches with a shared direction of travel.

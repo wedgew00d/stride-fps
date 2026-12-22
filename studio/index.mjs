@@ -17,6 +17,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    $(k).value=v
    if($(k+'N'))$(k+'N').textContent=v+u
  }
+ const eventTick=name=>data.findIndex(o=>o.events.includes(name))
  function motion(reset=true){
    const phase=s.tick/(data.length-1||1)
    data=tape(s.clip,s.slot)
@@ -24,6 +25,13 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    else s.tick=sat(phase)*(data.length-1)
    $('seek').max=data.length-1
    $('markers').replaceChildren()
+   if(s.clip==='reload'){
+     const exchange=document.createElement('i')
+     const mid=Math.round((eventTick('magIn')+eventTick('magOut'))*.5)
+     exchange.style.left=100*mid/(data.length-1)+'%'
+     exchange.title='Exchange • '+mid;exchange.className='exchange'
+     $('markers').append(exchange)
+   }
    data.forEach(({events},i)=>{
      if(!events.length)return
      const mark=document.createElement('i');mark.style.left=100*i/(data.length-1)+'%'
@@ -52,10 +60,10 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    h.offsets[s.digit].forEach((n,i)=>value('joint'+i,n,'°'))
    for(const [k,def] of Object.entries(controlMap))value(k,s.settings[k],def[3])
    $('compare').classList.toggle('sel',old)
-   $('compare').textContent=old?'戻す　v0.4.3':'新旧比較　v0.3.0'
+   $('compare').textContent=old?'戻す　v0.4.4':'新旧比較　v0.3.0'
    $('compare').disabled=!legacy||bare.includes(s.clip)
    $('play').textContent=playing?'Ⅱ':'▶'
-   $('guide').textContent=s.look==='drop'?'C-T　／　H で全画面　・　Q で武器切替':s.look==='fps'?'主観カメラ　／　N で新旧比較':navigator.maxTouchPoints?'ドラッグで回転　／　2本指で拡大・移動':'左ドラッグで回転　／　右ドラッグでパン　／　ホイールでズーム'
+   $('guide').textContent=s.look==='drop'?'C-T　／　H 全画面　・　Q 武器　・　R 装填':s.look==='fps'?'主観カメラ　／　N で新旧比較':navigator.maxTouchPoints?'ドラッグで回転　／　2本指で拡大・移動':'左ドラッグで回転　／　右ドラッグでパン　／　ホイールでズーム'
    Object.assign(m.settings,s.settings)
    m.surfaces.setAccent(s.accent);m.surfaces.setCloth(s.fabric)
    m.surfaces.mat.wireframe=s.wire
@@ -151,11 +159,16 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
      original.draw(renderer,o.s,o.v,o.eye,0,aspect,o.time,.7,a,{...o,fov:m.camera.fov})
    }else renderer.render(m.scene,camera)
    $('model').textContent=o.plan?'TRAVERSE':o.kind==='sticks'?'FLIGHT CONTROL':o.kind!=='armed'||s.layer==='arms'?'AX-04':a.slot?'VX-9':'SR-17'
-   $('caption').textContent=old?'LEGACY   /   v0.3.0':presentation?'C-T   /   DROP     •     v0.4.3':'FIRST-PERSON   /   v0.4.3'
+   $('caption').textContent=old?'LEGACY   /   v0.3.0':presentation?'C-T   /   DROP     •     v0.4.4':'FIRST-PERSON   /   v0.4.4'
    $('badge').textContent=old?'03    LEGACY':s.look==='fps'?'FPS':s.look==='left'?'L  /  HAND':s.look==='right'?'R  /  HAND':s.look==='detail'?'WEAPON':presentation?'ORBIT   /   AURORA':'ORBIT'
    $('reticle').hidden=s.look!=='fps'||!!o.plan
    const mm=o=>Math.round(o.state.error*1000)
    $('stats').textContent=old?'':(s.layer==='gun'?'':('IK　L '+mm(m.arms.left)+'　R '+mm(m.arms.right)+' mm'))
+   if(s.clip==='reload'&&!old&&!s.manual){
+     const start=eventTick('magOut'),end=eventTick('magIn'),u=(tick-start)/(end-start)
+     const phase=u<0?'握り替え':u<.34?'引き抜き':u<.64?'交換':u<1?'差し込み':tick<eventTick('rack')?'装填':'構えに戻る'
+     $('caption').textContent='RELOAD    /    '+phase+'    •    v0.4.4'
+   }
    $('seek').value=tick
    $('seek').style.setProperty('--at',100*tick/(data.length-1)+'%')
    $('frame').textContent=(tick/120).toFixed(3)+' s　/　'+String(tick).padStart(3,0)+' T'
@@ -215,6 +228,23 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    }
  }
  $('grip').onchange=e=>{s[s.side].grip=e.target.value;old=false;sync()}
+ function inspectReload(phase){
+   if(s.layer!=='full')s.layer='full'
+   if(s.look==='detail')look('drop')
+   selectClip('reload')
+   if(phase!==undefined){
+     const start=eventTick('magOut'),end=eventTick('magIn')
+     scrub(Math.round(start+(end-start)*phase))
+   }
+   root.classList.remove('drawer')
+ }
+ click('gripView',()=>{
+   s.layer='full';selectClip('idle');look('left');scrub(0)
+   if(s.slot)Object.assign(s.cam,{yaw:-1.62,elev:.19,range:.39,pan:[.022,0,-.016]})
+   root.classList.remove('drawer')
+ })
+ click('replay',()=>inspectReload())
+ click('out',()=>inspectReload(.185));click('low',()=>inspectReload(.5));click('insert',()=>inspectReload(.807))
  $('clip').onchange=e=>{selectClip(e.target.value);e.target.blur()}
  $('seek').oninput=e=>scrub(+e.target.value)
  click('resetHand',()=>{s[s.side]=handEdit();sync()})
@@ -225,7 +255,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  click('reset',()=>{s=initial();playing=true;old=false;motion();sync()})
  click('export',()=>{
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}))
-  a.href=url;a.download='Stride-v043-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  a.href=url;a.download='Stride-v044-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  })
  click('import',()=>$('file').click())
  $('file').onchange=async e=>{
@@ -244,7 +274,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    },key(e){
     const key=e.code
     if(e.target.tagName==='SELECT'&&['Space','ArrowLeft','ArrowRight'].includes(key))return
-    const action={KeyM:close,Escape:close,KeyH:hide,KeyQ:()=>selectSlot(1-s.slot),KeyT:()=>look('drop'),KeyN:compare,Space:()=>$('play').click(),
+    const action={KeyM:close,Escape:close,KeyH:hide,KeyQ:()=>selectSlot(1-s.slot),KeyR:()=>inspectReload(),KeyT:()=>look('drop'),KeyN:compare,Space:()=>$('play').click(),
       ArrowLeft:()=>scrub(Math.round(s.tick)-(e.shiftKey?1:2)),ArrowRight:()=>scrub(Math.round(s.tick)+(e.shiftKey?1:2))}
     if(action[key]){e.preventDefault();if(!e.repeat||key.startsWith('Arrow'))action[key]()}
    },update,close,render,look,scrub,selectClip,selectSlot,restore,compare,cam,sync}

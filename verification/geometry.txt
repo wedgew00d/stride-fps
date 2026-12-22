@@ -1,6 +1,4 @@
-Blender 4.3.2 • independent re-export, cmp identical: ct-ax.mjs
-20477469608a18ed13c94a7326c68dbf941fc54d69996947e136d5572942acab  model/ct-ax.mjs
-Blender 4.3.2 • independent re-export, cmp identical: ct-sr.mjs
-93ccf1b4a0ecaeefde8afbc2ced953b2025dc3057ab073f3d046062e61f9f2da  model/ct-sr.mjs
-Blender 4.3.2 • independent re-export, cmp identical: ct-vx.mjs
-aff48480ca4bad817b9a3b753aec193d1b959a9ad76eaa8798ad17e7a9907984  model/ct-vx.mjs
+STRIDE v0.4.4 • checked against the v0.4.3 Blender 4.3.2 export. The first comment carries the new version.
+2ed816b2dd454e4affb7c0807e7994838bfac42dbb2f66c782469fecb39a4f89  model/ct-ax.mjs
+533370e5cd16ec7670273ec99ddeb0fd3166ae61de57ac2eeb398a538b04d306  model/ct-sr.mjs
+52c7fbf6938cf600840c9e9d675fab0b55b99758f07c03d689a423ec69e24cbd  model/ct-vx.mjs

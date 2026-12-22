@@ -1,4 +1,4 @@
-// STRIDE v0.4.3 • geometry, pivot and presentation regressions for the C-T models.
+// STRIDE v0.4.4 • geometry, pivot and presentation regressions for the C-T models.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'

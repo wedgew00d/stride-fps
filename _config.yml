@@ -27,3 +27,5 @@ exclude:
   - examples/prop.mjs
   - examples/view.mjs
   - examples/verify.mjs
+  - examples/Stride-v043-Minimal.html
+  - examples/Stride-v043-Studio.html

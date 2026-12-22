@@ -1,11 +1,11 @@
-// STRIDE v0.4.3 · build the self-contained design review from the actual stills
+// STRIDE v0.4.4 · build the self-contained design review from the actual stills
 import {readFileSync as read,writeFileSync as write} from 'node:fs'
 const image=f=>'data:image/'+(f.endsWith('.png')?'png':'jpeg')+';base64,'+read('media/'+f).toString('base64')
-const assets=['refs/STRIDE-v042-CT-Target.png','refs/Stride-v041-01-Range.jpg',...['SR17','Range','VX9','Rifle','Sidearm'].map(n=>'v043/STRIDE-v043-'+n+'.jpg')].map(image)
+const assets=['VX9','VX9-Hands','SR17-Exchange','VX9-Exchange'].flatMap(key=>['043','044'].map(v=>image('v'+v+'/STRIDE-v'+v+'-'+key+'.jpg')))
 const font=read('fonts/BarlowCondensed_700Bold.ttf').toString('base64')
 const html=`<!doctype html><html lang="ja"><meta charset=utf-8>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>STRIDE v0.4.3　ORBIT &amp; AURORA　/　比較</title>
+<title>STRIDE v0.4.4　ORBIT &amp; AURORA　/　比較</title>
 <style>
 @font-face{font-family:B;src:url(data:font/ttf;base64,${font})}
 *{box-sizing:border-box}body{background:#0c141c;color:#edf7f7;margin:0;font:14px system-ui,sans-serif;display:grid;min-height:100svh;place-items:center}
@@ -26,18 +26,18 @@ figure:focus-visible{outline:2px solid #79ddd6}img{width:100%;height:100%;displa
 @media(max-width:840px){main{width:96vw}header{gap:9px}button,footer button{padding:0 7px;font-size:11px;min-height:33px}.title{font-size:20px}.title small{font-size:13px}#note{order:3;flex-basis:100%}nav{gap:4px}}
 @media(max-height:520px) and (orientation:landscape){main{min-width:0;margin:0;width:min(98vw,calc((100svh - 90px)*1.77778))}header,footer{padding:4px 0}.title,#note{display:none}nav{margin:auto}}
 </style>
-<main><header><div class="title">STRIDE <small>v0.4.3　 /　 ORBIT &amp; AURORA</small></div>
-<nav id="modes" aria-label="比較する構図"><button>採用画 × 実装</button><button>試験場 新旧</button><button>SR-17 × VX-9</button><button>側面</button></nav></header>
+<main><header><div class="title">STRIDE <small>v0.4.4　 /　 ORBIT &amp; AURORA</small></div>
+<nav id="modes" aria-label="比較する構図"><button>VX-9 主観</button><button>左手</button><button>SR-17 装填</button><button>VX-9 装填</button></nav></header>
 <figure id="panel" tabindex="0" role="slider" aria-label="左の画像を見せる割合" aria-valuemin="0" aria-valuemax="100">
 <img alt="" id="right"><img alt="" id="left"><div id="line"></div></figure>
 <footer><nav id="options"><button></button><button>左右比較</button><button></button></nav><div id="status"></div><p id="note"></p></footer>
 </main>
 <script>
 const assets=${JSON.stringify(assets)}, pairs=[
-[0,2,'C-T 採用画','v0.4.3 実装','境界をドラッグして比較。左は v0.4.2 のコンセプト画、右は Studio の3D表示。甲板は固定背景です。'],
-[1,3,'v0.4.1','v0.4.3','試験場のスタート地点。どちらも FLOW、SR-17 の腰構え。照準の下に残る視界と前腕の形に注目。'],
-[2,4,'SR-17','VX-9','Studio の C-T 視点。武器に合わせた両手の位置と残弾表示を比べられます。'],
-[5,6,'SR-17','VX-9','Studio の銃単体表示。各モデルが見やすい個別の倍率で撮影しています。']]
+[0,1,'v0.4.3','v0.4.4','境界をドラッグして比較。左親指の付け根と、右手の指が見える範囲を確認できます。'],
+[2,3,'v0.4.3','v0.4.4','同じ左手の寄り。手首から親指へつながる補強、握りの角度、指先を比較できます。'],
+[4,5,'v0.4.3','v0.4.4','SR-17　／　98 T。旧版ではまだ見えていた弾倉と左手が、今回は下端より下まで移動します。'],
+[6,7,'v0.4.3','v0.4.4','VX-9　／　77 T。装填する時刻はそのまま、下から持ち上げる軌道に変更しました。']]
 const el=id=>document.getElementById(id),panel=el('panel'),tabs=[...el('modes').children],opts=[...el('options').children]
 let pos=50,mode=0,pid=null
 function split(p){
@@ -68,4 +68,4 @@ document.onkeydown=e=>{
 }
 select(0)
 </script></html>`
-write(process.argv[2]||'STRIDE-v043-Compare.html',html+'\n<!--'+read('fonts/OFL.txt','utf8').replaceAll('--','—')+'-->\n')
+write(process.argv[2]||'STRIDE-v044-Compare.html',html+'\n<!--'+read('fonts/OFL.txt','utf8').replaceAll('--','—')+'-->\n')

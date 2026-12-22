@@ -74,6 +74,11 @@ export function createArm(parent,surface,side,handFactory=createHand){
      elbow.x-=1.87*target.cradle
      elbow.y*=1-.12*target.cradle
    }
+   if(s<0&&target.brace){
+     origin.addScaledVector(V(.016,.012,.073),target.brace)
+     elbow.x-=.22*target.brace
+     elbow.y*=1-.17*target.brace
+   }
    const lateral=V(s,0,0).addScaledVector(axis,-s*axis.x).normalize()
    const down=V().crossVectors(axis,lateral).multiplyScalar(s)
    const elevation=Math.max(0,axis.y)
@@ -88,7 +93,7 @@ export function createArm(parent,surface,side,handFactory=createHand){
    linkFrame(twist,k.wrist,k.wrist.clone().add(k.wrist.clone().sub(k.elbow)),hint)
    twist.quaternion.slerp(target.rot,.46);twist.rotateZ(api.roll*.47)
    hand.root.position.copy(k.wrist);hand.root.quaternion.copy(target.rot)
-   hand.pose(target.pose,options.offsets)
+   hand.pose(target.pose,options.offsets,target.brace||0)
    api.state=k;return k
  }}
  return api

@@ -41,6 +41,19 @@ with sync_playwright() as pw:
  p.keyboard.press('n');draw()
  assert ev('!st.old&&st.state.tick===93')
  print('21 clips, slow motion, pause, step / tick, scrub and synchronized legacy mode OK')
+ for slot in [1,0]:
+  ev('st.selectSlot('+str(slot)+')')
+  p.click('#s-gripView');draw()
+  assert ev("st.state.look==='left'&&st.state.clip==='idle'")
+  p.click('[data-look="drop"]');p.keyboard.press('r');draw()
+  assert ev("st.state.clip==='reload'&&st.state.tick===0")
+  for button in ['out','low','insert']:
+   p.click('#s-'+button);draw()
+   assert ev("st.state.clip==='reload'&&strideTest.weapon.gun.mag.position.distanceTo(strideTest.weapon.gun.well.position)>.025")
+   if button=='low':assert ev("strideTest.weapon.gun.magSeat.getWorldPosition(strideTest.weapon.gun.mag.position.clone()).project(strideTest.weapon.camera).y<-1")
+  p.click('#s-replay');draw()
+  assert ev("st.state.tick===0")
+ print('C-T • grip close-up, R, extract / belt / insert scrub, both slots OK')
  p.click('[data-layer="gun"]')
  slide('mag',87);slide('slide',92);draw()
  assert ev('st.state.manual&&!strideTest.weapon.arms.root.visible&&strideTest.weapon.gun.action.position.z>.03')
@@ -89,7 +102,7 @@ with sync_playwright() as pw:
  assert ev('strideTest.state.playing && !st.active')
  print('Unarmed / re-equip, return when idle and resume from play OK')
  p.close()
- p=start('examples/Stride-v043-Studio.html',(844,390),True,'?test')
+ p=start('examples/Stride-v044-Studio.html',(844,390),True,'?test')
  assert p.evaluate('strideTest.studio.active')
  p.tap('#s-play')
  for w,h in [(844,390),(390,844)]:
@@ -105,7 +118,7 @@ with sync_playwright() as pw:
  p.wait_for_function('!strideTest.studio.active')
  p.close()
  print('Direct Studio HTML with animation clock and touch emulation at 844×390 / 390×844 OK')
- p=start('examples/Stride-v043-Minimal.html',(640,360),False,'')
+ p=start('examples/Stride-v044-Minimal.html',(640,360),False,'')
  p.wait_for_function('document.querySelector("canvas")?.width===640')
  for key in ['2','3','4','1','q','r','f']:
   p.keyboard.press(key)

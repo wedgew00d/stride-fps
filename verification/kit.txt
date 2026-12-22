@@ -4,4 +4,4 @@
 74 shot 29
 89 shot 28
 120 SLIDE 11.72
-STRIDE 0.4.3 FLOW / optional arms / SR-17 / VX-9 / cabin grip OK
+STRIDE 0.4.4 FLOW / optional arms / SR-17 / VX-9 / cabin grip OK

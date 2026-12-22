@@ -7,12 +7,12 @@ const range=(k,v,a,b,unit,step)=>'<label class="stRow"><span>'+v+'</span>'+input
 const select=(k,v)=>'<select id="s-'+k+'">'+options(v)+'</select>'
 const title=s=>'<div class="stLabel">'+s+'</div>'
 const diag={bones:'骨格',tips:'接触点',targets:'IK 目標',wire:'ワイヤー'}
-export const gripOptions={auto:'動作に合わせる',rifle:'SR-17 / 主手',pistol:'VX-9 / 主手',cradle:'SR-17 / 下から支える',fore:'縦型グリップ',brace:'VX-9 / 添え手',mag:'弾倉',stick:'操縦桿',open:'開く',fist:'握る',relax:'脱力'}
+export const gripOptions={auto:'動作に合わせる',rifle:'SR-17 / 主手',pistol:'縦型 / 主手',vx:'VX-9 / 主手',cradle:'SR-17 / 下から支える',fore:'縦型グリップ',brace:'VX-9 / 添え手',wrap:'VX-9 / 両手保持',carry:'弾倉 / 運ぶ',mag:'弾倉',stick:'操縦桿',open:'開く',fist:'握る',relax:'脱力'}
 export function panel(){
  const root=document.createElement('div')
  root.id='lab';root.hidden=true
  root.innerHTML=`
- <div class="stHead"><div class="stWord"><em>STRIDE</em><b>04.3</b><span>ORBIT &amp; AURORA　/　STUDIO</span></div>
+ <div class="stHead"><div class="stWord"><em>STRIDE</em><b>04.4</b><span>ORBIT &amp; AURORA　/　STUDIO</span></div>
    <div class="stActions"><button id="s-drawer">調整</button><button id="s-hide" title="H">UI 非表示</button><button id="s-leave">↩　試験場 <i>M</i></button></div>
  </div>
  <div id="s-stage">
@@ -42,6 +42,8 @@ export function panel(){
    <div class="stLine">アクセント<div id="s-colors">${['#ff6025','#4bd6cb','#c1c9bb','#778ca8','#dc3331'].map(c=>'<button data-color="'+c+'" style="background:'+c+'"></button>').join('')}<input type="color" title="任意色" id="s-accent"></div></div>
    ${range('lens','外部 FOV',16,74,'°')}
    <div class="stSplit stSmall"><button id="s-compare">新旧比較　v0.3.0</button><button id="s-reset">全て戻す</button></div>
+   <div class="stSplit stSmall"><button id="s-gripView">握りを確認</button><button id="s-replay">リロード　R</button></div>
+   <div class="stSplit stSmall" id="s-strokes"><button id="s-out" title="抜いている途中で停止">抜く</button><button id="s-low" title="画面外で交換する時点で停止">画面下</button><button id="s-insert" title="挿入直前で停止">差し込み</button></div>
    ${title('02　/　INSPECTION')}
    <div class="stCheck">${Object.entries(diag).map(([k,v])=>'<label><input id="s-'+k+'" type="checkbox">'+v+'</label>').join('')}</div>
    <div class="stLine">機構を手動で調整<input type="checkbox" id="s-manual"></div>
@@ -66,12 +68,12 @@ export function panel(){
  return root
 }
 export const handEdit=()=>({grip:'auto',offsets:Array.from({length:5},()=>[0,0,0,0]),ik:100,pole:25,twist:0})
-export const initial=()=>({version:'0.4.3',slot:0,clip:'idle',tick:0,layer:'full',look:'drop',light:'studio',accent:'#ff6025',fabric:'#39414a',manual:false,slide:0,mag:0,
+export const initial=()=>({version:'0.4.4',slot:0,clip:'idle',tick:0,layer:'full',look:'drop',light:'studio',accent:'#ff6025',fabric:'#39414a',manual:false,slide:0,mag:0,
  bones:false,tips:false,wire:false,targets:false,lens:32,rate:'1',side:'left',digit:'1',left:handEdit(),right:handEdit(),settings:defaults(),
  cam:{yaw:-1.12,elev:.24,range:1.03,pan:[0,0,0]}})
 export function decode(raw){
  const obj=JSON.parse(raw),s=initial()
- if(['0.4.0','0.4.1','0.4.2'].includes(obj?.version))obj.version=s.version
+ if(['0.4.0','0.4.1','0.4.2','0.4.3'].includes(obj?.version))obj.version=s.version
  if(obj?.version!==s.version)throw Error('version')
  const check=(x,a,b)=>{if(!Number.isFinite(x)||x<a||x>b)throw Error('range');return x}
  const read=(x,y)=>{

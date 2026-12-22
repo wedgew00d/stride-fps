@@ -1,4 +1,4 @@
-# STRIDE v0.4.3 • Blender 4.3, Blender --background --python art/export.py -- ax|sr|vx
+# STRIDE v0.4.4 • Blender 4.3, Blender --background --python art/export.py -- ax|sr|vx
 import bpy,sys,math,time,zlib,base64,json
 import numpy as np
 from mathutils import Vector,Matrix
@@ -90,4 +90,4 @@ for part,(v,f) in parts.items():
  print(part,len(ps),len(indices)//3,len(data),ps.min(axis=0),ps.max(axis=0),flush=True)
  result[part]=[len(ps),len(indices),data]
 file=base.parent/'model'/('ct-'+tag+'.mjs')
-file.write_text('// STRIDE v0.4.3 C-T. Generated from art/'+tag+'.py by art/export.py.\nexport default '+json.dumps({'palette':palette,'parts':result},separators=(',',':'))+'\n')
+file.write_text('// STRIDE v0.4.4 C-T. Generated from art/'+tag+'.py by art/export.py.\nexport default '+json.dumps({'palette':palette,'parts':result},separators=(',',':'))+'\n')

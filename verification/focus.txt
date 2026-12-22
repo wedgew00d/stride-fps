@@ -1,4 +1,4 @@
-Chromium 158.0.8127.0 STRIDE / ORBIT & AURORA v0.4.3 960x540
+Chromium 158.0.8127.0 STRIDE / ORBIT & AURORA v0.4.4 960x540
 ADS slot 0 settled pairs 15 changed pixels at threshold 10/255 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 ADS slot 1 settled pairs 15 changed pixels at threshold 10/255 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 climb late samples with tips above lower edge 0 / 8 end height 2.05

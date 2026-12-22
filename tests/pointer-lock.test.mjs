@@ -1,4 +1,4 @@
-// STRIDE v0.4.3 • pointer lock regression on the start/resume button
+// STRIDE v0.4.4 • pointer lock regression on the start/resume button
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {browserInput} from '../kit/input.mjs'

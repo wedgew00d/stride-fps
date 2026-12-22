@@ -1,4 +1,4 @@
-// STRIDE v0.4.3 • C-T. Delta/planar packed positions, split normals, indexed PBR palette and two baked masks.
+// STRIDE v0.4.4 • C-T. Delta/planar packed positions, split normals, indexed PBR palette and two baked masks.
 import * as T from 'three'
 import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
 const bank=new WeakMap()
@@ -19,7 +19,7 @@ function decode(record,name){
  const pos=buffer('position',3),n=buffer('normal',3),uv=buffer('uv',2),col=buffer('color',3),fin=buffer('finish',4),w=buffer('wear',2)
  const palette=Object.entries(record.palette).map(([key,[rgb,r,m]])=>{
    const c=new T.Color(...rgb)
-   if(key==='coat')c.set(0xbdbdbb)
+   if(key==='coat')c.set(0xb9b9b8)
    if(key==='wire')c.set(0x107b82)
    const fabric=['nylon','weft','seam','band'].includes(key)
    const trim=key==='led'?2:key==='flame'||key==='sash'?1:0

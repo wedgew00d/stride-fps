@@ -1,4 +1,4 @@
-"""STRIDE v0.4.3 • Playwright test for the offline comparison page."""
+"""STRIDE v0.4.4 • Playwright test for the offline comparison page."""
 import os,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -9,7 +9,7 @@ with sync_playwright() as pw:
   p=b.new_page(viewport={'width':w,'height':h},has_touch=w<900)
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
-  p.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'STRIDE-v043-Compare.html').resolve().as_uri())
+  p.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'STRIDE-v044-Compare.html').resolve().as_uri())
   for i in range(4):
    if w<900:p.locator('#modes button').nth(i).tap()
    else:p.locator('#modes button').nth(i).click()

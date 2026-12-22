@@ -52,7 +52,8 @@
 #lab #s-play{min-width:45px;font-size:15px}#lab #s-clip{width:158px}
 #s-frame{text-align:right;min-width:105px}
 .stTrack{position:relative;height:31px}#s-markers{position:absolute;left:6px;right:6px;top:5px;height:19px;pointer-events:none}
-#s-markers i{position:absolute;width:2px;height:19px;background:#fd7631}#s-markers i.load{background:var(--ice)}
+#s-markers i{position:absolute;width:2px;height:19px;background:#fd7631}#s-markers i.load{background:var(--ice)}#s-markers i.exchange{height:8px;width:8px;top:5px;transform:translateX(-3px) rotate(45deg);background:#e9da95}
+#lab #s-replay{color:#9cf1e4;border-color:#3c7779}#lab #s-strokes button{font-size:11px;min-height:26px;padding:4px 1px;color:#c4d2d9}
 #s-seek{position:absolute;width:100%;appearance:none;-webkit-appearance:none;background:transparent}
 #s-seek::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,#89edda var(--at),#44565e var(--at))}
 #s-seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;margin-top:-4px}
