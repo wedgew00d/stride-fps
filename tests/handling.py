@@ -1,12 +1,12 @@
-"""STRIDE v0.5.0 • Weapon Handling / browser, offline, Studio and trial."""
+"""STRIDE v0.5.1 • Weapon Handling / browser, offline, Studio and trial."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,sys
 errors=[]
-directory=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v050')
+directory=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v051')
 directory.mkdir(exist_ok=True,parents=True)
 def screen(k):
- p.screenshot(path=directory/('STRIDE-v050-'+k+'.jpg'),quality=95)
+ p.screenshot(path=directory/('STRIDE-v051-'+k+'.jpg'),quality=95)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
  p=b.new_page(viewport={'width':1440,'height':810})
@@ -14,7 +14,7 @@ with sync_playwright() as pw:
  p.on('console',lambda m:errors.append(m.text[:550]) if m.type=='error' else None)
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
- p.goto(Path('examples/Stride-v050-Studio.html').resolve().as_uri()+'?test&manual')
+ p.goto(Path('examples/Stride-v051-Studio.html').resolve().as_uri()+'?test&manual')
  p.wait_for_function('!!window.strideTest')
  print('Chromium',b.version,p.title())
  ev=p.evaluate
@@ -36,6 +36,18 @@ with sync_playwright() as pw:
  assert ev('state.baseline&&!m.flash.group.visible&&state.tick===38') and before!=ev('m.gun.root.matrixWorld.toArray()')
  p.keyboard.press('g');ev('u.render()')
  assert before==ev('m.gun.root.matrixWorld.toArray()')
+ current_elbow=ev('m.arms.left.state.elbow.toArray()')
+ original_wrist=ev('m.arms.left.state.wrist.toArray()')
+ p.keyboard.press('l');ev('u.render()')
+ assert ev('state.legacyElbow&&!state.baseline&&m.flash.group.visible&&state.tick===38')
+ assert ev('document.getElementById("s-caption").textContent.includes("v0.5.0")')
+ assert current_elbow!=ev('m.arms.left.state.elbow.toArray()')
+ assert before==ev('m.gun.root.matrixWorld.toArray()')
+ assert max(abs(x-y) for x,y in zip(original_wrist,ev('m.arms.left.state.wrist.toArray()')))<1e-7
+ p.click('[data-rev="2"]');ev('u.render()')
+ assert ev('!state.legacyElbow&&!state.baseline&&state.tick===38')
+ assert current_elbow==ev('m.arms.left.state.elbow.toArray()')
+ print('SR-17 same tick, 050/051 L and revision button, unchanged wrist + gun OK')
  p.keyboard.press('k');assert ev('state.tick===51')
  p.keyboard.press('j');assert ev('state.tick===36')
  p.click('#s-fx');ev('u.render()')
@@ -75,6 +87,19 @@ with sync_playwright() as pw:
  assert ev('m.flash.brass[0].count===1')
  ev('t.step(.05)')
  assert ev('m.flash.brass[0].count===2')
+ ev("t.setAim(0,-.03)")
+ p.mouse.click(640,360,button='right')
+ ev('t.step(.12);t.step(.12);t.step(.12);t.step(.12)')
+ assert ev('t.state.view.ads>.999')
+ count=ev('t.state.gear.ammo[0]')
+ # t.play() starts without pointer lock. In drag-look mode fire on button release.
+ for lag in ['.125','.125','4/120']:
+  p.mouse.click(640,360)
+  ev('t.step('+lag+')')
+ assert ev('t.state.gear.ammo[0]')==count-3
+ assert ev('m.arms.left.state.error<1e-7')
+ print('Range ADS burst, rounds before and after',count,ev('t.state.gear.ammo[0]'))
+ screen('Range-ADS')
  ev('t.reset();t.step(0)')
  assert ev('!t.plates.effects.marks.count && !m.flash.group.visible')
  assert not errors,errors

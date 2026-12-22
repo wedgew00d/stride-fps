@@ -1,3 +1,4 @@
+import {elbowGuard,elbowCup} from './elbow.mjs'
 import {orbit} from './orbit.mjs'
 import * as T from 'three'
 import {node,batch,V,D,print} from './shapes.mjs'
@@ -45,22 +46,29 @@ function sleeve(upper,fore,wrist,surface,s){
  })
  cuff(b,248,48.5,17,'band',1)
  b.oval(0,0,-302,47,50,52,'knit')
+ if(s<0){b.finish();b=batch(upper,surface,'ORBIT • classic pad')}
  b.oval(23*s,-8,-302,32,50,59,'rubber')
  b.oval(35*s,-8,-303,25,46,53,'coal')
  b.oval(43*s,-10,-301,19,38,45,'plate')
  for(let i=-1;i<=1;i++)b.box(s*62,-10,-301+i*12,3,45,5,'seal',1,[.24,0,0])
- b.finish()
+ const pad=b.finish()
  orbit(fore,wrist,surface,s)
+ if(s<0){
+   const cap=elbowCup(upper,surface),band=elbowGuard(fore,surface)
+   pad.visible=false
+   return legacy=>{pad.visible=!!legacy;cap.visible=band.visible=!legacy}
+ }
 }
 export function createArm(parent,surface,side,handFactory=createHand){
  const s=side,root=node(parent,s>0?'Right':'Left')
  const upper=node(root,'Shoulder'),fore=node(root,'Elbow'),twist=node(root,'Pronation')
  const hand=handFactory(root,surface,s)
- sleeve(upper,fore,twist,surface,s)
+ const appearance=sleeve(upper,fore,twist,surface,s)
  const shoulder=V(s*.182,-.175,s<0?.085:.122),pole=V(.47*s,-1,.22)
  const fk=[V(.28*s,-.95,-.22),V(-.16*s,.23,-.96)]
  const api={root,upper,fore,twist,hand,shoulder,pole,fk,side,weight:1,roll:0,
  solve(target,options={}){
+   appearance?.(options.legacyElbow)
    const origin=(options.shoulder||shoulder).clone()
    const facing=V(0,0,-1).applyQuaternion(target.rot)
    const axis=target.pos.clone().sub(origin).normalize()
@@ -69,8 +77,14 @@ export function createArm(parent,surface,side,handFactory=createHand){
    // Bias the bend plane toward wrist alignment. Retain an outward, ventral elbow pole.
    elbow.addScaledVector(across,-1.32)
    // Project onto an outward half-plane. The down direction alone is ambiguous above the head.
+   const cradle=s<0&&!options.legacyElbow?(target.cradle||0):0
+   // Protract the shoulder for long reach before the elbow approaches its extension limit.
+   // Height and reach are continuous across recoil, sight transitions and the support hand release.
+   const reach=cradle?T.MathUtils.smoothstep(-target.pos.z,.467,.552):0
+   const lift=cradle?T.MathUtils.smoothstep(target.pos.y,-.132,-.03):0
    if(s<0&&target.cradle){
      origin.addScaledVector(V(-.067,-.062,-.072),target.cradle)
+     if(cradle)origin.addScaledVector(V(.018+.018*reach,-.019-.033*lift,-.036-.022*reach-.012*lift),cradle)
      elbow.x-=1.87*target.cradle
      elbow.y*=1-.12*target.cradle
    }
@@ -85,11 +99,14 @@ export function createArm(parent,surface,side,handFactory=createHand){
    const fan=Math.max(.42+.67*elevation,elbow.dot(lateral))
    const inclination=elbow.dot(down)*(1-.81*elevation*elevation)
    elbow.copy(lateral).multiplyScalar(fan).addScaledVector(down,inclination)
+   // Rotate the bend plane around the corrected shoulder–wrist axis, keeping the socket fixed.
+   if(cradle)elbow.applyAxisAngle(target.pos.clone().sub(origin).normalize(),-(.47+.39*lift)*cradle)
    const k=solveArm(origin,target.pos,elbow,{fk:options.fk||fk,weight:options.weight??api.weight,prior:api.state?.bend,reach:options.reach??.098})
    const hint=V(1,0,0).applyQuaternion(target.rot)
    linkFrame(upper,k.shoulder,k.elbow,V(1,0,0))
    linkFrame(fore,k.elbow,k.wrist,V(1,0,0).lerp(hint,.40))
-   fore.rotateZ(api.roll+(target.brace||0)*1.35)
+   // Keep the split guard facing the back of the glove while the elbow folds under the stock.
+   fore.rotateZ(api.roll+cradle*(.34-.11*reach+.19*lift)+(target.brace||0)*1.35)
    linkFrame(twist,k.wrist,k.wrist.clone().add(k.wrist.clone().sub(k.elbow)),hint)
    twist.quaternion.slerp(target.rot,.46);twist.rotateZ(api.roll*.47)
    hand.root.position.copy(k.wrist);hand.root.quaternion.copy(target.rot)

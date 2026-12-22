@@ -78,7 +78,7 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
        }
        if(!plan&&recovery)pose=blendTarget(pose,recoveredHand(arm.side),recovery)
        if(edit.grip)pose.pose=edit.grip
-       arm.solve(pose,{offsets:edit.offsets,weight:edit.weight,pole:edit.pole})
+       arm.solve(pose,{offsets:edit.offsets,weight:edit.weight,pole:edit.pole,legacyElbow:o.legacyElbow||o.baseline})
        arm.hand.contact.getWorldPosition(surfaces.u.contacts.value[i])
      const ridge=surfaces.u.contactRidge?.value
      if(ridge){

@@ -31,3 +31,5 @@ exclude:
   - examples/Stride-v043-Studio.html
   - examples/Stride-v044-Minimal.html
   - examples/Stride-v044-Studio.html
+  - examples/Stride-v050-Minimal.html
+  - examples/Stride-v050-Studio.html

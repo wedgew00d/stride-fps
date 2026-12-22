@@ -1,4 +1,4 @@
-"""STRIDE v0.5.0 | Actual Studio WebGL frames. 120 Hz tape.
+"""STRIDE v0.5.1 | Actual Studio WebGL frames. 120 Hz tape.
 Run python tests/film.py DIR SEGMENT (0..3) separately on memory-limited devices."""
 import json,os,sys,time,base64
 from pathlib import Path
@@ -39,7 +39,7 @@ with sync_playwright() as pw:
      g.fillStyle='#ff773a';g.fillRect(38,28,6,27)
      g.restore();g.font='italic bold 22px Barlow'
      g.fillStyle='#faf9ed';g.fillText('STRIDE',48,49)
-     g.fillStyle='#b9cdd0';g.fillText('v0.5.0',110,49)
+     g.fillStyle='#b9cdd0';g.fillText('v0.5.1',110,49)
      g.fillStyle='#ffffff';g.fillText(text,176,49)
      if(a.stride===1){
        g.fillStyle='#0d1b22da';g.fillRect(23,648,212,42)

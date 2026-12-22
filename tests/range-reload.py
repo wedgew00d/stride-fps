@@ -1,4 +1,4 @@
-"""STRIDE v0.5.0 • Game, not Studio. Single shot -> strafe with R -> seating, both slots."""
+"""STRIDE v0.5.1 • Game, not Studio. Single shot -> strafe with R -> seating, both slots."""
 from pathlib import Path
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -45,7 +45,7 @@ with sync_playwright() as pw:
   print(name,'under frame',low)
   assert low[0]==idx and low[1]=='reload' and low[3]==cap-1
   assert max(low[4:6])<-1 and abs(low[6]-start[6])>.4 and low[7]>.2
-  if len(sys.argv)>1:p.screenshot(path=Path(sys.argv[1])/('STRIDE-v050-'+name+'-Moving.jpg'),quality=96)
+  if len(sys.argv)>1:p.screenshot(path=Path(sys.argv[1])/('STRIDE-v051-'+name+'-Moving.jpg'),quality=96)
   p.keyboard.up(key)
   end=advance(9 if idx==0 else 7)
   print(name,'ready',end)
