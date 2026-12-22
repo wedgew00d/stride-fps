@@ -84,3 +84,18 @@
 #lab .stViews button[data-look="drop"].sel{background:#f36a30;color:#101d28;box-shadow:none}
 #lab .stViews{white-space:nowrap}
 @media(max-width:530px){#lab .stViews{max-width:100%;width:max-content}#lab .stViews button{padding:5px 4px;min-width:28px}}
+/* v0.5.0 • handling desk */
+#lab #s-listen{border:1px solid #75d8c9;color:#9ffbe6}
+#lab #s-listen.sel{color:#0e2426}
+.stSegment{color:#bdcbd4;letter-spacing:.13em;margin:2px 0 10px;display:flex;justify-content:space-between;align-items:center;font:700 15px var(--mono)}
+#s-count{font:700 16px var(--mono);letter-spacing:.07em;color:#85ecdb;white-space:pre}
+#lab #s-revs button{font:700 16px var(--mono);letter-spacing:.055em;padding:4px}
+#lab #s-revs button.sel{background:#101c24;color:#ff9963;border-color:#b66841}
+#lab #s-picks button{padding-inline:0;font-size:11px}
+#lab .stCue{justify-content:space-between;background:#101921}
+#lab .stCue button{padding:2px 0;font-size:20px;flex:0 0 33px}
+#s-note{font-size:12px;color:#9ff6e3;letter-spacing:.07em;white-space:pre}
+#s-markers i.key{height:10px;top:5px;background:#92acc2}
+#lab #s-force:disabled{opacity:.35}
+@media(max-width:750px){.stWord span{display:none}}
+@media(max-width:450px){#lab .stActions button{padding:5px 6px;font-size:10px}.stWord{gap:5px}.stActions{gap:4px}.stWord b{font-size:13px}.stHead{padding:0 6px}#lab #s-listen{padding-inline:4px}}

@@ -5,11 +5,36 @@ import {PROFILES} from '../kit/index.mjs'
 import {tape,bare,frames,clips} from './clips.mjs'
 import {background,targetsOverlay,ledgeGuide} from './viewport.mjs'
 import {panel,initial,handEdit,controlMap,decode} from './panel.mjs'
-export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
+export function createStudio({renderer,weapon:m,audio,volume=()=>.38,legacy,legacyHands,onExit}){
  const root=panel(),$=k=>root.querySelector('#s-'+k),stage=$('stage')
  const cam=new T.PerspectiveCamera(32,1,.006,15),worldCam=new T.PerspectiveCamera()
  const canvas=renderer.domElement,sky=background(()=>{pending=true}),overlay=targetsOverlay(m.scene),fixture=ledgeGuide(m.scene,m.surfaces)
  let s=initial(),data=[],playing=true,active=false,old=false,pending=true,lastSize='',oldHands
+ let audible=false,anchors=[]
+ const words={shot:'発砲',magOut:'抜き取り',pouch:'弾倉交換',magIn:'装填',rack:'復座',release:'ロック解除',swap:'収納',equip:'抜き上げ',reload:'握り替え',raise:'ADS',lower:'腰だめ',strike:'打撃',ready:'待機',melee:'近接'}
+ function silence(){audio?.stop()}
+ function sound(on){
+   audible=on
+   silence()
+   if(on){audio?.start();audio?.update(volume(),false,true);s.tick=0;playing=true}
+   else audio?.update(0,false,false)
+   sync()
+ }
+ function voice(frame){
+   if(!audible)return
+   for(const e of frame.handling.cues){
+     if(!(e.type==='shot'?s.report:s.foley))continue
+     if(s.baseline||old){
+       audio?.original(e.type==='shot'&&e.slot?'pistol':e.type==='release'?'rack':e.type)
+     }else audio?.cue(e,Number(s.rate))
+   }
+ }
+ function go(dir){
+   if(!anchors.length)return
+   const n=dir>0?anchors.find(a=>a.i>Math.round(s.tick))||anchors[0]:
+    anchors.filter(a=>a.i<Math.round(s.tick)).at(-1)||anchors.at(-1)
+   scrub(n.i)
+ }
  const all=(q,fn)=>root.querySelectorAll(q).forEach(fn)
  const click=(k,f)=>$(k).onclick=f
  const mark=(k,v)=>all('[data-'+k+']',b=>b.classList.toggle('sel',String(v)===b.dataset[k]))
@@ -19,6 +44,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  }
  const eventTick=name=>data.findIndex(o=>o.events.includes(name))
  function motion(reset=true){
+   silence();anchors=[]
    const phase=s.tick/(data.length-1||1)
    data=tape(s.clip,s.slot)
    if(reset)s.tick=0
@@ -32,10 +58,12 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
      exchange.title='Exchange • '+mid;exchange.className='exchange'
      $('markers').append(exchange)
    }
-   data.forEach(({events},i)=>{
+   data.forEach(({events,handling},i)=>{
+     if(handling.cues.length)events=handling.cues.map(e=>e.type)
      if(!events.length)return
+     anchors.push({i,label:words[events[0]]||events[0]})
      const mark=document.createElement('i');mark.style.left=100*i/(data.length-1)+'%'
-     mark.title=events.join(', ')+' • '+i;mark.className=events.includes('magIn')?'load':''
+     mark.title=events.join(', ')+' • '+i;mark.className=events.includes('magIn')?'load':events.includes('shot')?'':'key'
      $('markers').append(mark)
    })
  }
@@ -50,7 +78,14 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  }
  function sync(){
    pending=true
-   mark('slot',s.slot);mark('look',s.look);mark('layer',s.layer)
+   mark('rev',old?2:s.baseline?0:1);mark('pick',s.clip)
+   $('listen').textContent=audible?'SE オン':'▶ 音ありで再生'
+   $('listen').classList.toggle('sel',audible)
+   $('listen').setAttribute('aria-pressed',audible)
+   for(const k of ['fx','report','foley']){$(k).classList.toggle('sel',s[k]);$(k).setAttribute('aria-pressed',s[k])}
+   $('force').disabled=old||s.baseline
+   value('force',s.force,'%')
+   mark('slot',data[Math.round(s.tick)]?.state.slot??s.slot);mark('look',s.look);mark('layer',s.layer)
    for(const k of ['clip','rate','light','digit','side','fabric','accent'])value(k,s[k])
    for(const k of ['bones','tips','targets','manual','wire'])$(k).checked=s[k]
    const h=s[s.side]
@@ -60,7 +95,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    h.offsets[s.digit].forEach((n,i)=>value('joint'+i,n,'°'))
    for(const [k,def] of Object.entries(controlMap))value(k,s.settings[k],def[3])
    $('compare').classList.toggle('sel',old)
-   $('compare').textContent=old?'戻す　v0.4.4':'新旧比較　v0.3.0'
+   $('compare').textContent=old?'戻す　'+(s.baseline?'v0.4.4':'v0.5.0'):'新旧比較　v0.3.0'
    $('compare').disabled=!legacy||bare.includes(s.clip)
    $('play').textContent=playing?'Ⅱ':'▶'
    $('guide').textContent=s.look==='drop'?'C-T　／　H 全画面　・　Q 武器　・　R 装填':s.look==='fps'?'主観カメラ　／　N で新旧比較':navigator.maxTouchPoints?'ドラッグで回転　／　2本指で拡大・移動':'左ドラッグで回転　／　右ドラッグでパン　／　ホイールでズーム'
@@ -69,14 +104,15 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    m.surfaces.mat.wireframe=s.wire
    for(const k of ['left','right'])m.arms[k].roll=s[k].twist*D
  }
- function scrub(t){s.tick=sat(t,0,data.length-1);playing=false;sync()}
+ function scrub(t){silence();s.tick=sat(t,0,data.length-1);playing=false;sync()}
  function selectClip(name){
    s.clip=name;old=false;s.manual=false
    if((bare.includes(name)||['ladder','mantle'].includes(name))&&s.layer==='gun'){s.layer='full';look('orbit')}
    motion();playing=true;sync()
  }
  function selectSlot(n){
-   s.slot=n;s.manual=false
+   const passed=s.clip==='drill'&&s.tick>=eventTick('equip')
+   s.slot=passed?1-n:n;s.manual=false
    if(bare.includes(s.clip)){s.clip='idle';s.layer='full'}
    motion(false)
    if(s.look==='detail')look('detail')
@@ -85,7 +121,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  function compare(){
    if(!legacy||bare.includes(s.clip))return
    if(s.look!=='fps')look('fps')
-   old=!old;s.layer='full';sync()
+   silence();old=!old;s.layer='full';sync()
  }
  function hide(){
    const h=root.classList.toggle('cinema')
@@ -97,7 +133,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    const frame=s.tick;motion();scrub(frame)
  }
  function close(){
-   active=false;playing=false;old=false;root.hidden=true
+   silence();audible=false;audio?.update(0,false,false);active=false;playing=false;old=false;root.hidden=true
    document.body.classList.remove('inspecting')
    m.surfaces.mat.wireframe=false;overlay(m,{});fixture(null)
    for(const k of ['left','right'])m.arms[k].roll=0
@@ -111,7 +147,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    let center=V(0,-.235,-.324)
    if(hand)center=hand.hand.root.localToWorld(V(0,0,-.058))
    else if(s.layer==='gun'){
-     center=m.gun.root.localToWorld(V(0,s.slot?-.051:-.038,s.slot?-.077:-.139))
+     center=m.gun.root.localToWorld(V(0,o.state.slot?-.051:-.038,o.state.slot?-.077:-.139))
    }else if(o.plan)center=V(0,-.144,-.134)
    else if(['open','grab','fist','sticks'].includes(s.clip))center=V(0,-.247,-.185)
    const zoom=Math.max(1,(hand||s.look==='front'||s.look==='rear'?.96:1.54)/aspect)
@@ -145,9 +181,9 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    const day=presentation&&s.light==='studio'
    m.illuminate(day?'deck':s.light,day?V(-2,2.6,-2.7):undefined);m.scene.environmentRotation.set(0,day?-.49:0,0)
    m.camera.near=.009;m.camera.far=8
-   m.pose({...o,aspect,edit,presentation,manual:s.manual?{mag:s.mag*.01,slide:s.slide*.01}:undefined,worldCamera:worldCam})
+   m.pose({...o,aspect,edit,presentation,fps:s.look==='fps',baseline:s.baseline,recoil:s.force*.01,vfx:s.fx,manual:s.manual?{mag:s.mag*.01,slide:s.slide*.01}:undefined,worldCamera:worldCam})
    m.arms.root.visible=s.layer!=='gun'
-   if(s.layer==='arms')m.gun.root.visible=m.flash.sprite.visible=m.flash.light.visible=false
+   if(s.layer==='arms')m.gun.root.visible=m.flash.group.visible=m.flash.sprite.visible=false,m.flash.light.intensity=0
    overlay(m,s);fixture(o.plan,worldCam)
    const camera=aim(o,aspect)
    m.flash.sprite.quaternion.copy(camera.quaternion)
@@ -159,7 +195,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
      original.draw(renderer,o.s,o.v,o.eye,0,aspect,o.time,.7,a,{...o,fov:m.camera.fov})
    }else renderer.render(m.scene,camera)
    $('model').textContent=o.plan?'TRAVERSE':o.kind==='sticks'?'FLIGHT CONTROL':o.kind!=='armed'||s.layer==='arms'?'AX-04':a.slot?'VX-9':'SR-17'
-   $('caption').textContent=old?'LEGACY   /   v0.3.0':presentation?'C-T   /   DROP     •     v0.4.4':'FIRST-PERSON   /   v0.4.4'
+   $('caption').textContent=old?'LEGACY   /   v0.3.0':presentation?'C-T   /   DROP     •     v0.5.0':'FIRST-PERSON   /   v0.5.0'
    $('badge').textContent=old?'03    LEGACY':s.look==='fps'?'FPS':s.look==='left'?'L  /  HAND':s.look==='right'?'R  /  HAND':s.look==='detail'?'WEAPON':presentation?'ORBIT   /   AURORA':'ORBIT'
    $('reticle').hidden=s.look!=='fps'||!!o.plan
    const mm=o=>Math.round(o.state.error*1000)
@@ -167,15 +203,29 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    if(s.clip==='reload'&&!old&&!s.manual){
      const start=eventTick('magOut'),end=eventTick('magIn'),u=(tick-start)/(end-start)
      const phase=u<0?'握り替え':u<.34?'引き抜き':u<.64?'交換':u<1?'差し込み':tick<eventTick('rack')?'装填':'構えに戻る'
-     $('caption').textContent='RELOAD    /    '+phase+'    •    v0.4.4'
+     $('caption').textContent='RELOAD    /    '+phase+'    •    v0.5.0'
    }
+   mark('slot',a.slot)
+   const now=anchors.filter(a=>a.i<=tick).at(-1)
+   $('earlier').disabled=$('later').disabled=!anchors.length
+   $('note').textContent=now?now.label+'   /   T '+String(now.i).padStart(3,'0'):'—   READY   —'
+   $('count').textContent=bare.includes(s.clip)?'AX-04':(a.slot?'VX-9  ':'SR-17  ')+String(a.ammo[a.slot]).padStart(2,'0')
+   if(s.clip==='drill'||s.clip==='empty'){
+     const status=words[a.action]||'READY'
+     if(!old)$('caption').textContent=(s.clip==='drill'?'DRILL':'EMPTY')+'    /    '+(now?now.label:status)+'    •    v0.5.0'
+   }
+   if(s.baseline&&!old)$('caption').textContent=$('caption').textContent.replace('v0.5.0','v0.4.4')
    $('seek').value=tick
    $('seek').style.setProperty('--at',100*tick/(data.length-1)+'%')
    $('frame').textContent=(tick/120).toFixed(3)+' s　/　'+String(tick).padStart(3,0)+' T'
  }
  function update(dt){
    if(!active)return
-   if(playing){s.tick=(s.tick+dt*120*Number(s.rate))%(data.length-1);pending=true}
+   if(playing){
+     const n=data.length-1,prev=s.tick,to=prev+dt*120*Number(s.rate)
+     if(audible)for(let i=Math.floor(prev)+1;i<=Math.floor(to);i++)voice(data[i%n])
+     s.tick=to%n;pending=true
+   }
    if(pending)render()
  }
  const resize=new ResizeObserver(()=>pending=true);resize.observe(stage)
@@ -206,6 +256,13 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>touches.delete(e.pointerId)
  stage.oncontextmenu=e=>e.preventDefault()
  stage.onwheel=e=>{e.preventDefault();if(s.look!=='fps'&&s.look!=='drop')zoom(Math.exp(sat(e.deltaY,-200,200)*.0012))}
+ click('listen',()=>sound(!audible))
+ click('earlier',()=>go(-1));click('later',()=>go(1))
+ for(const k of ['fx','report','foley'])click(k,()=>{s[k]=!s[k];silence();sync()})
+ $('force').oninput=()=>{s.force=+$('force').value;sync()}
+ all('[data-pick]',b=>b.onclick=()=>{s.layer='full';selectClip(b.dataset.pick);root.classList.remove('drawer')})
+ function changeVersion(flag){silence();old=false;s.baseline=flag;sync()}
+ all('[data-rev]',b=>b.onclick=()=>changeVersion(b.dataset.rev==='0'))
  all('[data-look]',b=>b.onclick=()=>look(b.dataset.look))
  all('[data-slot]',b=>b.onclick=()=>selectSlot(+b.dataset.slot))
  all('[data-layer]',b=>b.onclick=()=>{
@@ -215,7 +272,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    sync()
  })
  all('[data-color]',b=>b.onclick=()=>{s.accent=b.dataset.color;sync()})
- for(const k of ['digit','side','light','rate','accent','fabric'])$(k).oninput=e=>{s[k]=e.target.value;sync()}
+ for(const k of ['digit','side','light','rate','accent','fabric'])$(k).oninput=e=>{if(k==='rate')silence();s[k]=e.target.value;sync()}
  for(const k of ['bones','wire','targets','tips','manual'])$(k).onchange=e=>{s[k]=e.target.checked;old=false;sync()}
  for(const k of ['mag','slide','lens',...Object.keys(controlMap),'joint0','joint1','joint2','joint3','ik','pole','twist']){
    $(k).oninput=e=>{
@@ -248,33 +305,33 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  $('clip').onchange=e=>{selectClip(e.target.value);e.target.blur()}
  $('seek').oninput=e=>scrub(+e.target.value)
  click('resetHand',()=>{s[s.side]=handEdit();sync()})
- click('play',()=>{playing=!playing;sync()})
+ click('play',()=>{playing=!playing;if(!playing)silence();sync()})
  click('prev',()=>scrub(Math.round(s.tick)-2));click('next',()=>scrub(Math.round(s.tick)+2))
  click('leave',close);click('home',()=>look(s.look));click('compare',compare);click('hide',hide);click('show',hide)
  click('drawer',()=>root.classList.toggle('drawer'))
  click('reset',()=>{s=initial();playing=true;old=false;motion();sync()})
  click('export',()=>{
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}))
-  a.href=url;a.download='Stride-v044-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  a.href=url;a.download='Stride-v050-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  })
  click('import',()=>$('file').click())
  $('file').onchange=async e=>{
    try{
     const file=e.target.files[0];if(!file||file.size>65536)throw Error()
     restore(await file.text());$('msg').textContent='復元しました'
-   }catch{$('msg').textContent='v0.4.x のポーズ JSON を選んでください'}
+   }catch{$('msg').textContent='v0.4.x または v0.5.0 のポーズ JSON を選んでください'}
    e.target.value=''
  }
- const api={get active(){return active},get state(){return s},get frame(){return data[Math.round(s.tick)]},get old(){return old},
+ const api={get audible(){return audible},get active(){return active},get state(){return s},get frame(){return data[Math.round(s.tick)]},get old(){return old},
    open(slot=0){
     root.hidden=false;root.classList.remove('cinema','drawer');$('show').hidden=true;lastSize=''
     document.body.classList.add('inspecting');active=true;old=false
-    if(!data.length){s.slot=slot;motion();Object.assign(s.settings,m.settings)}
+    if(!data.length){s.slot=slot;s.clip='drill';motion();Object.assign(s.settings,m.settings)}
     sync();render()
    },key(e){
     const key=e.code
     if(e.target.tagName==='SELECT'&&['Space','ArrowLeft','ArrowRight'].includes(key))return
-    const action={KeyM:close,Escape:close,KeyH:hide,KeyQ:()=>selectSlot(1-s.slot),KeyR:()=>inspectReload(),KeyT:()=>look('drop'),KeyN:compare,Space:()=>$('play').click(),
+    const action={KeyV:()=>sound(!audible),KeyJ:()=>go(-1),KeyK:()=>go(1),KeyG:()=>changeVersion(!s.baseline),KeyM:close,Escape:close,KeyH:hide,KeyQ:()=>selectSlot(1-data[Math.round(s.tick)].state.slot),KeyR:()=>inspectReload(),KeyT:()=>look('drop'),KeyN:compare,Space:()=>$('play').click(),
       ArrowLeft:()=>scrub(Math.round(s.tick)-(e.shiftKey?1:2)),ArrowRight:()=>scrub(Math.round(s.tick)+(e.shiftKey?1:2))}
     if(action[key]){e.preventDefault();if(!e.repeat||key.startsWith('Arrow'))action[key]()}
    },update,close,render,look,scrub,selectClip,selectSlot,restore,compare,cam,sync}

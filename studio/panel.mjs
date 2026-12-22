@@ -12,8 +12,8 @@ export function panel(){
  const root=document.createElement('div')
  root.id='lab';root.hidden=true
  root.innerHTML=`
- <div class="stHead"><div class="stWord"><em>STRIDE</em><b>04.4</b><span>ORBIT &amp; AURORA　/　STUDIO</span></div>
-   <div class="stActions"><button id="s-drawer">調整</button><button id="s-hide" title="H">UI 非表示</button><button id="s-leave">↩　試験場 <i>M</i></button></div>
+ <div class="stHead"><div class="stWord"><em>STRIDE</em><b>05.0</b><span>WEAPON HANDLING　/　STUDIO</span></div>
+   <div class="stActions"><button id="s-listen" title="音の切替 V">音ありで再生</button><button id="s-drawer">調整</button><button id="s-hide" title="H">UI 非表示</button><button id="s-leave">↩　試験場 <i>M</i></button></div>
  </div>
  <div id="s-stage">
   <div class="stViews">
@@ -35,16 +35,21 @@ export function panel(){
  </div>
  <div id="s-tools">
   <div class="stBody">
-   ${title('01　/　LOADOUT')}
+   <div class="stSegment"><span>01　/　HANDLING</span><b id="s-count"></b></div>
    <div class="stSplit"><button data-slot="0">SR-17</button><button data-slot="1">VX-9</button></div>
    <div class="stSplit stSmall"><button data-layer="full">両腕＋銃</button><button data-layer="arms">両腕のみ</button><button data-layer="gun">銃のみ</button></div>
+   <div class="stSplit stSmall" id="s-revs"><button data-rev="0">v0.4.4</button><button data-rev="1">v0.5.0</button></div>
+   <div class="stSplit stSmall" id="s-picks"><button data-pick="drill">連続デモ</button><button data-pick="burst">ADS 連射</button><button data-pick="empty">撃ち切り</button></div>
+   <div class="stSplit stCue"><button id="s-earlier" title="前のイベント">‹</button><span id="s-note"></span><button id="s-later" title="次のイベント">›</button></div>
+   <div class="stSplit stSmall"><button id="s-gripView">握りを確認</button><button id="s-replay">リロード　R</button></div>
+   <div class="stSplit stSmall" id="s-strokes"><button id="s-out" title="抜いている途中で停止">抜く</button><button id="s-low" title="画面外で交換する時点で停止">画面下</button><button id="s-insert" title="挿入直前で停止">差し込み</button></div>
+   ${range('force','反動',0,120,'%')}
+   <div class="stSplit stSmall"><button id="s-fx">VFX</button><button id="s-report">銃声</button><button id="s-foley">動作音</button></div>
+   ${title('02　/　INSPECTION')}
    <div class="stLine">照明${select('light',{studio:'Studio　白色',sun:'Dusk　夕方',night:'Cabin　暗所',paper:'Softbox　明背景'})}</div>
    <div class="stLine">アクセント<div id="s-colors">${['#ff6025','#4bd6cb','#c1c9bb','#778ca8','#dc3331'].map(c=>'<button data-color="'+c+'" style="background:'+c+'"></button>').join('')}<input type="color" title="任意色" id="s-accent"></div></div>
    ${range('lens','外部 FOV',16,74,'°')}
    <div class="stSplit stSmall"><button id="s-compare">新旧比較　v0.3.0</button><button id="s-reset">全て戻す</button></div>
-   <div class="stSplit stSmall"><button id="s-gripView">握りを確認</button><button id="s-replay">リロード　R</button></div>
-   <div class="stSplit stSmall" id="s-strokes"><button id="s-out" title="抜いている途中で停止">抜く</button><button id="s-low" title="画面外で交換する時点で停止">画面下</button><button id="s-insert" title="挿入直前で停止">差し込み</button></div>
-   ${title('02　/　INSPECTION')}
    <div class="stCheck">${Object.entries(diag).map(([k,v])=>'<label><input id="s-'+k+'" type="checkbox">'+v+'</label>').join('')}</div>
    <div class="stLine">機構を手動で調整<input type="checkbox" id="s-manual"></div>
    ${range('mag','弾倉',0,100,'%')}${range('slide','スライド',0,100,'%')}
@@ -68,12 +73,12 @@ export function panel(){
  return root
 }
 export const handEdit=()=>({grip:'auto',offsets:Array.from({length:5},()=>[0,0,0,0]),ik:100,pole:25,twist:0})
-export const initial=()=>({version:'0.4.4',slot:0,clip:'idle',tick:0,layer:'full',look:'drop',light:'studio',accent:'#ff6025',fabric:'#39414a',manual:false,slide:0,mag:0,
+export const initial=()=>({version:'0.5.0',force:100,fx:true,report:true,foley:true,baseline:false,slot:0,clip:'idle',tick:0,layer:'full',look:'drop',light:'studio',accent:'#ff6025',fabric:'#39414a',manual:false,slide:0,mag:0,
  bones:false,tips:false,wire:false,targets:false,lens:32,rate:'1',side:'left',digit:'1',left:handEdit(),right:handEdit(),settings:defaults(),
  cam:{yaw:-1.12,elev:.24,range:1.03,pan:[0,0,0]}})
 export function decode(raw){
  const obj=JSON.parse(raw),s=initial()
- if(['0.4.0','0.4.1','0.4.2','0.4.3'].includes(obj?.version))obj.version=s.version
+ if(['0.4.0','0.4.1','0.4.2','0.4.3','0.4.4'].includes(obj?.version))Object.assign(obj,{version:s.version,force:100,fx:true,report:true,foley:true,baseline:false})
  if(obj?.version!==s.version)throw Error('version')
  const check=(x,a,b)=>{if(!Number.isFinite(x)||x<a||x>b)throw Error('range');return x}
  const read=(x,y)=>{
@@ -87,7 +92,7 @@ export function decode(raw){
  }
  read(obj,s)
  for(const [key,list] of Object.entries({slot:[0,1],rate:['1','.5','.25','.1'],clip:Object.keys(clips),side:['left','right'],digit:['0','1','2','3','4'],layer:['full','arms','gun'],look:['drop','orbit','fps','front','side','rear','left','right','detail'],light:['studio','sun','paper','night']}))if(!list.includes(s[key]))throw Error(key)
- check(s.lens,16,74);check(s.tick,0,400);check(s.mag,0,100);check(s.slide,0,100)
+ check(s.lens,16,74);check(s.force,0,120);check(s.tick,0,888);check(s.mag,0,100);check(s.slide,0,100)
  check(s.cam.elev,-1.56,1.56);check(s.cam.range,.085,4);s.cam.pan.forEach(x=>check(x,-3,3))
  for(const [k,[,lo,hi]] of Object.entries(controlMap))check(s.settings[k],lo,hi)
  for(const h of [s.left,s.right]){

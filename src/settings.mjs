@@ -133,9 +133,9 @@ export function settings(changed){
     views();persist();changed('quality')
   }
   $('save').onclick=()=>{
-    const content=JSON.stringify({version:'0.4.4',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
+    const content=JSON.stringify({version:'0.5.0',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
     const a=document.createElement('a')
-    a.download='Stride-'+id+'-v044.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
+    a.download='Stride-'+id+'-v050.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
   refresh();views()

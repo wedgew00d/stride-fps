@@ -1,4 +1,4 @@
-"""STRIDE v0.4.4 • render-only regression. Run from the project root.
+"""STRIDE v0.5.0 • render-only regression. Run from the project root.
 python tests/focus.py [output_dir] [--baseline path/to/v040.html]
 Save original WebGL frames only when an output directory is supplied.
 Python dependencies: playwright, pillow, numpy. Set CHROME to use a local browser."""

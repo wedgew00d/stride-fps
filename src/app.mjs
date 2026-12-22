@@ -32,7 +32,7 @@ async function app(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.046,459)
   const {solid,world}=course()
   const wind=alpine(scene,renderer,touch),ambient=range(scene,solid)
-  const weapon=createViewmodel(),audio=synth(),plates=targets(scene,world)
+  const weapon=createViewmodel(),audio=synth(),plates=targets(scene,world,type=>audio.cue({type,slot:0,variant:s.tick}))
   const gear=createArsenal(),impacts=[]
   const debug=new URLSearchParams(location.search).has('test')
   let studio,legacy,hands,compare=false,free=false,resumeAfterStudio=false
@@ -103,7 +103,7 @@ async function app(){
     s=spawn(at,config.tune)
     v=newView(s,config.tune);run=freshRun()
     previousZ=s.z;hits=hitTime=finished=0;gear.reset();impacts.length=0
-    plates.reset();weapon.reset();toast('',0);hold=0
+    plates.reset();audio.stop();weapon.reset();toast('',0);hold=0
     invalidated=true
   }
   function ui(){
@@ -128,7 +128,7 @@ async function app(){
   }
   function pause(){
     if(showing)reset()
-    playing=showing=false;hidden=false
+    playing=showing=false;hidden=false;audio.stop()
     input.clear();input.unlock();gear.clearInput()
     $('menu').hidden=false
     $('resume').textContent=s.tick?'プレイに戻る':'プレイ開始'
@@ -172,15 +172,21 @@ async function app(){
   document.querySelectorAll('.wallBtn').forEach(b=>b.onclick=()=>action('wall'))
   document.querySelectorAll('.closeBtn').forEach(b=>b.onclick=()=>action('closeRange'))
   function tick(player,from){
+    let gearEvents
     if(!showing){
-      const events=gear.update(STEP,opts.weapon&&!player.climb)
+      gearEvents=gear.update(STEP,opts.weapon&&!player.climb)
       if(gear.state.action!=='ready'&&opts.weapon)player.aiming=false
-      for(const e of events){
+      for(const e of gearEvents){
         if(e.type==='shot'||e.type==='strike')impacts.push(e)
-        else audio.event(e.type)
+        else if(e.type==='melee')audio.event(e.type)
       }
     }
     viewStep(v,player,config.tune,from)
+    if(!showing){
+      const cues=weapon.drive(gear.state,gearEvents,player.aiming,opts.weapon&&!player.climb,v,
+        gearEvents.some(e=>e.type==='shot')?sampleView(v,player,{motion:opts.motion*.01}):null)
+      for(const cue of cues)audio.cue(cue)
+    }
     for(let i=from;i<player.events.length;i++){
       const e=player.events[i];audio.event(e.type,e.intensity,e.material)
     }
@@ -320,7 +326,7 @@ async function app(){
     camera.updateMatrixWorld()
     for(const e of impacts){
       const melee=e.type==='strike'
-      if(!melee){weapon.fire();if(compare)legacy?.fire();audio.event(e.slot?'pistol':'shot')}
+      if(!melee&&compare)legacy?.fire()
       if(melee?plates.melee(eye):plates.fire(camera)){
         hitTime=.17;hits++;audio.event('hit')
         if(melee)audio.event('punch')
@@ -342,9 +348,9 @@ async function app(){
     if(studio?.active)return
     if(showing){reset();showing=false}
     resumeAfterStudio=playing
-    playing=false;input.clear();input.unlock();gear.clearInput();audio.update(0,0,false)
+    playing=false;input.clear();input.unlock();gear.clearInput();audio.stop();audio.update(0,0,false)
     $('menu').hidden=true
-    studio??=createStudio({renderer,weapon,legacyHands:climbingHands,legacy:()=>legacy??=instrument(),onExit(){
+    studio??=createStudio({renderer,weapon,audio,volume:()=>opts.volume*.01,legacyHands:climbingHands,legacy:()=>legacy??=instrument(),onExit(){
       resizeNeeded=true;invalidated=true;lastTime=0
       if(resumeAfterStudio)play();else{playing=false;ui()}
     }})
@@ -395,7 +401,7 @@ async function app(){
     // Link-only QA harness, used by the included regression test. No network or input capture.
     window.strideTest={
       get state(){return {gear:gear.state,nearby,assist:assist?assist.angle:null,s:{...s},view:{...v},run:{...run},hits,playing,showing,locked:input.locked(),id:config.id,options:{...opts}}},
-      get studio(){return studio},weapon,openStudio,camera,renderer,world,pause,reset,play:()=>play(false),demo,action,
+      get studio(){return studio},audio,weapon,plates,openStudio,camera,renderer,world,pause,reset,play:()=>play(false),demo,action,
       step(dt){if(resizeNeeded)resize();input.poll();progress(dt);draw(dt)},
       setAim(yaw,pitch){s.yaw=yaw;s.pitch=pitch},
       select(i){config.select(i)}

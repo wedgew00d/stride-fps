@@ -1,11 +1,11 @@
-// STRIDE v0.4.4 • standalone Kit check. Host supplies one three@0.170.0.
+// STRIDE v0.5.0 • standalone Kit check. Host supplies one three@0.170.0.
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v044.mjs'
-import {createViewmodel} from '../portable/Stride-Arms-v044.mjs'
+import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v050.mjs'
+import {createViewmodel} from '../portable/Stride-Arms-v050.mjs'
 import {tape} from '../studio/clips.mjs'
 import {cabinHands} from './pilot.mjs'
-assert.equal(VERSION,'0.4.4')
+assert.equal(VERSION,'0.5.0')
 const pilot=createHumanFPS(flatWorld(),{name:'FLOW'})
 for(let i=0;i<60;i++)pilot.update({forward:1,run:true},STEP)
 assert.ok(pilot.body.speed>9)

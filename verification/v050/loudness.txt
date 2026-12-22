@@ -1,0 +1,75 @@
+sr-21
+[Parsed_ebur128_0 @ 0x7f607c003240] Summary:
+
+  Integrated loudness:
+    I:         -16.4 LUFS
+    Threshold: -27.3 LUFS
+
+  Loudness range:
+    LRA:         0.9 LU
+    Threshold: -37.2 LUFS
+    LRA low:   -17.6 LUFS
+    LRA high:  -16.7 LUFS
+
+  True peak:
+    Peak:       -9.4 dBFS
+sr-21-max
+[Parsed_ebur128_0 @ 0x7ff72c003240] Summary:
+
+  Integrated loudness:
+    I:          -8.2 LUFS
+    Threshold: -19.0 LUFS
+
+  Loudness range:
+    LRA:         0.9 LU
+    Threshold: -28.9 LUFS
+    LRA low:    -9.4 LUFS
+    LRA high:   -8.5 LUFS
+
+  True peak:
+    Peak:       -2.1 dBFS
+plate-21
+[Parsed_ebur128_0 @ 0x7f71d0003240] Summary:
+
+  Integrated loudness:
+    I:          -7.9 LUFS
+    Threshold: -18.8 LUFS
+
+  Loudness range:
+    LRA:         0.9 LU
+    Threshold: -28.7 LUFS
+    LRA low:    -9.1 LUFS
+    LRA high:   -8.2 LUFS
+
+  True peak:
+    Peak:       -2.0 dBFS
+drill
+[Parsed_ebur128_0 @ 0x7f6b24003240] Summary:
+
+  Integrated loudness:
+    I:         -18.5 LUFS
+    Threshold: -29.9 LUFS
+
+  Loudness range:
+    LRA:         6.4 LU
+    Threshold: -41.3 LUFS
+    LRA low:   -24.0 LUFS
+    LRA high:  -17.6 LUFS
+
+  True peak:
+    Peak:       -6.2 dBFS
+film
+[Parsed_ebur128_0 @ 0x7f29c8003240] Summary:
+
+  Integrated loudness:
+    I:         -16.8 LUFS
+    Threshold: -27.9 LUFS
+
+  Loudness range:
+    LRA:         5.6 LU
+    Threshold: -38.7 LUFS
+    LRA low:   -22.0 LUFS
+    LRA high:  -16.4 LUFS
+
+  True peak:
+    Peak:       -5.6 dBFS

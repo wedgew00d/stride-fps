@@ -8,3 +8,4 @@ node_modules/
 .DS_Store
 __pycache__/
 review/
+!media/v050/STRIDE-v050-Handling.mp4

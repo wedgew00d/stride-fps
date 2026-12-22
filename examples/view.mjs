@@ -44,10 +44,9 @@ function run(now){
  const cmd={...edge,forward:+held.has('KeyW')-held.has('KeyS'),right:+held.has('KeyD')-held.has('KeyA'),run:held.has('ShiftLeft'),aim:mode==='armed'&&aim&&gear.state.action==='ready',fire}
  edge={};gear.queue(cmd)
  p.update(cmd,dt,()=>{
-   for(const e of gear.update(STEP,mode==='armed')){
-     if(e.type==='shot'){model.fire();sound.event(e.slot?'pistol':'shot')}
-     else sound.event(e.type)
-   }
+   const events=gear.update(STEP,mode==='armed')
+   for(const cue of model.drive(gear.state,events,p.body.aiming,mode==='armed',p.view,p.camera(worldCamera.aspect)))sound.cue(cue)
+   if(events.some(e=>e.type==='melee'))sound.event('melee')
  })
  const aspect=worldCamera.aspect,eye=p.camera(aspect)
  worldCamera.position.set(eye.x,eye.y,eye.z);worldCamera.rotation.set(eye.pitch,-eye.yaw,eye.roll,'YXZ')

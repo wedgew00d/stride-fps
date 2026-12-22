@@ -1,0 +1,6 @@
+Chromium 158.0.8127.0 STRIDE / WEAPON HANDLING v0.5.0 960x540
+ADS slot 0 settled pairs 15 changed pixels at threshold 10/255 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+ADS slot 1 settled pairs 15 changed pixels at threshold 10/255 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+ADS + recoil 0 ammo 29 center OK
+ADS + recoil 1 ammo 11 center OK
+No console errors or HTTP requests.

@@ -1,0 +1,5 @@
+Chromium 158.0.8127.0
+FLOW / air slide / touchdown / reload while moving / Q and wheel / F and middle mouse / Backspace OK
+Simulated standard pad square / triangle / R3 / down / right / airborne circle OK
+Touch air slide / shot / reload / switch / melee / three layout sizes OK
+No console errors or external requests.

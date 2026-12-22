@@ -61,6 +61,7 @@ function aurora(parent,surface,pistol){
  const action=node(root,pistol?'Slide':'Charging handle')
  const sight=node(root,'Sight line',0,pistol?40:84.8,pistol?-5:-34)
  const muzzle=node(root,'Muzzle',0,pistol?9:0,pistol?-193:-511)
+ const port=node(root,'Ejection port',pistol?14:32,pistol?13:22,pistol?-76:-78)
  const trigger=node(root,'Trigger',0,pistol?-18:-38,pistol?-49:-39)
  const body=piece(data,'base',root,surface,root.name+' / C-T')
  piece(data,'action',action,surface,'AURORA / action')
@@ -105,7 +106,7 @@ function aurora(parent,surface,pistol){
  const exchange=isFresh=>{used.visible=!isFresh;fresh.visible=isFresh}
  const lens=pistol?null:optics(root)
  const readout=display(pistol?action:root,pistol)
- return {root,body,mag,well,magSeat,action,main,front,trigger,muzzle,sight,pistol,lens,readout,exchange,used,fresh,style:'C-T'}
+ return {root,body,mag,well,magSeat,action,main,front,trigger,muzzle,port,sight,pistol,lens,readout,exchange,used,fresh,style:'C-T'}
 }
 export const createRifle=(parent,surface)=>aurora(parent,surface,false)
 export const createPistol=(parent,surface)=>aurora(parent,surface,true)

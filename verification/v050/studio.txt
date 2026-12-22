@@ -1,0 +1,8 @@
+Chromium 158.0.8127.0
+23 clips, slow motion, pause, step / tick, scrub and synchronized legacy mode OK
+C-T • grip close-up, R, extract / belt / insert scrub, both slots OK
+Mechanical controls, layers, finger offsets, IK, material, light, wire, bones, orbit/pan/zoom OK
+Studio JSON download, full state round trip and invalid input rejection OK
+Unarmed / re-equip, return when idle and resume from play OK
+Direct Studio HTML with animation clock and touch emulation at 844×390 / 390×844 OK
+Minimal HTML + four modes. No console errors or HTTP(S) requests.

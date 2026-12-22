@@ -1,0 +1,5 @@
+Chromium 158.0.8127.0 STRIDE / WEAPON HANDLING v0.5.0
+Audio {'started': 0, 'peak': 0, 'stolen': 0, 'active': 0, 'cached': 34, 'state': 'running'}
+Continuous drill, tick crossing, VFX/SE solo, seek without ghost cues, 044 A/B OK {'started': 7, 'peak': 4, 'stolen': 0, 'active': 1, 'cached': 34, 'state': 'running'}
+Range: one target, one surface mark, ejection count at second shot 1
+No console errors, page errors or HTTP(S) requests

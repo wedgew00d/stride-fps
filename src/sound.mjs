@@ -1,11 +1,23 @@
+import {createPlayer} from '../model/player.mjs'
+import {types} from '../model/foley.mjs'
 // All sound is synthesized on the first input. The simulation itself stays silent.
 export function synth(){
-  let ac,out,data,skid,vol=.4
+  const player=createPlayer(),oneShots=new Set()
+  function track(n){
+    oneShots.add(n);n.onended=()=>oneShots.delete(n)
+  }
+  function stop(){
+    player.stop()
+    for(const n of oneShots)n.stop()
+    oneShots.clear()
+  }
+  let ac,out,data,skid,vol=.4,serial=0
   function start(){
     if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return}
     try{
       ac=new (window.AudioContext||window.webkitAudioContext)()
-      out=ac.createGain();out.gain.value=vol*.52;out.connect(ac.destination)
+      player.setup(ac);player.update(vol)
+      out=ac.createGain();out.gain.value=.60;out.connect(player.bus)
       data=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate)
       const p=data.getChannelData(0)
       for(let i=0;i<p.length;i++)p[i]=Math.random()*2-1
@@ -25,7 +37,7 @@ export function synth(){
     if(!ac)return
     const o=ac.createOscillator(),t=ac.currentTime+delay
     o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len)
-    env(o,amp,len,delay);o.start(t);o.stop(t+len+.01)
+    env(o,amp,len,delay);track(o);o.start(t);o.stop(t+len+.01)
   }
   function noise(freq,amp,len,delay=0,loop=false){
     if(!ac)return
@@ -33,11 +45,18 @@ export function synth(){
     f.type='lowpass';f.frequency.value=freq;f.Q.value=.75
     n.buffer=data;n.loop=loop;n.connect(f)
     const g=env(f,amp,len,delay)
+    if(!loop)track(n)
     n.start(t,Math.random())
     if(len)n.stop(t+len+.01)
     return g
   }
   function event(type,power=1,mat='stone'){
+    if(type==='pistol'||types.includes(type)){
+      player.cue({type:type==='pistol'?'shot':type,slot:+(type==='pistol'),variant:++serial});return
+    }
+    original(type,power,mat)
+  }
+  function original(type,power=1,mat='stone'){
     if(!ac)return
     if(type==='foot'||type==='land'){
       const land=type==='land',steel=mat==='steel',k=land?Math.min(1.6,power*.18):.35+power*.055
@@ -71,8 +90,8 @@ export function synth(){
   function update(volume,slide,active){
     vol=volume
     if(!ac)return
-    out.gain.setTargetAtTime(active?vol*.52:0,ac.currentTime,.023)
+    player.update(active?vol:0)
     skid.gain.setTargetAtTime(slide?.106:0,ac.currentTime,.04)
   }
-  return {start,event,update}
+  return {start,event,update,cue:player.cue,stop,get stats(){return player.stats},original}
 }

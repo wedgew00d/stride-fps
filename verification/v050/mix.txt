@@ -1,0 +1,46 @@
+{
+  name: 'sr-21',
+  duration: 3.5416666666666665,
+  cues: 21,
+  active: 7,
+  peak: 0.3399387083549053,
+  pcmPeak: 0.3399387083549053,
+  kneePercent: 0
+}
+{
+  name: 'sr-21-max',
+  duration: 3.5416666666666665,
+  cues: 21,
+  active: 7,
+  peak: 0.8945755483023823,
+  pcmPeak: 0.6194697408664196,
+  kneePercent: 8.813529411764707
+}
+{
+  name: 'plate-21',
+  duration: 3.5416666666666665,
+  cues: 42,
+  active: 12,
+  peak: 1.0873445305175327,
+  pcmPeak: 0.6208556572018009,
+  kneePercent: 9.62794117647059
+}
+{
+  name: 'drill',
+  duration: 7.95,
+  cues: 28,
+  active: 6,
+  peak: 0.4920165515663103,
+  pcmPeak: 0.4915311788445239,
+  kneePercent: 0.0005241090146750524
+}
+Real time: shot@36 shot@51 shot@66 shot@81 shot@96 raise@119 shot@158 shot@173 shot@188 lower@210 reload@233 magOut@275 pouch@317 magIn@354 rack@380 swap@424 equip@448 shot@490 shot@526 shot@562 reload@584 magOut@615 pouch@646 magIn@669 release@693 raise@743 shot@789 lower@837
+{
+  name: 'film',
+  duration: 13.666666666666666,
+  cues: 38,
+  active: 6,
+  peak: 0.5282442225043255,
+  pcmPeak: 0.5241962098739528,
+  kneePercent: 0.020426829268292684
+}

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {createHandling} from '../kit/handling.mjs'
 import {V,node} from './shapes.mjs'
 import {createSurfaces,lightTent} from './surfaces.mjs'
 import {createArms} from './arms.mjs'
@@ -32,10 +33,19 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    }
    scene.environmentIntensity=(dark?.42:range?.95:.89)*exposure
  }
+ const performance=createHandling()
+ let handling=null,newShot=false
  let kick=0,glow=0,yaw,pitch,swayX=0,swayY=0,dist=1,bright=1
  const api={scene,camera,arms,guns,sticks,surfaces,flash,settings,illuminate,
- reset(){yaw=pitch=undefined;swayX=swayY=kick=glow=0;dist=bright=1},
- fire(){kick=glow=1},
+ get handling(){return handling},
+ drive(state,events,aim,enabled,v,eye){
+   const fired=events.some(e=>e.type==='shot')
+   handling=performance.advance(state,events,aim,enabled,fired&&v&&eye?{v:{...v},eye:{...eye}}:null)
+   if(fired)newShot=true
+   return handling.cues
+ },
+ reset(){handling=null;newShot=false;performance.reset();yaw=pitch=undefined;swayX=swayY=kick=glow=0;dist=bright=1},
+ fire(){handling=null;kick=glow=1},
  pose(o){
    // World contact needs the range framing from the very first tick of the approach.
    if(o.presentation&&o.isTraverse)o={...o,presentation:false}
@@ -78,7 +88,8 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
      }
    }
    api.targets=poses
-   flash.update(gun,armed?o.glow||0:0,o.cam||camera)
+   flash.update(gun,armed?o.glow||0:0,o.cam||camera,
+     armed?{time:0,motion:1,swayX:0,swayY:0,...o,settings,v}:null,guns)
    return api
  },
  draw(renderer,s,v,eye,dt,aspect,time,motion,state,worldCamera,world,radius,kind){
@@ -92,7 +103,8 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    const sun=V(.78,.66,-.54).applyQuaternion(worldCamera.quaternion.clone().invert())
    illuminate('range',sun,bright)
    if(scene.environment)scene.environmentRotation.setFromQuaternion(worldCamera.quaternion.clone().invert())
-   api.pose({state,v,eye,time,motion,aspect,kind,plan:s.climb,worldCamera,radius,kick,glow,swayX,swayY,distance:dist})
+   api.pose({state,v,eye,time,motion,aspect,kind,plan:s.climb,worldCamera,radius,kick,glow,swayX,swayY,distance:dist,fps:true,handling,catchFlash:newShot})
+   newShot=false
    // Contact pass shares world projection & depth. Only free viewmodels clear the world depth.
    if(s.climb){
      camera.near=worldCamera.near;camera.far=worldCamera.far;camera.updateProjectionMatrix()
@@ -105,7 +117,7 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
  },
  dispose(){
    const all=new Set()
-   scene.traverse(o=>{for(const r of [o.geometry,o.material,o.material?.map])if(r)all.add(r)})
+   scene.traverse(o=>{for(const r of [o.geometry,o.material,o.material?.map,o.isInstancedMesh?o:null])if(r)all.add(r)})
    for(const r of all)r.dispose?.()
    scene.environment?.dispose();surfaces.dispose()
  }}

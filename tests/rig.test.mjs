@@ -56,7 +56,7 @@ for(const slot of [0,1])test('120 Hz pose sweep, slot '+slot+' • rigid bone le
   }
  }
  console.log({slot,num,max,turn,wrist,maxStep})
- assert.ok(turn<22);assert.ok(maxStep<.095);assert.equal(Object.keys(clips).length,21)
+ assert.ok(turn<22);assert.ok(maxStep<.095);assert.equal(Object.keys(clips).length,23)
 })
 test('full ADS stays on optical axis over recoil, all aspect ratios and pose offsets',()=>{
  const saved={...model.settings}

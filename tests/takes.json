@@ -1,0 +1,6 @@
+[
+ {"clip":"drill","slot":0,"start":0,"count":222,"stride":4,"mode":"drop","light":"studio"},
+ {"clip":"burst","slot":0,"start":37,"count":60,"stride":1,"mode":"fps","light":"night","title":"SR-17    /    SIGHT RECOVERY"},
+ {"clip":"shoot","slot":1,"start":40,"count":62,"stride":1,"mode":"drop","light":"night","title":"VX-9    /    SLIDE RETURN"},
+ {"clip":"shoot","slot":0,"start":37,"count":66,"stride":1,"mode":"side","light":"sun","cam":{"yaw":1.33,"elev":0.34,"range":1.08,"pan":[0.015,0.08,-0.12]},"title":"SR-17    /    EJECTION"}
+]
