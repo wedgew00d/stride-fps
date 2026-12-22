@@ -7,6 +7,11 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
   const keys=new Set(),contacts=new Map(),held=new Set()
   const isTouch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1120
   const locked=()=>document.pointerLockElement===canvas
+  // Capture the last absolute position before Chromium can recenter the cursor.
+  let cursorX=0,cursorY=0,lockX=0,lockY=0,checkOrigin=false
+  on(document,'pointerdown',e=>{
+    if(!locked()&&e.pointerType==='mouse'){cursorX=e.clientX;cursorY=e.clientY}
+  })
   let prevLock=false,drag=null,left=null,right=null,stickX=0,stickY=0
   const buttons=buttonState(settings),movement=movementKeys(settings)
   let shot=false,fire=false,interact=false,jump=false,padRun=false,prevPad=[],pad=null
@@ -25,6 +30,7 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
   }
   async function lock(){
     if(isTouch||locked())return
+    lockX=cursorX;lockY=cursorY;checkOrigin=true
     if(canvas.requestPointerLock){
       try{await canvas.requestPointerLock({unadjustedMovement:true});return}
       catch{
@@ -79,6 +85,7 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
   })
   on(canvas,'mousedown',e=>{
     if(e.sourceCapabilities?.firesTouchEvents||menu())return
+    if(locked())checkOrigin=true
     if(!active()){start(true);return}
     device='mouse'
     if(e.button===1){e.preventDefault();melee=true}
@@ -96,6 +103,7 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
     wheelAt=e.timeStamp
   })
   on(window,'mouseup',e=>{
+    if(locked())checkOrigin=true
     if(e.button===2)buttons.release('aim','mouse')
     if(e.button===0){
       if(active()&&drag&&drag.d<4)shot=true
@@ -103,11 +111,17 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
     }
   })
   on(window,'mousemove',e=>{
+    if(!locked()){cursorX=e.clientX;cursorY=e.clientY}
     if(!active())return
     if(locked()){
       // Chromium sometimes reports a warp to (0,0) on lock or button press.
-      // Match BOTH coordinates exactly. Do not smooth or cap deliberate fast turns.
-      if(e.movementX===-e.clientX&&e.movementY===-e.clientY&&Math.abs(e.movementX)+Math.abs(e.movementY)>100)return
+      // Some builds already zero clientX/Y. Use the pre-lock pair only on the
+      // first nonzero event after lock or a button edge. Never clamp fast turns.
+      const dx=e.movementX,dy=e.movementY
+      if(!dx&&!dy)return
+      const reset=checkOrigin&&e.clientX===0&&e.clientY===0&&dx===-lockX&&dy===-lockY
+      checkOrigin=false
+      if((reset||(dx===-e.clientX&&dy===-e.clientY))&&Math.abs(dx)+Math.abs(dy)>100)return
       turn(e.movementX*.0017*settings.sense/100,-e.movementY*.0017*settings.sense/100*sign())
     }
     else if(drag){

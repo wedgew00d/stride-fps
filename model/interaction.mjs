@@ -8,8 +8,9 @@ export const rot=(x=0,y=0,z=0)=>new T.Quaternion().setFromEuler(new T.Euler(x,y,
 export function target(pos,q,pose){
  return {pos,rot:q,pose:typeof pose==='string'?fingerPose(pose):pose}
 }
+const mixCradle=(a,b,t)=>(a.cradle||0)*(1-t)+(b.cradle||0)*t
 export function blendTarget(a,b,t){
- return target(a.pos.clone().lerp(b.pos,t),a.rot.clone().slerp(b.rot,t),blendPose(a.pose,b.pose,t))
+ return {...target(a.pos.clone().lerp(b.pos,t),a.rot.clone().slerp(b.rot,t),blendPose(a.pose,b.pose,t)),cradle:mixCradle(a,b,t),brace:(a.brace||0)*(1-t)+(b.brace||0)*t}
 }
 export function gripTarget(socket,s,pose,delta=V(),twist=rot()){
  socket.updateWorldMatrix(true,false)

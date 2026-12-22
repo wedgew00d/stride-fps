@@ -1,4 +1,4 @@
-// STRIDE v0.4.1. High-level entry for a different game. No Three.js, DOM or WebGL required.
+// STRIDE v0.4.3. High-level entry for a different game. No Three.js, DOM or WebGL required.
 import { PROFILES, spawn, turn, advance, locomotion } from './controller.mjs'
 import { controls } from './gestures.mjs'
 import { findClimb } from './traversal.mjs'
@@ -14,7 +14,7 @@ export { measure } from './bench.mjs'
 export { createArsenal, WEAPONS, meleeTarget } from './arsenal.mjs'
 export { browserInput } from './input.mjs'
 
-export const VERSION = '0.4.1'
+export const VERSION = '0.4.3'
 
 // "config" accepts the JSON object exported by the range, or just {name:'FLOW'}.
 // Movement axes are local to the current yaw. A jump is a one-frame press.

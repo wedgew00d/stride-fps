@@ -1,3 +1,4 @@
+import {classicRifle} from '../model/classic.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -16,7 +17,7 @@ function draw(o,aspect=16/9,fov=70.53){
 }
 test('SR-17 raised stock treads, optic inner lip and fore-end have real surface clearance',()=>{
  draw(tape('idle')[0])
- const gun=m.gun.root,ray=new T.Raycaster()
+ const gun=classicRifle(new T.Group(),m.surfaces).root,ray=new T.Raycaster()
  function clearance(p,d,lo,hi){
   ray.set(gun.localToWorld(V(...p).multiplyScalar(.001)),V(...d).transformDirection(gun.matrixWorld))
   const hits=ray.intersectObject(gun,true)

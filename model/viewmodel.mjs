@@ -25,6 +25,11 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    sky.intensity=(dark?.91:1.54)*exposure
    key.intensity=(dark?1.68:range?2.52:3.12)*exposure
    rim.intensity=(dark?3.9:range?1.69:2.75)*exposure
+   if(profile==='deck'){
+     key.color.set(0xffdcc0);key.intensity=4.25
+     sky.intensity=1.26;sky.color.set(0xcbdcfa)
+     rim.position.set(1,3,1);rim.intensity=1.16
+   }
    scene.environmentIntensity=(dark?.42:range?.95:.89)*exposure
  }
  let kick=0,glow=0,yaw,pitch,swayX=0,swayY=0,dist=1,bright=1
@@ -32,6 +37,8 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
  reset(){yaw=pitch=undefined;swayX=swayY=kick=glow=0;dist=bright=1},
  fire(){kick=glow=1},
  pose(o){
+   // World contact needs the range framing from the very first tick of the approach.
+   if(o.presentation&&o.isTraverse)o={...o,presentation:false}
    const {state,eye,aspect,kind,plan}=o
    // Settle the last subpixel of exponential ADS for both the pose and projection.
    // Never modify the fixed-tick state, targeting ray, aim assist or recoil.
@@ -43,7 +50,7 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    const armed=equipped&&!plan&&kind!=='stow' 
    const gun=guns[state.slot]
    api.gun=gun
-   const lens=viewFov(settings.fov,aspect,v.ads)
+   const lens=viewFov(settings.fov-(o.presentation?(gun?.pistol?6:3)*(1-v.ads):0),aspect,v.ads)
    const fov=plan&&o.worldCamera?T.MathUtils.lerp(lens,o.worldCamera.fov,grasp):lens
    camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld()
    for(const w of guns)w.root.visible=!!armed&&w===gun

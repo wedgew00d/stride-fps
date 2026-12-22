@@ -1,24 +1,24 @@
-# STRIDE v0.4.1　First-Person Arms & Weapons
+# STRIDE v0.4.3　ORBIT & AURORA
 
-2026-12-22　｜　試験場・MODEL & MOTION STUDIO・移植用 Kit
+2026-12-22　／　C-T DROP　／　AX-04・SR-17・VX-9
 
-**[ブラウザで試遊](https://wedgew00d.github.io/stride-fps/)**　／　[Studio を開く](https://wedgew00d.github.io/stride-fps/#studio)　／　[LINE 共有用](https://wedgew00d.github.io/stride-fps/?openExternalBrowser=1)　／　[組み込み例を試す](https://wedgew00d.github.io/stride-fps/examples/Stride-v041-Minimal.html)
+[Kit を取得](dist/STRIDE-v043-Kit.zip)　／　[移植ガイド](KIT.md)　／　[制作と検証](NOTES.md)　／　[C-T の動作映像](media/STRIDE-v043-Motion.mp4)　／　[撮影画像](media/v043/)
 
-[Kit をダウンロード](https://github.com/wedgew00d/stride-fps/raw/refs/heads/main/dist/Stride-v041-Kit.zip)　／　[移植ガイド](KIT.md)　／　[実装と検証](NOTES.md)　／　[撮影画像 30 枚](media/v041/)　／　[ADS と登りの修正比較動画](media/Stride-v041-Compare.mp4)
+[試験場](index.html)　／　[Studio](examples/Stride-v043-Studio.html)　／　[最小構成](examples/Stride-v043-Minimal.html)　／　[原画と3Dモデルの比較](compare.html)
 
-試験場は初回 FLOW。保存済みの設定がある場合は `3` で FLOW に切り替えられる。`M` で Studio、`N` で v0.3.0 との表示比較。移動のみの移植、腕・武器の追加、操縦桿を握るサンプルは [Kit の使い方](KIT.md) にまとめた。
+![STRIDE v0.4.3　SR-17 と左前腕。Studio の C-T 視点](media/v043/STRIDE-v043-SR17.jpg)
 
-![v0.3.0 と v0.4.1 の一人称視点、AX-04 の腕と支持手](media/Stride-v041-Compare.jpg)
+## 手元を見る
 
-## v0.4.1 での修正
+Studio で `H` を押して画面を広げ、`Q` で SR-17 と VX-9 を切り替える。もう一度 `H` でパネルへ。銃の側面、前腕の「04」、左手の支え方は「左手」「銃」「外部」で確認できる。C-T と白色照明の組み合わせでは、採用画をもとに作った甲板の静止背景を表示。腕、武器、レンズ、残弾表示は3Dシーンで動く。試験場の「ALPINE」ではコースの見通しを優先して構えを下げている。
 
-SR-17 のストックと光学サイト、両武器の重なった面を調整し、ADS 終点の手元を安定させた。縁から手を離す時は、指を緩めながら体側へ引くようにした。試験場の移動性能と射撃判定は v0.4.0 と共通。ポーズ JSON は v0.4.0 からも読み込める。
+![STRIDE v0.4.3　VX-9 の構え。サイト直下の表示は実際の残弾数](media/v043/STRIDE-v043-VX9.jpg)
 
-右クリックで ADS を何度か切り替え、SR-17 の手前にある左右2本の滑り止めを確認する。登りは数字の 4 で練習地点へ移動し、前進して E を押す。Studio では「よじ登り」「はしご」の後半を FPS と外部で見比べられる。N は従来の v0.3.0 比較用。v0.4.0 との比較動画の再現手順は [検証記録](NOTES.md) を参照。
+[試験場での構え](media/v043/STRIDE-v043-Range.jpg)　／　[SR-17](media/v043/STRIDE-v043-Rifle.jpg)　／　[VX-9](media/v043/STRIDE-v043-Sidearm.jpg)　／　[掌](media/v043/STRIDE-v043-Palm.jpg)　／　[操縦桿](media/v043/STRIDE-v043-Flight.jpg)　／　[画像一覧](media/v043/)
 
 ## まず触ってみる
 
-試験場は `index.html`、配布用の名前は `Stride-v041.html`。ファイルをローカルに保存し、WebGL 2 が使えるブラウザで直接開く。3D データ、フォント、音源生成、比較用の旧モデルを内蔵し、起動時に GitHub や CDN へ接続しない。Studio 直行版からも試験場へ戻れる。
+試験場は `index.html`、配布用の名前は `STRIDE-v043-ORBIT-AURORA.html`。ファイルをローカルに保存し、WebGL 2 が使えるブラウザで直接開く。3D データ、フォント、音源生成、比較用の旧モデルを内蔵し、起動時に GitHub や CDN へ接続しない。Studio 直行版からも試験場へ戻れる。
 
 1. 画面をクリックして開始。FLOW で `W + Shift → Space → C` と入力し、空中の前進と着地を確認。`T` で中央レーンのお手本が再生される。
 2. `N` で v0.3.0 の手元と交互に比較。右クリックで ADS、射撃後に `R` でリロード。`Q` で VX-9 に切り替え、スライドと左手の包み方を見る。
@@ -28,17 +28,19 @@ SR-17 のストックと光学サイト、両武器の重なった面を調整�
 
 ## MODEL & MOTION STUDIO
 
+起動時は C-T。ここでの `T` は C-T に戻るキーで、試験場ではお手本再生。Studio 内の `Q` は装備の即時選択。「持ち替え」を再生すると実際のモーションを確認できる。
+
 | 確認したいこと | 操作 |
 | --- | --- |
 | 開閉 | タイトルのボタンか `M`。Studio では `M` または `Esc` で戻る。`H` で UI を隠す |
-| 視点 | 外部・FPS・正面・側面・背面・左手・右手・銃。左ドラッグで回転、右または Shift ドラッグでパン、ホイールでズーム。右上のリセットで画角を戻す |
+| 視点 | C-T・外部・FPS・正面・側面・背面・左手・右手・銃。左ドラッグで回転、右または Shift ドラッグでパン、ホイールでズーム。右上のリセットで画角を戻す |
 | タッチ | 外部視点を1本指で回転、2本指の中央でパン、間隔でズーム。幅の狭い画面では「調整」でパネルを開閉 |
-| 再生 | `Space` で再生と停止。速度 1・0.5・0.25・0.1 倍。左右キーまたは下のボタンで 1/60 秒、Shift＋左右キーで 1/120 秒ずつ送る。T は先頭からの固定更新数 |
+| 再生 | `Space` で再生と停止。速度 1・0.5・0.25・0.1 倍。左右キーまたは下のボタンで 1/60 秒、Shift＋左右キーで 1/120 秒ずつ送る。時間欄の T は先頭からの固定更新数 |
 | 比較 | `N` で同じ時刻の旧モデルを主観表示。もう一度で新モデル。外部カメラと非武装専用クリップは新モデル用 |
 | モデル | SR-17 / VX-9、両腕＋銃、両腕のみ、銃のみ。弾倉とスライドのスライダーは手動操作を有効にする。手動のチェックを外すと動作に戻る |
 | 手指 | 左右、指、握り、付け根・第2関節・先端・開き。数値は現在のポーズに足す角度。親指の付け根は対立運動。IK 100% で目標を優先し、0% で FK に寄せる。肘の開きと前腕の捻りを調整できる |
 | 補助表示 | 水色の骨格、橙の指腹・掌、黄色の手首目標と武器ソケット。L/R の mm は手首目標までの残差。メッシュ同士の隙間を示す値ではない |
-| 画作り | 外部 FOV と手元 FOV、構えの XYZ・角度、前部グリップの左手位置、照明4種、アクセント、布色、ワイヤー。構えと配色は試験場に戻ってもページを閉じるまで反映される |
+| 画作り | 外部 FOV と手元 FOV、構えの XYZ・角度、SR-17 を支える左手の位置、照明4種、アクセント、布色、ワイヤー。構えと配色は試験場に戻ってもページを閉じるまで反映される |
 | 保存 | 調整パネル末尾の「JSON 保存」「JSON 復元」。動作、時刻、左右の指、カメラ、可動部、配色を保存。復元時は停止し、新モデルを表示。「全て戻す」で初期化 |
 
 動作は待機、歩行、疾走、ジャンプ、空中スライド、地上スライド、着地、しゃがみ、ADS、腰撃ち、照準射撃、リロード、持ち替え、近接攻撃、よじ登り、はしご、収納、非武装で開く、握る、掴む・離す、操縦桿の21種。Studio は音を出さず、動作と機構を繰り返し確認する。試験場の設定 JSON は移動入力用で、Studio ポーズ JSON とは別形式。
@@ -50,7 +52,7 @@ SR-17 のストックと光学サイト、両武器の重なった面を調整�
 初回は FLOW を選択。保存済みの設定が同じ保存領域にあれば、そちらが優先される。いつでも `3` で FLOW に戻せる。`Backspace` でスタート地点に戻り、的と残弾とタイムをリセットする。
 
 1. **空中スライド**　`W + Shift` で走り `Space` で跳ぶ。上昇中か頂点付近で `C` を1回押すと前方へ加速し、着地で地上滑走に移る。着地直前に `Space` をもう一度押すと速度を保って跳び続けられる。ゲート手前で低くなるよう、白いスタート線付近で跳んでから試すと分かりやすい。
-2. **リロード**　左クリックで数発撃ち、移動しながら `R`。画面右下に現在の弾数と装弾数、銃の背面にもメインの残弾が出る。予備弾倉は無制限。空になると自動装填。装填途中で持ち替え・近接を行うと中断し、新しい弾倉が入った時点で残弾を更新する。残弾があるときは射撃の押し直しでも中断できる。
+2. **リロード**　左クリックで数発撃ち、移動しながら `R`。画面右下に現在の弾数と装弾数、両方の銃で背面の表示もその銃の残弾に連動する。予備弾倉は無制限。空になると自動装填。装填途中で持ち替え・近接を行うと中断し、新しい弾倉が入った時点で残弾を更新する。残弾があるときは射撃の押し直しでも中断できる。
 3. **サブ**　`Q` またはマウスホイールで切替。メインは押し続けて連射、サブは1クリック1発。持ち替えてもそれぞれの残弾を保持する。
 4. **近接**　`5` で的の正面へ移り、`F` かホイール押し込みでパンチ。もう一度 `5` で練習を繰り返せる。スマホでは設定の「操作方法」から練習地点へ移動できる。`4` と `5` はコースをリセットする。
 
@@ -136,7 +138,7 @@ SR-17 のストックと光学サイト、両武器の重なった面を調整�
 単位は m・秒・rad。右手系、Y 上向き、yaw 0 は −Z、正の yaw は右旋回、正の pitch は上向き。原点は両足の中央。接地した状態で開始する場合は床の上面に y を合わせる。空中開始は `grounded:false`。
 
 ```js
-import { createHumanFPS, boxWorld } from './portable/Stride-v041.mjs'
+import { createHumanFPS, boxWorld } from './portable/Stride-v043.mjs'
 
 const world = boxWorld()
 world.add(0, -0.5, 0, 40, 1, 80, 'stone') // 中心 XYZ と幅、高さ、奥行き
@@ -187,7 +189,7 @@ function frame(dtSeconds, input, camera, targets = []) {
 ブラウザ入力をそのまま流用する場合は `browserInput` に `settings: player.options` と `getBody: () => player.body` を渡す。`poll()` のあとに `player.update(adapter.read(dt), dt)` を1回呼ぶ。右スティックなどの旋回は `turn` コールバックで照準倍率を掛けて `player.look` に渡す。イベント処理を自作する場合も判定部分だけ再利用できる。
 
 ```js
-import { movementKeys, buttonState } from './portable/Stride-v041.mjs'
+import { movementKeys, buttonState } from './portable/Stride-v043.mjs'
 const keys = movementKeys(player.options)
 const buttons = buttonState(player.options)
 
@@ -210,7 +212,7 @@ function readFrame(dt, now, jump, interact) {
 `createArsenal()` はプレイヤーごとに1つ生成する。`createHumanFPS` と独立しているため、探索用の作品は武器処理を省略できる。試験場の初回は FLOW、移植APIの引数省略時は既存の CORE を維持した。FLOW で作るには `{name: 'FLOW'}` を渡す。
 
 ```js
-import { createArsenal, STEP, meleeTarget } from './portable/Stride-v041.mjs'
+import { createArsenal, STEP, meleeTarget } from './portable/Stride-v043.mjs'
 const arsenal = createArsenal()
 
 // 移動だけの frame() の代わりに、入力を同じ固定ステップで更新する
@@ -251,36 +253,43 @@ function armedFrame(cmd, dt, targets, canSee) {
 
 ## ビルドと検証
 
-ビルド済み HTML はインストール不要。ソースから再ビルドする場合は Node.js と npm を使う。依存導入時は npm の配布元かキャッシュを使用する。非公開リポジトリの取得は不要。
+WebGL 2 対応ブラウザで同梱 HTML を直接開ける。以下はソースを編集する場合の手順。検証版は Three.js 0.170.0、esbuild 0.28.2。Node.js 22 以降を推奨。依存取得には npm への接続が必要。
 
 ```sh
-npm ci --no-audit --no-fund
+npm ci
 npm run build
 npm test
 node examples/controller.mjs
+node examples/verify.mjs
+node tests/compare.mjs
 ```
 
-`build.mjs` は `index.html`、`portable/Stride-v041.mjs`、`portable/Stride-Arms-v041.mjs`、`examples/Stride-v041-Minimal.html` と `examples/Stride-v041-Studio.html` を作る。試験場 HTML は `Stride-v041.html` として別配布できる。Three.js 0.170.0、esbuild 0.28.2、Barlow Condensed Bold を使用。ライセンスは `THREE-LICENSE.txt` と `fonts/OFL.txt` に同梱。
+`build.mjs` が本体、Studio 直行版、最小例、portable の移動・描画モジュールを生成する。フロントエンドの再ビルドには同梱の `model/ct-*.mjs` を使う。`tests/compare.mjs` は同梱の画像から `STRIDE-v043-Compare.html` を組み直す。採用画と実装、試験場の新旧、武器の主観と側面をドラッグで比較できる。採用画と Studio の姿勢と照明には差がある。画像に変形や位置合わせは加えていない。
 
-Python Playwright と Chromium を使う検証は、ルートディレクトリで下記を実行する。必要に応じて環境変数 `CHROME` にブラウザの絶対パスを設定する。動画出力には FFmpeg が必要。`?test&manual` は QA 専用で、自動更新を止める。通常は付けない。
+### 造形を編集する場合
+
+Blender 4.3.2 と Python の NumPy を使用。作業中のシーンを上書きしないよう、各モデルを新しいバックグラウンドプロセスで処理する。
 
 ```sh
-python -m pip install playwright numpy pillow
-python -m playwright install chromium
+blender -b --python-exit-code 1 -P art/export.py -- ax
+blender -b --python-exit-code 1 -P art/export.py -- sr
+blender -b --python-exit-code 1 -P art/export.py -- vx
+npm run build
+npm test
+```
+
+### ブラウザ検証と再撮影
+
+Python 3、Playwright、Pillow、NumPy と Chromium を使用。環境変数 `CHROME` で Chromium 実行ファイルを指定できる。動画の作成時は FFmpeg も使用。撮影には新しい出力先を渡す。既存の連番があれば中断地点から再開する。
+
+```sh
 python tests/browser.py
 python tests/inputs.py
 python tests/combat.py
 python tests/studio.py
 python tests/focus.py
-python tests/review.py
 python tests/compare.py
-python tests/capture.py
+python tests/reel.py takes/v043
 ```
 
-[v0.4.1 の撮影画像](media/v041/)と[確認ログ](verification/)を同梱。`review.py` は `review/v041` に静止画を出力し、`compare.py` が撮影済み画像を比較用に並べる。`capture.py` は `Stride-v041.mp4` を出力する。クリーンな環境で操作を追試するときは新しいブラウザプロファイルを使う。
-
-## 配信と版の確認
-
-既存の GitHub Pages は公開リポジトリの main 直下を使う。試験場は [index.html](index.html)、単独で開ける Studio と最小例は [examples/](examples/) にある。いずれも起動時の外部依存はない。`_config.yml` でソース、テスト、配布用 ZIP、画像・動画などを Pages のビルド対象から外す。公開リポジトリ内のファイルは GitHub で閲覧できる。
-
-v0.4.1 の配布内容はルートで `sha256sum -c SHA256SUMS` を実行して確認する。旧版の [v0.3.0 移動モジュール](portable/Stride-v030.mjs) と [操作動画](media/Stride-v030.mp4) は引き続き利用可能。
+実行結果と条件は [NOTES.md](NOTES.md) と [verification](verification/) を参照。配布時のファイル照合は展開直後に `sha256sum -c SHA256SUMS` を実行。フォントとライブラリの使用条件は `fonts/OFL.txt`、`art/OFL.txt`、`THREE-LICENSE.txt`、`FFLATE-LICENSE.txt` に収録。

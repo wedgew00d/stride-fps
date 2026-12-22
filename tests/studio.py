@@ -89,7 +89,7 @@ with sync_playwright() as pw:
  assert ev('strideTest.state.playing && !st.active')
  print('Unarmed / re-equip, return when idle and resume from play OK')
  p.close()
- p=start('examples/Stride-v041-Studio.html',(844,390),True,'?test')
+ p=start('examples/Stride-v043-Studio.html',(844,390),True,'?test')
  assert p.evaluate('strideTest.studio.active')
  p.tap('#s-play')
  for w,h in [(844,390),(390,844)]:
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
  p.wait_for_function('!strideTest.studio.active')
  p.close()
  print('Direct Studio HTML with animation clock and touch emulation at 844×390 / 390×844 OK')
- p=start('examples/Stride-v041-Minimal.html',(640,360),False,'')
+ p=start('examples/Stride-v043-Minimal.html',(640,360),False,'')
  p.wait_for_function('document.querySelector("canvas")?.width===640')
  for key in ['2','3','4','1','q','r','f']:
   p.keyboard.press(key)

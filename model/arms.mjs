@@ -1,3 +1,4 @@
+import {orbit} from './orbit.mjs'
 import * as T from 'three'
 import {node,batch,V,D,print} from './shapes.mjs'
 import {solveArm,linkFrame} from './ik.mjs'
@@ -49,46 +50,7 @@ function sleeve(upper,fore,wrist,surface,s){
  b.oval(43*s,-10,-301,19,38,45,'plate')
  for(let i=-1;i<=1;i++)b.box(s*62,-10,-301+i*12,3,45,5,'seal',1,[.24,0,0])
  b.finish()
- b=batch(fore,surface,'Flight sleeve / lower')
- cloth(b,false,s)
- cuff(b,43,56,24,'band');cuff(b,46,57,3.8,'rubber');cuff(b,60,56,4,'knit')
- cuff(b,154,48.5,23,'band',4);cuff(b,156,49,5,'rubber',1);cuff(b,170,46,3,'knit')
- // Long segmented impact guard, floating over the sleeve with a soft gasket.
- const p=[[52,-30],[59,33],[93,42],[148,31],[180,17],[181,-20],[143,-34],[82,-38]]
- shell(b,s,p,44,14,'seal')
- shell(b,s,[[54,-26],[62,30],[90,38],[147,27],[175,15],[174,-17],[145,-31],[85,-35]],51,9,'coal')
- shell(b,s,[[61,-22],[65,24],[90,32],[128,24],[141,10],[133,-21],[86,-29]],55,7,'plate')
- shell(b,s,[[69,-14],[75,17],[92,21],[119,15],[129,6],[122,-14],[88,-18]],58,2,'rubber')
- for(let i=0;i<4;i++)b.box(60*s,0,-85-9*i,2,27-2*i,4,'seal',.9,[.28,0,0])
- shell(b,s,[[144,-21],[154,16],[164,10],[153,-20]],56,2.5,'accent')
- for(const [z,y] of [[69,-22],[80,25],[158,-13]]){
-   b.rod([s*54,y,-z],[s*60,y,-z],3.4,'titan',3,8)
-   b.rod([s*60,y,-z],[s*60.3,y,-z],1.6,'void',1.6,6)
- }
- b.seam([[-12*s,52,-9],[-8*s,57,-52],[-5*s,58,-95],[-6*s,46,-157],[-5*s,38,-210]],1.65,'knit')
- // Sewn-in reinforcement running up the inner face. Shallow darts break the roll of the sleeve.
- for(const r of [-1,1]){
-   const line=[[-s*33,41*r,-68],[-s*36,43*r,-83],[-s*34,42*r,-105],[-s*31,38*r,-126],[-s*29,35*r,-154]]
-   b.seam(line,1.35,'rubber')
-   for(let i=0;i<14;i++){
-     const x=-s*(35-i*.45),y=r*(43-i*.49),z=-82-5*i
-     b.rod([x,y,z],[x,y,z-2.8],.56,'thread',.56,5)
-   }
- }
- for(let j=0;j<5;j++)b.box(-s*14,49, -157-j*3,11,2.1,1.8,j===0?'accent':'plate',.55,[-.18,-.24,.35*s])
- cuff(b,183,43,15,'knit',2);cuff(b,195,41,17,'rubber',2)
- cuff(b,208,39,28,'band',4);cuff(b,210,40,6,'accent',1)
- cuff(b,221,38,8,'rubber',1);cuff(b,231,36,10,'knit',2)
- b.oval(0,0,-245,33,35,35,'band')
- b.finish()
- b=batch(wrist,surface,'Pressure seal / twist')
- cuff(b,-49,38,24,'rubber',3)
- cuff(b,-45,39,8,'knit',1)
- cuff(b,-35,38,4,'plate',1)
- b.box(s*37,0,37,8,41,27,'coal',2)
- b.box(s*42,0,37,4,30,18,'seal',1.7)
- b.box(s*44,4,37,2,16,4,'accent',.7)
- b.finish()
+ orbit(fore,wrist,surface,s)
 }
 export function createArm(parent,surface,side,handFactory=createHand){
  const s=side,root=node(parent,s>0?'Right':'Left')
@@ -107,6 +69,11 @@ export function createArm(parent,surface,side,handFactory=createHand){
    // Bias the bend plane toward wrist alignment. Retain an outward, ventral elbow pole.
    elbow.addScaledVector(across,-1.32)
    // Project onto an outward half-plane. The down direction alone is ambiguous above the head.
+   if(s<0&&target.cradle){
+     origin.addScaledVector(V(-.067,-.062,-.072),target.cradle)
+     elbow.x-=1.87*target.cradle
+     elbow.y*=1-.12*target.cradle
+   }
    const lateral=V(s,0,0).addScaledVector(axis,-s*axis.x).normalize()
    const down=V().crossVectors(axis,lateral).multiplyScalar(s)
    const elevation=Math.max(0,axis.y)
@@ -117,9 +84,9 @@ export function createArm(parent,surface,side,handFactory=createHand){
    const hint=V(1,0,0).applyQuaternion(target.rot)
    linkFrame(upper,k.shoulder,k.elbow,V(1,0,0))
    linkFrame(fore,k.elbow,k.wrist,V(1,0,0).lerp(hint,.40))
-   fore.rotateZ(api.roll)
+   fore.rotateZ(api.roll+(target.brace||0)*1.35)
    linkFrame(twist,k.wrist,k.wrist.clone().add(k.wrist.clone().sub(k.elbow)),hint)
-   twist.rotateZ(api.roll*.47)
+   twist.quaternion.slerp(target.rot,.46);twist.rotateZ(api.roll*.47)
    hand.root.position.copy(k.wrist);hand.root.quaternion.copy(target.rot)
    hand.pose(target.pose,options.offsets)
    api.state=k;return k

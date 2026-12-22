@@ -1,4 +1,4 @@
-# Existing public Pages site, main / (root). The three HTML builds are self-contained.
+# Existing public Pages site, main / (root). Publish self-contained HTML only.
 exclude:
   - README.md
   - KIT.md
@@ -11,6 +11,8 @@ exclude:
   - node_modules
   - dist
   - fonts
+  - art
+  - FFLATE-LICENSE.txt
   - kit
   - media
   - model
@@ -24,3 +26,4 @@ exclude:
   - examples/pilot.mjs
   - examples/prop.mjs
   - examples/view.mjs
+  - examples/verify.mjs

@@ -1,12 +1,21 @@
 import * as T from 'three'
 import {V,node,batch} from '../model/shapes.mjs'
-export function background(){
+import deckURL from './deck-data.mjs'
+export function background(changed){
+ const deck=new T.TextureLoader().load(deckURL,()=>changed?.())
+ deck.minFilter=T.LinearMipMapLinearFilter
  const scene=new T.Scene(),camera=new T.Camera()
  const mat=new T.ShaderMaterial({
-  uniforms:{shade:{value:0},aspect:{value:1}},depthWrite:false,depthTest:false,
+  uniforms:{deck:{value:deck},shade:{value:0},aspect:{value:1}},depthWrite:false,depthTest:false,
   vertexShader:'varying vec2 xy;void main(){xy=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`varying vec2 xy;uniform float shade,aspect;
+  fragmentShader:`varying vec2 xy;uniform float shade,aspect;uniform sampler2D deck;
   void main(){
+    if(shade>1.5) {
+      vec2 q=(xy-.5)*min(vec2(1.),vec2(aspect*.5625,1.77778/aspect))+.5;
+      vec3 plate=texture2D(deck,q,1.16).rgb;
+      gl_FragColor=vec4(plate*(1.-.19*dot(xy-.5,xy-.5)),1.);
+      return;
+    }
     vec2 p=(xy-.5)*vec2(aspect,1.);
     float l=clamp(1.0-length(p*vec2(.92,1.26)),0.,1.);
     vec3 color=mix(vec3(.07,.101,.131),vec3(.315,.379,.399),l);

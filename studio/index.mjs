@@ -8,7 +8,7 @@ import {panel,initial,handEdit,controlMap,decode} from './panel.mjs'
 export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  const root=panel(),$=k=>root.querySelector('#s-'+k),stage=$('stage')
  const cam=new T.PerspectiveCamera(32,1,.006,15),worldCam=new T.PerspectiveCamera()
- const canvas=renderer.domElement,sky=background(),overlay=targetsOverlay(m.scene),fixture=ledgeGuide(m.scene,m.surfaces)
+ const canvas=renderer.domElement,sky=background(()=>{pending=true}),overlay=targetsOverlay(m.scene),fixture=ledgeGuide(m.scene,m.surfaces)
  let s=initial(),data=[],playing=true,active=false,old=false,pending=true,lastSize='',oldHands
  const all=(q,fn)=>root.querySelectorAll(q).forEach(fn)
  const click=(k,f)=>$(k).onclick=f
@@ -33,11 +33,11 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  }
  function look(name){
    s.look=name;old=false
-   const [y,e,r]=({orbit:[-1.30,.31,1.18],fps:[0,0,1],front:[Math.PI,.025,1.22],side:[-Math.PI/2,0,1.08],rear:[0,.045,1.26],left:[-1.26,.26,.31],right:[1.44,.13,.33],detail:[-1.14,.31,s.slot?.49:.88]})[name]
+   const [y,e,r]=({drop:[0,0,1],orbit:[-1.30,.31,1.18],fps:[0,0,1],front:[Math.PI,.025,1.22],side:[-Math.PI/2,0,1.08],rear:[0,.045,1.26],left:[-1.26,.26,.31],right:[1.44,.13,.33],detail:[-1.14,.31,s.slot?.49:.88]})[name]
    s.cam={yaw:y,elev:e,range:r,pan:[0,0,0]}
    if(['left','right'].includes(name)){s.side=name;if(s.layer==='gun')s.layer='full'}
    if(name==='detail'){s.layer='gun';if(bare.includes(s.clip)||['mantle','ladder'].includes(s.clip)){s.clip='idle';motion()}}
-   if(name==='fps'&&s.layer==='gun')s.layer='full'
+   if((name==='drop'||name==='fps')&&s.layer==='gun')s.layer='full'
    sync()
  }
  function sync(){
@@ -52,10 +52,10 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    h.offsets[s.digit].forEach((n,i)=>value('joint'+i,n,'°'))
    for(const [k,def] of Object.entries(controlMap))value(k,s.settings[k],def[3])
    $('compare').classList.toggle('sel',old)
-   $('compare').textContent=old?'戻す　v0.4.1':'新旧比較　v0.3.0'
+   $('compare').textContent=old?'戻す　v0.4.3':'新旧比較　v0.3.0'
    $('compare').disabled=!legacy||bare.includes(s.clip)
    $('play').textContent=playing?'Ⅱ':'▶'
-   $('guide').textContent=s.look==='fps'?'主観カメラ　／　N で新旧比較':navigator.maxTouchPoints?'ドラッグで回転　／　2本指で拡大・移動':'左ドラッグで回転　／　右ドラッグでパン　／　ホイールでズーム'
+   $('guide').textContent=s.look==='drop'?'C-T　／　H で全画面　・　Q で武器切替':s.look==='fps'?'主観カメラ　／　N で新旧比較':navigator.maxTouchPoints?'ドラッグで回転　／　2本指で拡大・移動':'左ドラッグで回転　／　右ドラッグでパン　／　ホイールでズーム'
    Object.assign(m.settings,s.settings)
    m.surfaces.setAccent(s.accent);m.surfaces.setCloth(s.fabric)
    m.surfaces.mat.wireframe=s.wire
@@ -97,7 +97,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    canvas.removeAttribute('style');onExit?.()
  }
  function aim(o,aspect){
-   if(s.look==='fps')return m.camera
+   if(s.look==='drop'||s.look==='fps')return m.camera
    cam.fov=s.lens;cam.aspect=aspect;cam.updateProjectionMatrix()
    const a=s.cam,hand=({left:m.arms.left,right:m.arms.right})[s.look]
    let center=V(0,-.235,-.324)
@@ -133,15 +133,17 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
      const h=s[k]
      edit[k]={grip:h.grip==='auto'?null:h.grip,weight:h.ik*.01,pole:V((k==='left'?-1:1)*Math.tan(h.pole*D),-1,.22),offsets:h.offsets}
    }
-   m.illuminate(s.light);m.scene.environmentRotation.set(0,0,0)
+   const presentation=s.look==='drop'
+   const day=presentation&&s.light==='studio'
+   m.illuminate(day?'deck':s.light,day?V(-2,2.6,-2.7):undefined);m.scene.environmentRotation.set(0,day?-.49:0,0)
    m.camera.near=.009;m.camera.far=8
-   m.pose({...o,aspect,edit,manual:s.manual?{mag:s.mag*.01,slide:s.slide*.01}:undefined,worldCamera:worldCam})
+   m.pose({...o,aspect,edit,presentation,manual:s.manual?{mag:s.mag*.01,slide:s.slide*.01}:undefined,worldCamera:worldCam})
    m.arms.root.visible=s.layer!=='gun'
    if(s.layer==='arms')m.gun.root.visible=m.flash.sprite.visible=m.flash.light.visible=false
    overlay(m,s);fixture(o.plan,worldCam)
    const camera=aim(o,aspect)
    m.flash.sprite.quaternion.copy(camera.quaternion)
-   renderer.clear();sky(renderer,aspect,s.light==='paper'?1:s.light==='night'?-1:0)
+   renderer.clear();sky(renderer,aspect,day?2:s.light==='paper'?1:s.light==='night'?-1:0)
    if(old){
      const original=legacy()
      original.reset()
@@ -149,8 +151,8 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
      original.draw(renderer,o.s,o.v,o.eye,0,aspect,o.time,.7,a,{...o,fov:m.camera.fov})
    }else renderer.render(m.scene,camera)
    $('model').textContent=o.plan?'TRAVERSE':o.kind==='sticks'?'FLIGHT CONTROL':o.kind!=='armed'||s.layer==='arms'?'AX-04':a.slot?'VX-9':'SR-17'
-   $('caption').textContent=old?'LEGACY   /   v0.3.0':'FIRST-PERSON   /   v0.4.1'
-   $('badge').textContent=old?'03    LEGACY':s.look==='fps'?'FPS':s.look==='left'?'L  /  HAND':s.look==='right'?'R  /  HAND':s.look==='detail'?'WEAPON':'ORBIT'
+   $('caption').textContent=old?'LEGACY   /   v0.3.0':presentation?'C-T   /   DROP     •     v0.4.3':'FIRST-PERSON   /   v0.4.3'
+   $('badge').textContent=old?'03    LEGACY':s.look==='fps'?'FPS':s.look==='left'?'L  /  HAND':s.look==='right'?'R  /  HAND':s.look==='detail'?'WEAPON':presentation?'ORBIT   /   AURORA':'ORBIT'
    $('reticle').hidden=s.look!=='fps'||!!o.plan
    const mm=o=>Math.round(o.state.error*1000)
    $('stats').textContent=old?'':(s.layer==='gun'?'':('IK　L '+mm(m.arms.left)+'　R '+mm(m.arms.right)+' mm'))
@@ -171,7 +173,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  }
  const zoom=f=>{s.cam.range=sat(s.cam.range*f,.085,4);pending=true}
  stage.onpointerdown=e=>{
-   if(e.target.closest('button')||s.look==='fps')return
+   if(e.target.closest('button')||s.look==='fps'||s.look==='drop')return
    stage.setPointerCapture(e.pointerId)
    touches.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button!==0||e.shiftKey})
  }
@@ -190,7 +192,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  }
  stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>touches.delete(e.pointerId)
  stage.oncontextmenu=e=>e.preventDefault()
- stage.onwheel=e=>{e.preventDefault();if(s.look!=='fps')zoom(Math.exp(sat(e.deltaY,-200,200)*.0012))}
+ stage.onwheel=e=>{e.preventDefault();if(s.look!=='fps'&&s.look!=='drop')zoom(Math.exp(sat(e.deltaY,-200,200)*.0012))}
  all('[data-look]',b=>b.onclick=()=>look(b.dataset.look))
  all('[data-slot]',b=>b.onclick=()=>selectSlot(+b.dataset.slot))
  all('[data-layer]',b=>b.onclick=()=>{
@@ -223,7 +225,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
  click('reset',()=>{s=initial();playing=true;old=false;motion();sync()})
  click('export',()=>{
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}))
-  a.href=url;a.download='Stride-v041-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  a.href=url;a.download='Stride-v043-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  })
  click('import',()=>$('file').click())
  $('file').onchange=async e=>{
@@ -242,7 +244,7 @@ export function createStudio({renderer,weapon:m,legacy,legacyHands,onExit}){
    },key(e){
     const key=e.code
     if(e.target.tagName==='SELECT'&&['Space','ArrowLeft','ArrowRight'].includes(key))return
-    const action={KeyM:close,Escape:close,KeyH:hide,KeyN:compare,Space:()=>$('play').click(),
+    const action={KeyM:close,Escape:close,KeyH:hide,KeyQ:()=>selectSlot(1-s.slot),KeyT:()=>look('drop'),KeyN:compare,Space:()=>$('play').click(),
       ArrowLeft:()=>scrub(Math.round(s.tick)-(e.shiftKey?1:2)),ArrowRight:()=>scrub(Math.round(s.tick)+(e.shiftKey?1:2))}
     if(action[key]){e.preventDefault();if(!e.repeat||key.startsWith('Arrow'))action[key]()}
    },update,close,render,look,scrub,selectClip,selectSlot,restore,compare,cam,sync}

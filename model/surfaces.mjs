@@ -1,3 +1,4 @@
+import {micro} from './grain.mjs'
 import * as T from 'three'
 // RGB is sRGB. Independent parameters for dielectric roughness, metalness, trim, weave and edge abrasion.
 export const finishes={
@@ -6,66 +7,56 @@ export const finishes={
  chrome:[0xbfc6c5,.26,.94,0,0,.16],bronze:[0xc18b52,.36,.81,0,0,.20],
  paint:[0xc6c9bf,.44,.36,0,0,.14], fog:[0x879498,.44,.48,0,0,.20], shell:[0x50606c,.43,.4,0,0,.2],
  coal:[0x27303a,.57,.17,0,0,.16], plate:[0x38434b,.51,.27,0,0,.17],
- leather:[0x26292c,.63,.03,0,0,.1],grip:[0x11151a,.79,.02,0,0,.08],
- knit:[0x282f36,.83,0,0,1],fabric:[0x39414a,.8,.01,0,1],band:[0x1b2126,.88,.01,0,1],
- thread:[0x767c77,.76,.05],accent:[0xff591d,.44,.32,1,0,.13],
+ leather:[0x1c1f24,.54,.03,0,0,.1],grip:[0x11151a,.79,.02,0,0,.08],
+ knit:[0x1f2531,.74,0,0,1],fabric:[0x293344,.79,.01,0,1],band:[0x1b2126,.88,.01,0,1],
+ thread:[0x5a6269,.76,.05],accent:[0xff591d,.44,.32,1,0,.13],
  light:[0x87f8f3,.23,.1,2], ivory:[0xeee9d9,.61,.06]
-}
-function micro(weave){
- const size=256,data=new Uint8Array(size*size*4)
- let seed=53773
- const noise=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
- const H=new Float32Array(size*size)
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const i=x+y*size,a=x*Math.PI/4,b=y*Math.PI/4
-   H[i]=weave?Math.sin(a+b)*.32+Math.sin(a-b)*.13+Math.cos(b*2)*.12+noise()*.28:noise()*.45+Math.sin(a*.125+b*.0625)*.09+Math.sin(b*2)*.04
-   data[4*i+2]=Math.floor(126+H[i]*62)
-   data[4*i+3]=Math.round(noise()*255)
- }
- for(let i=0;i<H.length;i++){
-   data[i*4]=128+100*(H[i]-H[(i&~255)|((i+1)&255)])
-   data[i*4+1]=128+100*(H[i]-H[(i+256)&65535])
- }
- const tex=new T.DataTexture(data,size,size)
- tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.generateMipmaps=true
- tex.minFilter=T.LinearMipMapLinearFilter;tex.magFilter=T.LinearFilter;tex.needsUpdate=true
- return tex
 }
 export function createSurfaces({accent='#ff6025',cloth='#39414a'}={}){
  const paint=micro(false),weave=micro(true)
  const tone=new T.Color(0x39414a),inverse=new T.Color(1/tone.r,1/tone.g,1/tone.b)
  const u={trim:{value:new T.Color(accent)},clothTone:{value:new T.Color(cloth).multiply(inverse)},
    grainTex:{value:paint},twillTex:{value:weave},contacts:{value:[new T.Vector3(5,5,5),new T.Vector3(5,5,5)]}}
- const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:.78})
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:.90})
  mat.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,u)
    shader.vertexShader='attribute vec4 finish; attribute vec2 wear; varying vec4 vFinish; varying vec2 vWear,vTile; varying vec3 labPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-    '#include <begin_vertex>\nvFinish=finish;vWear=wear;vTile=uv*mix(.79,.72,finish.w);labPos=(modelMatrix * vec4(position,1.)).xyz;')
+    '#include <begin_vertex>\nvFinish=finish;vWear=wear;vTile=uv*mix(.42,.65,finish.w);labPos=(modelMatrix * vec4(position,1.)).xyz;')
    shader.fragmentShader='uniform vec3 trim,clothTone,contacts[2];uniform sampler2D grainTex,twillTex;varying vec4 vFinish; varying vec2 vWear,vTile; varying vec3 labPos;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`
      #include <color_fragment>
      vec4 ink=mix(texture2D(grainTex,vTile),texture2D(twillTex,vTile),vFinish.w);
-     float scuff=vWear.x*smoothstep(.39,.82,ink.a+ink.b*.27);
+     vec4 dirt=texture2D(grainTex,vTile*.235);
+     vec4 marks=texture2D(grainTex,vTile*.61+vec2(.137,.231));
+     float scuff=vWear.x*smoothstep(.23,.79,ink.a+dirt.b*.45-.205);
+     float hard=smoothstep(.09,.48,vFinish.y);
+     float line=smoothstep(.785,.96,marks.a)*hard;
      if(vFinish.z>.5&&vFinish.z<1.5)diffuseColor.rgb=trim;
      diffuseColor.rgb*=mix(vec3(1.),clothTone,vFinish.w);
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.43,.45,.45),scuff*.74);
-     diffuseColor.rgb*=vWear.y*(1.+(ink.b-.525)*mix(.48,2.04,vFinish.w));
-     float stain=texture2D(grainTex,vTile*.092).a;
-     diffuseColor.rgb*=1.+(stain-.5)*mix(.054,.114,vFinish.w);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.56,.52),min(1.,scuff*.98+line*.27));
+     diffuseColor.rgb*=max(.43,1.+(ink.b-.5)*mix(.82,1.89,vFinish.w)+(marks.b-.5)*.51+(dirt.b-.5)*.32);
      float dst=min(distance(labPos,contacts[0]),distance(labPos,contacts[1]));
-     float occ=mix(.55,1.,smoothstep(.014,.082,dst));
-     diffuseColor.rgb*=occ;`)
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vFinish.x+.32*(ink.b-.53)-scuff*.17,.15,1.);')
+     float occ=mix(.41,1.,smoothstep(.013,.078,dst));
+     diffuseColor.rgb*=occ*pow(max(.05,vWear.y),.72);`)
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vFinish.x+.028+.34*(ink.b-.5)+.31*(marks.b-.5)+.15*(dirt.b-.5)-scuff*.15-line*.12,.19,1.);')
     .replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(vFinish.y,.92,scuff);')
     .replace('#include <normal_fragment_maps>',`
      vec3 dpdx=dFdx(vViewPosition), dpdy=dFdy(vViewPosition);
      vec2 dudx=dFdx(vTile),dudy=dFdy(vTile);
      vec3 tu=dpdx*dudy.y-dpdy*dudx.y;
      vec3 tdir=length(tu)>1e-10?normalize(tu):normalize(abs(normal.y)<.93?cross(vec3(0.,1.,0.),normal):cross(vec3(1.,0.,0.),normal));
-     vec2 slope=(ink.rg-.5)*mix(.32,.8,vFinish.w);
+     vec2 slope=((ink.rg-.5)+(marks.rg-.5)*.45)*mix(.53,.83,vFinish.w);
      normal=normalize(normal+tdir*slope.x+cross(normal,tdir)*slope.y);
      if(vFinish.z>1.5)totalEmissiveRadiance=diffuseColor.rgb*1.7;`)
-    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vWear.y*occ; reflectedLight.indirectSpecular*=vWear.y*occ;')
+    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vWear.y*occ; reflectedLight.indirectSpecular*=vWear.y*occ; reflectedLight.directSpecular*=mix(.28,1.,vWear.y);')
+    .replace('#include <opaque_fragment>',`
+     // Soft shoulder for close specular reflections, independent of host tone mapping.
+     if(vFinish.z<1.5){
+       outgoingLight *= mix(.84,.95,hard);
+       vec3 hi=max(outgoingLight-.25,vec3(0.));
+       outgoingLight=min(outgoingLight,vec3(.25))+hi/(1.+hi*1.27);
+     }
+     #include <opaque_fragment>`)
  }
  return {mat,u,setAccent:hex=>u.trim.value.set(hex),setCloth:hex=>u.clothTone.value.set(hex).multiply(inverse),
  dispose(){mat.dispose();paint.dispose();weave.dispose()}}

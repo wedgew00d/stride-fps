@@ -7,17 +7,17 @@ const range=(k,v,a,b,unit,step)=>'<label class="stRow"><span>'+v+'</span>'+input
 const select=(k,v)=>'<select id="s-'+k+'">'+options(v)+'</select>'
 const title=s=>'<div class="stLabel">'+s+'</div>'
 const diag={bones:'骨格',tips:'接触点',targets:'IK 目標',wire:'ワイヤー'}
-export const gripOptions={auto:'動作に合わせる',rifle:'SR-17 / 主手',pistol:'VX-9 / 主手',fore:'前部グリップ',brace:'VX-9 / 添え手',mag:'弾倉',stick:'操縦桿',open:'開く',fist:'握る',relax:'脱力'}
+export const gripOptions={auto:'動作に合わせる',rifle:'SR-17 / 主手',pistol:'VX-9 / 主手',cradle:'SR-17 / 下から支える',fore:'縦型グリップ',brace:'VX-9 / 添え手',mag:'弾倉',stick:'操縦桿',open:'開く',fist:'握る',relax:'脱力'}
 export function panel(){
  const root=document.createElement('div')
  root.id='lab';root.hidden=true
  root.innerHTML=`
- <div class="stHead"><div class="stWord"><em>STRIDE</em><b>04</b><span>MODEL &amp; MOTION STUDIO</span></div>
+ <div class="stHead"><div class="stWord"><em>STRIDE</em><b>04.3</b><span>ORBIT &amp; AURORA　/　STUDIO</span></div>
    <div class="stActions"><button id="s-drawer">調整</button><button id="s-hide" title="H">UI 非表示</button><button id="s-leave">↩　試験場 <i>M</i></button></div>
  </div>
  <div id="s-stage">
   <div class="stViews">
-   <button data-look="orbit">外部</button><button data-look="fps">FPS</button><button data-look="front">正面</button><button data-look="side">側面</button><button data-look="rear">背面</button>
+   <button data-look="drop">C-T</button><button data-look="orbit">外部</button><button data-look="fps">FPS</button><button data-look="front">正面</button><button data-look="side">側面</button><button data-look="rear">背面</button>
    <button data-look="left">左手</button><button data-look="right">右手</button><button data-look="detail">銃</button>
   </div>
   <div class="stMeta"><div><span id="s-model">SR-17</span><small id="s-caption"></small></div><div id="s-stats"></div></div>
@@ -66,12 +66,12 @@ export function panel(){
  return root
 }
 export const handEdit=()=>({grip:'auto',offsets:Array.from({length:5},()=>[0,0,0,0]),ik:100,pole:25,twist:0})
-export const initial=()=>({version:'0.4.1',slot:0,clip:'idle',tick:0,layer:'full',look:'orbit',light:'studio',accent:'#ff6025',fabric:'#39414a',manual:false,slide:0,mag:0,
+export const initial=()=>({version:'0.4.3',slot:0,clip:'idle',tick:0,layer:'full',look:'drop',light:'studio',accent:'#ff6025',fabric:'#39414a',manual:false,slide:0,mag:0,
  bones:false,tips:false,wire:false,targets:false,lens:32,rate:'1',side:'left',digit:'1',left:handEdit(),right:handEdit(),settings:defaults(),
  cam:{yaw:-1.12,elev:.24,range:1.03,pan:[0,0,0]}})
 export function decode(raw){
  const obj=JSON.parse(raw),s=initial()
- if(obj?.version==='0.4.0')obj.version=s.version
+ if(['0.4.0','0.4.1','0.4.2'].includes(obj?.version))obj.version=s.version
  if(obj?.version!==s.version)throw Error('version')
  const check=(x,a,b)=>{if(!Number.isFinite(x)||x<a||x>b)throw Error('range');return x}
  const read=(x,y)=>{
@@ -84,7 +84,7 @@ export function decode(raw){
    }
  }
  read(obj,s)
- for(const [key,list] of Object.entries({slot:[0,1],rate:['1','.5','.25','.1'],clip:Object.keys(clips),side:['left','right'],digit:['0','1','2','3','4'],layer:['full','arms','gun'],look:['orbit','fps','front','side','rear','left','right','detail'],light:['studio','sun','paper','night']}))if(!list.includes(s[key]))throw Error(key)
+ for(const [key,list] of Object.entries({slot:[0,1],rate:['1','.5','.25','.1'],clip:Object.keys(clips),side:['left','right'],digit:['0','1','2','3','4'],layer:['full','arms','gun'],look:['drop','orbit','fps','front','side','rear','left','right','detail'],light:['studio','sun','paper','night']}))if(!list.includes(s[key]))throw Error(key)
  check(s.lens,16,74);check(s.tick,0,400);check(s.mag,0,100);check(s.slide,0,100)
  check(s.cam.elev,-1.56,1.56);check(s.cam.range,.085,4);s.cam.pan.forEach(x=>check(x,-3,3))
  for(const [k,[,lo,hi]] of Object.entries(controlMap))check(s.settings[k],lo,hi)

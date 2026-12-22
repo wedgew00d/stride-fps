@@ -79,3 +79,7 @@
  #lab #s-clip{width:95px}#lab #s-rate{width:62px}
  .stKeys{gap:4px}#lab #s-play{min-width:34px}#lab .stTransport{padding:4px}
 }
+
+#lab .stViews button[data-look="drop"].sel{background:#f36a30;color:#101d28;box-shadow:none}
+#lab .stViews{white-space:nowrap}
+@media(max-width:530px){#lab .stViews{max-width:100%;width:max-content}#lab .stViews button{padding:5px 4px;min-width:28px}}

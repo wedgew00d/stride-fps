@@ -1,3 +1,4 @@
+import {classicRifle,classicPistol} from '../model/classic.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -116,7 +117,9 @@ test('five articulated chains per hand, preset isolation and individual finger o
  const diff=pads().map((pt,i)=>pt.distanceTo(old[i]))
  assert.ok(diff[1]>.012);for(let i of [0,2,3,4])near(diff[i],0)
 })
-test('primary tangencies and SR support pads stay around the nominal 34 mm grips',()=>{
+test('v041 vertical grips remain compatible with swappable weapon factories',()=>{
+ const model=createViewmodel({weapons:[classicRifle,classicPistol]})
+ const draw=o=>model.pose({...o,aspect:16/9,worldCamera:camera})
  for(const slot of [0,1]){
   for(const i of [0,23,70]){
    draw(tape('aim',slot)[i])

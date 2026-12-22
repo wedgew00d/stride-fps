@@ -1,4 +1,4 @@
-"""STRIDE v0.4.1. Browser tests for FLOW and primary/secondary on each input path."""
+"""STRIDE v0.4.3. Browser tests for FLOW and primary/secondary on each input path."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os, math

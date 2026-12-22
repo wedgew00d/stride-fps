@@ -1,0 +1,7 @@
+39 SPRINT 9.35
+40 JUMP 9.35
+63 AIR SLIDE 11.75
+74 shot 29
+89 shot 28
+120 SLIDE 11.72
+STRIDE 0.4.3 FLOW / optional arms / SR-17 / VX-9 / cabin grip OK

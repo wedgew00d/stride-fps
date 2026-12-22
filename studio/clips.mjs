@@ -42,7 +42,7 @@ export function tape(name,slot=0){
      const f=ease(.1,.39,phase)*(1-ease(.63,.91,phase))
      kind=f>.97?'stow':'armed';rig.climbing=f
    }
-   data.push({time:i*STEP,phase,kind,state,v:rig,eye,plan,kick:Math.exp(-21*since),glow:Math.max(0,1-18*since),motion:.7,
+   data.push({time:i*STEP,phase,kind,isTraverse:c,state,v:rig,eye,plan,kick:Math.exp(-21*since),glow:Math.max(0,1-18*since),motion:.7,
     events:events.map(e=>e.type),s:{yaw:s.yaw,pitch:s.pitch,climb:plan,y:s.y}})
  }
  return data

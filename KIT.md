@@ -1,14 +1,23 @@
-# STRIDE v0.4.1　移植ガイド
+# STRIDE v0.4.3　移植ガイド
+
+## C-T の組み込み
+
+- 移動だけなら `portable/Stride-v043.mjs` だけを使う。移動コードにはモデルデータも Three.js も入らない。最小例の HTML はビルド済み。
+- 手元のバンドルは `portable/Stride-Arms-v043.mjs`。ホスト側で `three@0.170.0` と同パッケージの `three/examples/jsm/libs/fflate.module.js` を解決する。バンドラーでは npm の three ひとつで揃う。import map で読む場合は `three` と `three/` の両方を割り当てる。追加のモデルダウンロードは生じない。
+- ソースで組み込むなら `kit/` と `model/` を同じ階層にコピー。`ct-ax.mjs`、`ct-sr.mjs`、`ct-vx.mjs` が外装、`packed.mjs` が展開、`grain.mjs` と `surfaces.mjs` が材質、`orbit.mjs` が前腕の装着を担当する。左右の腕で形状を共有し、手首・手指は別々に解く。ジオメトリの寿命は共有先と揃える。
+- `createViewmodel().draw(...)` は通常のゲーム用。Studio で採用画に寄せる場合は `studio.look('drop')`。独自の撮影環境なら `hands.pose({...frame, aspect, worldCamera, presentation:true})` の後、`hands.illuminate('deck')` を呼んで `hands.scene` と `hands.camera` を描画する。frame の例は `studio/clips.mjs` の `tape('idle', 0)[0]`。Studio の背景は `studio/deck-data.mjs` に同梱している。
+- SR-17 は支持手の `cradle`、VX-9 は `brace`。既存の汎用グリップを使う独自銃はそのまま扱える。C-T の SR-17 の `front` は専用の手首目標。把持点の解釈は `model/animation.mjs` の `style` 分岐を参照。装備を変更しても残弾と機構の同期は `gear.state` を単一の基準とする。
+- Studio は 0.4.0〜0.4.2 形式のポーズを読み取り時に移行する。保存は 0.4.3。過去の構えの数値は引き継げるが、輪郭・ソケット・手指の接触位置は再確認する。
 
 ## 何を持っていくか
 
-一番小さな動作確認は `node examples/controller.mjs`。ブラウザの最小構成は `examples/Stride-v041-Minimal.html` を開き、`1` 武装、`2` 両腕、`3` 操縦桿、`4` ハンドライトを切り替える。視点固定の組み込み例で、`WASD`、`Shift`、`C`、`Space`、左右クリック、`R`、`Q`、`F` を試せる。ここでの数字キーは試験場と異なる。ライトは手元の小物への追従例で、ワールドの床を照らす描画は含まない。
+一番小さな動作確認は `node examples/controller.mjs`。Three.js を入れたホストでは `node examples/verify.mjs` で配布版の移動、両銃と操縦桿を検査できる。ブラウザの最小構成は `examples/Stride-v043-Minimal.html` を開き、`1` 武装、`2` 両腕、`3` 操縦桿、`4` ハンドライトを切り替える。視点固定の組み込み例で、`WASD`、`Shift`、`C`、`Space`、左右クリック、`R`、`Q`、`F` を試せる。ここでの数字キーは試験場と異なる。ライトは手元の小物への追従例で、ワールドの床を照らす描画は含まない。
 
 | 機能 | 必要な入口 | ホストの担当 |
 | --- | --- | --- |
-| Human FPS Controller | `portable/Stride-v041.mjs` または `kit/index.mjs` | 衝突、入力、時間、カメラ |
+| Human FPS Controller | `portable/Stride-v043.mjs` または `kit/index.mjs` | 衝突、入力、時間、カメラ |
 | 武器の状態と判定タイミング | `kit/arsenal.mjs` の `createArsenal` | 発射・近接イベントからワールドで命中を判定 |
-| 任意の手元描画 | `portable/Stride-Arms-v041.mjs` または `model/index.mjs` | Three.js 0.170.0 をホストと一つに統一 |
+| 任意の手元描画 | `portable/Stride-Arms-v043.mjs` または `model/index.mjs` | Three.js 0.170.0 をホストと一つに統一 |
 | First-Person Arms / Arm IK | `model/arms.mjs`、`model/ik.mjs` | 肩・手首目標・肘の向き。単体 IK に DOM は不要 |
 | Hand Rig / Finger Pose | `model/hand.mjs`、`model/fingers.mjs` | 手首の姿勢とプリセット、指の補正 |
 | 武器・機構・表面 | `model/weapons.mjs`、`model/shapes.mjs`、`model/surfaces.mjs` | 工場関数とソケット、素材プロファイル |
@@ -17,12 +26,12 @@
 | VFX / Audio | `model/vfx.mjs`、`src/sound.mjs` | 銃口、発射イベント、ユーザー操作後の音声開始 |
 | Model & Motion Studio | `studio/index.mjs`、`clips.mjs`、`panel.mjs`、`viewport.mjs`、`studio.css` | 専用画面での入力所有と描画。旧版比較は任意 |
 
-`kit` は Three.js と DOM の初期化を行わない。単一ファイルだけなら `portable/Stride-v041.mjs` をコピーする。ソース版とバンドル版はどちらか一方を選ぶ。腕を使う際はホストのバンドラーで `three` を解決する。配布 HTML では依存を埋め込んでいる。ソースの import を直接 `file:` で動かす必要はない。
+`kit` は Three.js と DOM の初期化を行わない。単一ファイルだけなら `portable/Stride-v043.mjs` をコピーする。ソース版とバンドル版はどちらか一方を選ぶ。腕を使う際はホストのバンドラーで `three` を解決する。配布 HTML では依存を埋め込んでいる。ソースの import を直接 `file:` で動かす必要はない。
 
 ## 1　人間の移動だけ
 
 ```js
-import {createHumanFPS, flatWorld, STEP} from './portable/Stride-v041.mjs'
+import {createHumanFPS, flatWorld, STEP} from './portable/Stride-v043.mjs'
 const pilot = createHumanFPS(flatWorld(), {name:'FLOW'})
 pilot.update({forward:1, run:true}, STEP)
 const eye = pilot.camera(16/9)
@@ -114,4 +123,4 @@ Mecha Action Lab v0.1.0 は 1 H = 18 m。`heightToMetres` は機体側からの�
 
 `createViewmodel({weapons:[factoryA,factoryB]})` で既存の2枠を入れ替えられる。各関数は `(scene,surfaces)` から `root, main, front, sight, muzzle, well, mag, magSeat, action, trigger, pistol` を返す。`main/front` は把持中心、`sight` は光軸、`well` は挿入原点、`magSeat` は動く弾倉の子。文字盤の `readout(n)` は任意。`model/shapes.mjs` の生成関数の寸法は mm で入力し、オブジェクトの transform は m。3枠以上や異なる装填機構には `WEAPONS` と `model/animation.mjs` の拡張が必要。現在は2枠の固定仕様。
 
-Studio は `studio/index.mjs` の `createStudio({renderer,weapon,onExit})` を単一の専用ページまたは iframe から使う。`studio/studio.css` を読み込み、canvas を body 直下の `#scene` に置く。試験場版の `src/ui.css` に基本のフォントと色変数がある。`open(0)`、毎フレーム `update(dt)`、キー入力時 `key(event)`。`selectClip('reload')`、`scrub(140)`、`look('left')`、`render()` で挿入時点を表示。`restore(JSON.stringify(studio.state))` は v0.4.1 用。終了時はホストの描画サイズ・入力所有を復帰させる。旧版比較を追加する場合は `legacy` に同じ instrument を返す関数、`legacyHands` に climbingHands の工場関数を渡す。試験場から分離したい場合は `examples/Stride-v041-Studio.html` をそのまま単独で使える。
+Studio は `studio/index.mjs` の `createStudio({renderer,weapon,onExit})` を単一の専用ページまたは iframe から使う。`studio/studio.css` を読み込み、canvas を body 直下の `#scene` に置く。試験場版の `src/ui.css` に基本のフォントと色変数がある。`open(0)`、毎フレーム `update(dt)`、キー入力時 `key(event)`。`selectClip('reload')`、`scrub(140)`、`look('left')`、`render()` で挿入時点を表示。`restore(JSON.stringify(studio.state))` は v0.4.3 用。終了時はホストの描画サイズ・入力所有を復帰させる。旧版比較を追加する場合は `legacy` に同じ instrument を返す関数、`legacyHands` に climbingHands の工場関数を渡す。試験場から分離したい場合は `examples/Stride-v043-Studio.html` をそのまま単独で使える。
