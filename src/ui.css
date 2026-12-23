@@ -124,7 +124,7 @@ dl{display:grid;grid-template-columns:1fr 1.2fr;font-size:12px;line-height:2.35}
 .mobile #counter svg{width:17px!important;height:17px!important}
 .mobile #counter span{font-size:14px}
 .mobile #perf{right:calc(var(--in) + 52px)}
-@media(max-width:1030px),(max-height:580px){
+@media(max-width:1140px),(max-height:580px){
   :root{--in:17px;--top:15px}
   .brand{font-size:27px;gap:6px}.brand svg{width:30px;height:26px}.sub{font-size:9px}
   #telemetry{width:180px}.read b{font-size:39px}.read span,.read strong{font-size:12px}
@@ -249,3 +249,54 @@ dl{display:grid;grid-template-columns:1fr 1.2fr;font-size:12px;line-height:2.35}
 #modelEntry,.studioLink{font:700 16px var(--mono);letter-spacing:.065em;background:#10202eea;color:#e5f5ff;padding:9px 18px;border:1px solid #c1ffff66;border-radius:4px}
 #modelEntry kbd{color:var(--ice);margin:0}.studioLink{font:700 13px Arial,sans-serif}
 #modelEntry:hover,.studioLink:hover{border-color:var(--ice);color:var(--ice)}
+
+/* RELAY / 06 */
+.depart{display:flex;gap:5px;align-items:stretch}
+#relayStart,#modelEntry{font:700 15px var(--mono);background:#101e2ded;border:1px solid #bce9ee73;letter-spacing:.08em;white-space:nowrap;padding:10px 13px}
+#relayStart{font:700 12px Arial,sans-serif;display:flex;gap:9px;align-items:center;border-left:3px solid var(--ice);border-radius:4px}
+#relayStart strong{color:var(--ice);font:italic 700 18px var(--mono)}
+#relayStart kbd,#modelEntry kbd{font-size:12px;color:white;background:#395064;margin:0 0 0 3px}
+#relayStart:hover,#modelEntry:hover{border-color:var(--ice);background:#122c3a}
+#relayCard,#rNote{position:absolute;left:50%;transform:translateX(-50%);background:#0d2131ed;color:white;white-space:nowrap;border-radius:4px;font:700 14px Arial,sans-serif}
+#relayCard{top:var(--top);min-width:216px;text-align:center;padding:7px 13px 9px}
+.rLabel{font:700 14px var(--mono);color:var(--ice);letter-spacing:.13em;display:flex;justify-content:space-between;gap:25px;margin-bottom:5px}
+#rStep{color:#ffd395;white-space:pre}
+#rLine{display:flex;gap:4px;margin-top:7px;transform:skew(-18deg)}
+#rLine i{height:3px;flex:1;background:#405969}
+#rLine .done{background:var(--ice)}
+#rLine .next{background:#ff8d36}
+#rNote{bottom:10%;padding:9px 16px;letter-spacing:.05em;white-space:pre}
+#rMark{position:absolute;width:25px;height:25px;transform:translate(-50%,-50%) rotate(45deg);filter:drop-shadow(0 1px 2px #061b2a)}
+#rMark i{display:block;width:100%;height:100%;border:2px solid #ffce79;box-shadow:0 0 0 1px #18263477}
+#rMark.ready i{border-color:#a8fff2;width:100%;height:100%}
+#rMark.left i{border-width:0 0 4px 4px}
+#rMark.right i{border-width:4px 4px 0 0}
+body.relay #mantleHint{top:auto;bottom:12%}
+body.linking :is(#telemetry,#counter,#workHint,#touch button:not([data-act=interact])){display:none!important}
+body.relay #counter :is(div,p){display:none}
+body.relay #touch [data-act=interact]{font-size:14px}
+@media(max-width:850px),(max-height:470px){
+ #relayCard{padding:5px 10px;min-width:176px;font-size:12px}
+ .rLabel{font-size:12px;margin:0 0 2px}
+ #rLine{margin-top:4px}
+ #rNote,body.relay #mantleHint{bottom:7%;font-size:12px;padding:6px 10px}
+ #relayStart,#modelEntry{padding:7px 9px}
+}
+@media(max-width:585px){
+ #relayCard{top:9%;min-width:164px;font-size:11px}
+ .relay #perf,.relay #counter,.relay #armament,.relay #telemetry{display:none!important}
+ #rNote,body.relay #mantleHint{bottom:2%;font-size:11px;padding:6px 10px}
+ .depart kbd{display:none}
+}
+.mobile .depart kbd{display:none}
+
+body.piloting #relayCard{min-width:148px;top:max(7px,env(safe-area-inset-top));padding:6px 11px}
+body.piloting .rLabel{margin:0}
+body.piloting #rTitle,body.piloting #rLine{display:none}
+body.piloting #rNote{bottom:max(4%,env(safe-area-inset-bottom))}
+@media(max-width:530px){
+ body.piloting #relayCard{top:10%}
+ body.piloting #rNote{bottom:2%}
+}
+#menu .relayBtn{border-left:3px solid var(--ice);width:100%;background:#284f5d;color:white;text-align:left;font-size:13px;padding:11px 12px}
+@media(max-height:430px){.mobile.relay #counter{display:none}}

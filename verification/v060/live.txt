@@ -1,0 +1,8 @@
+158.0.8127.0
+index.html loaded, no test parameters
+6 → CELL
+E → interacting
+ARM ready
+Pause OK
+Stride-v060-Studio.html loaded, no test parameters
+Studio step OK 0.150 s　/　018 T

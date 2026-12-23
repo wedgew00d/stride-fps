@@ -61,9 +61,10 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    const gun=guns[state.slot]
    api.gun=gun
    const lens=viewFov(settings.fov-(o.presentation?(gun?.pistol?6:3)*(1-v.ads):0),aspect,v.ads)
-   const fov=plan&&o.worldCamera?T.MathUtils.lerp(lens,o.worldCamera.fov,grasp):lens
+   const contact=o.contact
+   const fov=contact?T.MathUtils.lerp(lens,o.worldCamera.fov,contact.projection):plan&&o.worldCamera?T.MathUtils.lerp(lens,o.worldCamera.fov,grasp):lens
    camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld()
-   for(const w of guns)w.root.visible=!!armed&&w===gun
+   for(const w of guns)w.root.visible=!!armed&&w===gun&&contact?.stash!==1
    for(const stick of sticks)stick.visible=kind==='sticks'
    const poses=equipped&&(!plan||grasp<1)?weaponPose(gun,state,v,eye,{kick:0,motion:1,time:0,swayX:0,swayY:0,distance:1,...o,settings}):{}
    if(gun)gun.root.userData.ammo=state.ammo[state.slot]
@@ -77,6 +78,10 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
          pose=pose?blendTarget(pose,contact,grasp):contact
        }
        if(!plan&&recovery)pose=blendTarget(pose,recoveredHand(arm.side),recovery)
+       if(contact){
+         pose=blendTarget(pose,contact[side],ease(.34,1,contact.stash))
+         poses[side]=pose
+       }
        if(edit.grip)pose.pose=edit.grip
        arm.solve(pose,{offsets:edit.offsets,weight:edit.weight,pole:edit.pole,legacyElbow:o.legacyElbow||o.baseline})
        arm.hand.contact.getWorldPosition(surfaces.u.contacts.value[i])
@@ -92,7 +97,7 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
      armed?{time:0,motion:1,swayX:0,swayY:0,...o,settings,v}:null,guns)
    return api
  },
- draw(renderer,s,v,eye,dt,aspect,time,motion,state,worldCamera,world,radius,kind){
+ draw(renderer,s,v,eye,dt,aspect,time,motion,state,worldCamera,world,radius,kind,contact=null){
    const dx=s.yaw-(yaw??s.yaw),dy=s.pitch-(pitch??s.pitch)
    yaw=s.yaw;pitch=s.pitch
    swayX=swayX*Math.exp(-14*dt)+sat(dx*.067,-.016,.016)
@@ -103,10 +108,10 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    const sun=V(.78,.66,-.54).applyQuaternion(worldCamera.quaternion.clone().invert())
    illuminate('range',sun,bright)
    if(scene.environment)scene.environmentRotation.setFromQuaternion(worldCamera.quaternion.clone().invert())
-   api.pose({state,v,eye,time,motion,aspect,kind,plan:s.climb,worldCamera,radius,kick,glow,swayX,swayY,distance:dist,fps:true,handling,catchFlash:newShot})
+   api.pose({state,v,eye,time,motion,aspect,kind,plan:s.climb,worldCamera,radius,kick,glow,swayX,swayY,distance:dist,fps:true,handling,catchFlash:newShot,contact})
    newShot=false
    // Contact pass shares world projection & depth. Only free viewmodels clear the world depth.
-   if(s.climb){
+   if(s.climb||contact?.projection===1){
      camera.near=worldCamera.near;camera.far=worldCamera.far;camera.updateProjectionMatrix()
    }else{
      if(camera.near!==.009){camera.near=.009;camera.far=8;camera.updateProjectionMatrix()}

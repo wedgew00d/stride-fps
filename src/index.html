@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#15232e">
-<title>STRIDE  /  WEAPON HANDLING  v0.5.1</title>
+<title>STRIDE  /  PHYSICAL INTERACTION  v0.6.0</title>
 <style>/*STYLE*/</style>
 </head>
 <body>
@@ -14,7 +14,7 @@
 <main id="hud">
   <header>
     <div class="brand"><svg viewBox="0 0 52 42" fill="currentColor"><path d="M14 2H51L45 11H20L17 16H42L28 40H0L5 31H22L25 26H0Z"/><path d="M36 40L49 17H52L39 40Z"/></svg><em>STRIDE</em></div>
-    <div class="sub">WEAPON HANDLING <i></i> v0.5.1</div>
+    <div class="sub">PHYSICAL INTERACTION <i></i> v0.6.0</div>
   </header>
   <section id="race">
     <div class="chrono"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2m-8 8 3-4"/></svg><span id="timer">00.000</span><div id="splits"><i></i><i></i><i></i></div></div>
@@ -45,6 +45,10 @@
   <div id="workHint" hidden><span></span><i></i></div>
   <section id="aim"><i></i><i></i><i></i><i></i><b></b></section>
   <div id="hitmark"></div>
+  <section id="relayHud" hidden>
+    <div id="relayCard"><div class="rLabel"><b>RELAY　06</b><span id="rStep"></span></div>
+    <strong id="rTitle"></strong><div id="rLine"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div id="rMark"><i></i></div><div id="rNote"></div></section>
   <div id="mantleHint" hidden><kbd>E</kbd><span>よじ登る</span><b></b></div>
   <div id="assistMark" hidden>ASSIST</div>
   <div id="toast" role="status"></div>
@@ -52,9 +56,10 @@
 <button id="gear" aria-label="設定と操作説明" title="設定と操作説明 G"><svg viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><kbd>G</kbd></button>
 <div id="revision" hidden>VIEWMODEL　v0.3.0</div>
 <div id="prompt">
-  <button data-studio id="modelEntry">WEAPON HANDLING　/　STUDIO　<kbd>M</kbd></button>
+  <div class="depart"><button class="relayBtn" id="relayStart"><strong>RELAY 06</strong> 接触訓練 <kbd>6</kbd></button>
+  <button data-studio id="modelEntry">STUDIO <kbd>M</kbd></button></div>
   <button id="start"><svg viewBox="0 0 20 22"><path fill="currentColor" stroke="none" d="M3 2L18 11 3 20Z"/></svg><span id="startText">クリックして開始</span></button>
-  <div id="tips" class="keys"><span><kbd>WASD</kbd>移動</span><span><kbd>Shift</kbd>走る</span><span><kbd>C</kbd>地上・空中滑走</span><span><kbd>E</kbd>登る</span><span><kbd>Space</kbd>ジャンプ</span></div>
+  <div id="tips" class="keys"><span><kbd>WASD</kbd>移動</span><span><kbd>Shift</kbd>走る</span><span><kbd>C</kbd>地上・空中滑走</span><span><kbd>E</kbd>操作・登る</span><span><kbd>Space</kbd>ジャンプ</span></div>
 </div>
 <div id="touch" hidden>
   <div id="stick"><i></i></div>
@@ -69,7 +74,7 @@
 </div>
 <aside id="menu" hidden>
   <div class="sheet">
-    <div class="title"><div><small>STRIDE　 /　 WEAPON HANDLING</small><h1>操作設定</h1></div><button id="close" aria-label="設定を閉じる">×</button></div>
+    <div class="title"><div><small>STRIDE　 /　 PHYSICAL INTERACTION</small><h1>操作設定</h1></div><button id="close" aria-label="設定を閉じる">×</button></div>
     <nav><button data-tab="feel" class="active">移動特性</button><button data-tab="input">入力・補助</button><button data-tab="view">視点・音</button><button data-tab="help">操作方法</button></nav>
     <div class="scroll">
       <div id="feel">
@@ -100,7 +105,10 @@
         <div class="actions"><button id="clean">視点・音を初期化</button></div>
       </div>
       <div id="help" hidden>
-        <div class="heading">手元を確認　/　v0.5.1</div><p>M でスタジオ、N で旧版と比較、B で武装と非武装の切替。C-T で採用画の構え、Q で武器変更、外部で回転。スタジオの連続デモは V で音つき再生。L で v0.5.0 と左肘を比較、G で v0.4.4 と切替、J・K で前後のイベントへ移動。Space で停止、左右キーでコマ送り、H で UI の表示切替。調整欄は縦にスクロールできます。</p><button data-studio class="studioLink">MODEL &amp; MOTION STUDIO　M</button><div class="heading">中央のタイム計測</div>
+        <div class="heading">RELAY 06　 /　 接触訓練</div>
+        <p>6 または方向キー上で訓練へ。正面の設備に E ／ L1 ／「操作」。セルを差し、起動して、レバーで開門。右の通路から台に登り、操縦桿を握ります。WASD または左スティックで十字を橙の輪に合わせ、少し静止。3点で完了です。操作の確定前は同じボタンで取り消し、操縦中は手を離せます。</p>
+        <button class="relayBtn">接触訓練の開始地点へ　→</button>
+        <div class="heading">手元を確認　/　v0.6.0</div><p>M でスタジオ、N で旧版と比較、B で武装と非武装の切替。C-T で採用画の構え、Q で武器変更、外部で回転。スタジオの連続デモは V で音つき再生。L で v0.5.0 と左肘を比較、G で v0.4.4 と切替、J・K で前後のイベントへ移動。Space で停止、左右キーでコマ送り、H で UI の表示切替。調整欄は縦にスクロールできます。</p><button data-studio class="studioLink">MODEL &amp; MOTION STUDIO　M</button><div class="heading">中央のタイム計測</div>
         <p>白いスタートラインから計測。01をくぐり、02を跳び越え、03を通過します。左右のレーンでは階段、切り返し、6枚の的を自由に試せます。射撃は任意です。</p>
         <div class="heading">武器と近接攻撃</div>
         <p>SR-17 は30発のフルオート。VX-9 は12発のセミオート。装填は R、武器切替は Q かホイール、近接攻撃は F かホイール押し込み。弾倉が空になると自動装填します。予備の弾倉は無制限です。</p>
@@ -112,12 +120,12 @@
         <p>青緑の壁やコンテナの正面に近づくと操作が表示されます。右の壁は前から2段、側面からは4.2 mを一度に登れます。</p>
         <button class="wallBtn">よじ登りの練習地点へ　→</button>
         <div class="heading">キーボードとマウス</div>
-        <dl><dt>W A S D　/　左右 Shift</dt><dd>移動　/　前方へ走る</dd><dt>W A S D を各2回</dt><dd>疾走 → もう2回で滑走</dd><dt>C</dt><dd>しゃがみ切替・地上／空中滑走</dd><dt>R / Q / F</dt><dd>リロード ／ 武器切替 ／ 近接</dd><dt>5</dt><dd>近接練習地点へ</dd><dt>E　／　4</dt><dd>よじ登る　／　練習地点へ</dd><dt>Space</dt><dd>ジャンプ・滑走から跳ぶ</dd><dt>左クリック　/　右クリック</dt><dd>連射　/　照準切替</dd><dt>1　2　3</dt><dd>移動特性の切替</dd><dt>Backspace / V / H</dt><dd>初期位置　/　銃　/　HUD</dd><dt>G ・ Esc　/　T</dt><dd>設定・停止　/　お手本</dd></dl>
+        <dl><dt>W A S D　/　左右 Shift</dt><dd>移動　/　前方へ走る</dd><dt>W A S D を各2回</dt><dd>疾走 → もう2回で滑走</dd><dt>C</dt><dd>しゃがみ切替・地上／空中滑走</dd><dt>R / Q / F</dt><dd>リロード ／ 武器切替 ／ 近接</dd><dt>5</dt><dd>近接練習地点へ</dd><dt>E　／　4</dt><dd>よじ登る　／　練習地点へ</dd><dt>Space</dt><dd>ジャンプ・滑走から跳ぶ</dd><dt>左クリック　/　右クリック</dt><dd>連射　/　照準切替</dd><dt>6 ／ E</dt><dd>接触訓練 ／ 操作・離す</dd><dt>移動特性</dt><dd>設定画面で変更</dd><dt>Backspace / V / H</dt><dd>初期位置　/　銃　/　HUD</dd><dt>G ・ Esc　/　T</dt><dd>設定・停止　/　お手本</dd></dl>
         <p>マウスを固定できない環境では左ドラッグで旋回し、短いクリックで単発射撃。矢印キーでの旋回も可能です。</p>
         <div class="heading">スマートフォン</div>
         <p>左半分で移動、前へ深く倒すと疾走。右半分で視点操作。「屈」でしゃがみ切替。疾走中は「滑」でスライド。「照準」で照準切替。空中は「滑」で前進。「装填」「切替」「近接」で武器操作。壁の前で「登る」。横向き推奨。</p>
         <div class="heading">ゲームパッド　/　標準配置</div>
-        <p>左スティックで移動、L3で疾走切替、右スティックで旋回。× / A でジャンプ、○ / B でしゃがみ切替・滑走。L1で登り、L2で照準切替、R2で連射。□ / X でリロード、△ / Y で武器切替、R3 で近接。方向キーの右で特性切替、下でリスタート。OPTIONSで設定。</p>
+        <p>左スティックで移動、L3で疾走切替、右スティックで旋回。× / A でジャンプ、○ / B でしゃがみ切替・滑走。L1で操作・登り、L2で照準切替、R2で連射。□ / X でリロード、△ / Y で武器切替、R3 で近接。方向キーの上で接触訓練、右で特性切替、下でリスタート。OPTIONSで設定。</p>
       </div>
     </div>
     <div class="bottom"><button id="demo">お手本を見る</button><button id="resume">プレイに戻る</button></div>

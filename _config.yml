@@ -33,3 +33,6 @@ exclude:
   - examples/Stride-v044-Studio.html
   - examples/Stride-v050-Minimal.html
   - examples/Stride-v050-Studio.html
+  - examples/contact.mjs
+  - examples/Stride-v051-Minimal.html
+  - examples/Stride-v051-Studio.html

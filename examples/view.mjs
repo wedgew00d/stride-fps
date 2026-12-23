@@ -20,10 +20,10 @@ let mode='armed',aim=false,fire=false,held=new Set(),edge={}
 onkeydown=e=>{
  sound.start()
  if(!e.repeat){
-  if(e.code==='Digit1')mode='armed'
-  if(e.code==='Digit2')mode='relax'
-  if(e.code==='Digit3')mode='sticks'
-  if(e.code==='Digit4')mode='torch'
+  if(e.code==='KeyJ')mode='armed'
+  if(e.code==='KeyK')mode='relax'
+  if(e.code==='KeyL')mode='sticks'
+  if(e.code==='KeyP')mode='torch'
   const name={Space:'jump',KeyC:'lowTap',KeyR:'reload',KeyQ:'swap',KeyF:'melee'}[e.code]
   if(name)edge[name]=true
  }

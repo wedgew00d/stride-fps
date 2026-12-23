@@ -51,7 +51,7 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
   on(document,'visibilitychange',()=>{if(document.hidden){clear();if(active())pause()}})
   on(window,'contextmenu',e=>{if(!menu())e.preventDefault()})
   const motion=['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space','KeyC','KeyE','KeyR','KeyQ','KeyF','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
-  const hot={Backspace:'reset',Digit5:'closeRange',KeyH:'hud',KeyV:'weapon',KeyT:'demo',Digit4:'wall',Digit1:0,Digit2:1,Digit3:2}
+  const hot={Backspace:'reset',Digit5:'closeRange',KeyH:'hud',KeyV:'weapon',KeyT:'demo',Digit4:'wall',Digit6:'relay'}
   on(window,'keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey)return
     const key=e.code
@@ -61,6 +61,7 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
       return
     }
     if(menu()||e.target.tagName==='BUTTON'&&['Space','Enter'].includes(key)&&!active())return
+    if(!(key in hot)&&!motion.includes(key)&&key!=='Enter')return
     device='mouse'
     if(key in hot){
       e.preventDefault();if(!e.repeat)action(hot[key])
@@ -198,6 +199,7 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
     const p=pad.buttons.map(b=>b.pressed),edge=i=>p[i]&&!prevPad[i]
     if(p.some((on,i)=>on&&!prevPad[i])||pad.axes.some(x=>Math.abs(x)>.21))device='pad'
     if(edge(9)){if(menu())start(false);else pause()}
+    else if(!active()&&!menu()&&edge(12))action('relay')
     else if(!active()&&edge(0))start(false)
     else if(active()){
       if(edge(0))jump=true
@@ -210,7 +212,8 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
       if(edge(2))reload=true
       if(edge(3))swap=true
       if(edge(11))melee=true
-      if(edge(13))action('reset')
+      if(edge(12))action('relay')
+      else if(edge(13))action('reset')
       if(edge(15))action('cycle')
       if(edge(7))shot=true
     }

@@ -1,0 +1,5 @@
+158.0.8127.0 STRIDE / PHYSICAL INTERACTION v0.6.0
+1 / 2 / 3 unbound for every profile, first-run FLOW and preserved sensitivity OK
+Touch activation / cancel / reseat / press / reset from Help, three viewport sizes and projection aspect OK
+Pilot instrument horizontal and vertical limits within portrait frame OK
+Emulated pad D-pad right / up / L1 hold, climb, twin-stick grip, calibration, R2 re-arm, reset OK

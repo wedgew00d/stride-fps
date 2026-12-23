@@ -46,7 +46,9 @@ with sync_playwright() as pw:
     p=launch((676,380))
     p.evaluate('strideTest.play()')
     assert state()['id']=='FLOW'
-    p.keyboard.press('1')
+    for k in '123':
+        p.keyboard.press(k);assert state()['id']=='FLOW'
+    p.locator('#modes [data-mode=CORE]').click()
     for shift in ['ShiftLeft','ShiftRight']:
         p.keyboard.press('Backspace')
         p.keyboard.down('w');p.keyboard.down(shift)
@@ -59,7 +61,7 @@ with sync_playwright() as pw:
         p.keyboard.up('w');p.keyboard.up(shift);p.keyboard.up('c')
     p.keyboard.press('Backspace')
     for i,name in enumerate(['SNAP','FLOW','CORE']):
-        p.keyboard.press(['2','3','1'][i]);assert state()['id']==name
+        p.locator('#modes [data-mode='+name+']').click();assert state()['id']==name
     p.mouse.move(314,186);p.mouse.down();p.mouse.move(351,194);p.mouse.up()
     assert state()['s']['yaw']>.10 and state()['hits']==0
     p.evaluate('strideTest.setAim(Math.atan2(-4.65,9.4),-.0015)')

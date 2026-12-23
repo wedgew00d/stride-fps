@@ -128,6 +128,11 @@ export function handlingTransform(w,state,v,eye,o,track,seat,cycle){
  }
  const angle=rot(-.84*wall-.63*swap-.38*clear-.44*v.climbing,.34*wall,.18*wall+.55*clear-.38*swap)
  r.multiply(angle)
+ if(o.contact){
+   const a=o.contact.stash
+   pos.y-=a*.378;pos.x+=a*.044
+   r.multiply(rot(-.67*a,.21*a,.32*a))
+ }
  return {pos,r,swap,wall,clear,jab}
 }
 export function weaponPose(w,state,v,eye,o){

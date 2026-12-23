@@ -95,7 +95,7 @@ export function createStudio({renderer,weapon:m,audio,volume=()=>.38,legacy,lega
    h.offsets[s.digit].forEach((n,i)=>value('joint'+i,n,'°'))
    for(const [k,def] of Object.entries(controlMap))value(k,s.settings[k],def[3])
    $('compare').classList.toggle('sel',old)
-   $('compare').textContent=old?'戻す　'+(s.baseline?'v0.4.4':s.legacyElbow?'v0.5.0':'v0.5.1'):'新旧比較　v0.3.0'
+   $('compare').textContent=old?'戻す　'+(s.baseline?'v0.4.4':s.legacyElbow?'v0.5.0':'v0.6.0'):'新旧比較　v0.3.0'
    $('compare').disabled=!legacy||bare.includes(s.clip)
    $('play').textContent=playing?'Ⅱ':'▶'
    $('guide').textContent=s.look==='drop'?'C-T　／　L 左腕比較　・　Q 武器　・　R 装填':s.look==='fps'?'主観カメラ　／　L で左腕を比較':navigator.maxTouchPoints?'ドラッグで回転　／　2本指で拡大・移動':'左ドラッグで回転　／　右ドラッグでパン　／　ホイールでズーム'
@@ -195,7 +195,7 @@ export function createStudio({renderer,weapon:m,audio,volume=()=>.38,legacy,lega
      original.draw(renderer,o.s,o.v,o.eye,0,aspect,o.time,.7,a,{...o,fov:m.camera.fov})
    }else renderer.render(m.scene,camera)
    $('model').textContent=o.plan?'TRAVERSE':o.kind==='sticks'?'FLIGHT CONTROL':o.kind!=='armed'||s.layer==='arms'?'AX-04':a.slot?'VX-9':'SR-17'
-   $('caption').textContent=old?'LEGACY   /   v0.3.0':presentation?'C-T   /   DROP     •     v0.5.1':'FIRST-PERSON   /   v0.5.1'
+   $('caption').textContent=old?'LEGACY   /   v0.3.0':presentation?'C-T   /   DROP     •     v0.6.0':'FIRST-PERSON   /   v0.6.0'
    $('badge').textContent=old?'03    LEGACY':s.look==='fps'?'FPS':s.look==='left'?'L  /  HAND':s.look==='right'?'R  /  HAND':s.look==='detail'?'WEAPON':presentation?'ORBIT   /   AURORA':'ORBIT'
    $('reticle').hidden=s.look!=='fps'||!!o.plan
    const mm=o=>Math.round(o.state.error*1000)
@@ -203,7 +203,7 @@ export function createStudio({renderer,weapon:m,audio,volume=()=>.38,legacy,lega
    if(s.clip==='reload'&&!old&&!s.manual){
      const start=eventTick('magOut'),end=eventTick('magIn'),u=(tick-start)/(end-start)
      const phase=u<0?'握り替え':u<.34?'引き抜き':u<.64?'交換':u<1?'差し込み':tick<eventTick('rack')?'装填':'構えに戻る'
-     $('caption').textContent='RELOAD    /    '+phase+'    •    v0.5.1'
+     $('caption').textContent='RELOAD    /    '+phase+'    •    v0.6.0'
    }
    mark('slot',a.slot)
    const now=anchors.filter(a=>a.i<=tick).at(-1)
@@ -212,9 +212,9 @@ export function createStudio({renderer,weapon:m,audio,volume=()=>.38,legacy,lega
    $('count').textContent=bare.includes(s.clip)?'AX-04':(a.slot?'VX-9  ':'SR-17  ')+String(a.ammo[a.slot]).padStart(2,'0')
    if(s.clip==='drill'||s.clip==='empty'){
      const status=words[a.action]||'READY'
-     if(!old)$('caption').textContent=(s.clip==='drill'?'DRILL':'EMPTY')+'    /    '+(now?now.label:status)+'    •    v0.5.1'
+     if(!old)$('caption').textContent=(s.clip==='drill'?'DRILL':'EMPTY')+'    /    '+(now?now.label:status)+'    •    v0.6.0'
    }
-   if((s.baseline||s.legacyElbow)&&!old)$('caption').textContent=$('caption').textContent.replace('v0.5.1',s.baseline?'v0.4.4':'v0.5.0')
+   if((s.baseline||s.legacyElbow)&&!old)$('caption').textContent=$('caption').textContent.replace('v0.6.0',s.baseline?'v0.4.4':'v0.5.0')
    $('seek').value=tick
    $('seek').style.setProperty('--at',100*tick/(data.length-1)+'%')
    $('frame').textContent=(tick/120).toFixed(3)+' s　/　'+String(tick).padStart(3,0)+' T'
@@ -226,7 +226,8 @@ export function createStudio({renderer,weapon:m,audio,volume=()=>.38,legacy,lega
      if(audible)for(let i=Math.floor(prev)+1;i<=Math.floor(to);i++)voice(data[i%n])
      s.tick=to%n;pending=true
    }
-   if(pending)render()
+   if(pending){render();return true}
+   return false
  }
  const resize=new ResizeObserver(()=>pending=true);resize.observe(stage)
  const touches=new Map()
@@ -312,7 +313,7 @@ export function createStudio({renderer,weapon:m,audio,volume=()=>.38,legacy,lega
  click('reset',()=>{s=initial();playing=true;old=false;motion();sync()})
  click('export',()=>{
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}))
-  a.href=url;a.download='Stride-v051-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  a.href=url;a.download='Stride-v060-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  })
  click('import',()=>$('file').click())
  $('file').onchange=async e=>{

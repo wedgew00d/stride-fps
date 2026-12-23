@@ -29,7 +29,10 @@ export function targets(scene,world,feedback=()=>{}){
     camera.getWorldDirection(ray.direction)
     let closest=160,hit=null
     let wall=-1
-    for(let i=0;i<solids.length;i++)if(ray.intersectBox(solids[i],point)){
+    for(let i=0;i<solids.length;i++){
+      const b=world.boxes[i]
+      if(b.dynamic){solids[i].min.y=b.lo;solids[i].max.y=b.hi}
+      if(!ray.intersectBox(solids[i],point))continue
       const d=point.distanceTo(ray.origin)
       if(d<closest){closest=d;wall=i}
     }

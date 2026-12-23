@@ -58,7 +58,24 @@ export function synth(){
   }
   function original(type,power=1,mat='stone'){
     if(!ac)return
-    if(type==='foot'||type==='land'){
+    if(type==='sling'||type==='undock'){
+      noise(890,.15,.19);noise(2620,.058,.083,.046)
+      if(type==='undock')tone(121,69,.14,.085,.012,'triangle')
+    }else if(type==='pawl'){
+      tone(441,287,.11,.064,0,'triangle');noise(6600,.14,.056)
+    }else if(type==='contact-cell'){
+      noise(3700,.22,.107);tone(185,73,.34,.168);noise(5100,.16,.067,.049)
+      tone(610,800,.087,.115,.095)
+    }else if(type==='contact-push'){
+      noise(5600,.13,.053);tone(710,710,.085,.11);tone(1065,1065,.078,.162,.093)
+    }else if(type==='contact-lever'){
+      noise(2490,.33,.108);tone(187,60,.28,.2);noise(680,.22,1.48,.075)
+      tone(58,115,.167,1.26,.085,'triangle');tone(196,420,.042,.99,.165)
+    }else if(type==='stop-gate'){
+      noise(630,.38,.23);tone(122,43,.36,.28);noise(2740,.08,.12,.045)
+    }else if(type==='contact-pilot'||type==='align'){
+      tone(837,840,.103,.22);tone(1255,1255,.09,.25,.08);noise(2600,.081,.044)
+    }else if(type==='foot'||type==='land'){
       const land=type==='land',steel=mat==='steel',k=land?Math.min(1.6,power*.18):.35+power*.055
       const r=.91+Math.random()*.17
       tone(126*r,38,k*.38,land?.22:.134)

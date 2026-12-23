@@ -2,7 +2,7 @@ import {PROFILES,clamp} from '../kit/controller.mjs'
 import {controls} from '../kit/gestures.mjs'
 import {measure} from '../kit/bench.mjs'
 const $=id=>document.getElementById(id)
-const storeKey='stride.human.v041'
+const storeKey='stride.human.v060'
 export const names=Object.keys(PROFILES)
 const comments=[
   'Emberline の基本値を引き継いだ標準型。地上の応答とジャンプの勢いを両立します。',
@@ -28,9 +28,10 @@ const toggles=[['toggleAim','照準をトグルにする'],['toggleLow','しゃ�
 const aimSwitch=[['assist','照準中のエイムアシスト']]
 const defaults={...controls,sense:100,touch:100,pad:100,aimScale:68,fov:103,fovGain:6.4,motion:70,volume:38,quality:100,weapon:true,auto:false,invert:false}
 export function settings(changed){
-  let saved={}
-  try{saved=JSON.parse(localStorage.getItem(storeKey)||localStorage.getItem('stride.human.v040')||localStorage.getItem('stride.human.v030')||localStorage.getItem('stride.human.v020')||localStorage.getItem('stride.human.v010'))||{}}catch{}
-  let id=names.includes(saved.id)?saved.id:'FLOW'
+  let saved={},migrating=false
+  try{const latest=localStorage.getItem(storeKey);migrating=!latest;saved=JSON.parse(latest||localStorage.getItem('stride.human.v041')||localStorage.getItem('stride.human.v040')||localStorage.getItem('stride.human.v030')||localStorage.getItem('stride.human.v020')||localStorage.getItem('stride.human.v010'))||{}}catch{}
+  // Keep older per-profile dials and records. The first visit to 0.6 always starts on FLOW.
+  let id=!migrating&&names.includes(saved.id)?saved.id:'FLOW'
   const profiles={},options={...defaults}
   function bounds(name){
     const p=profiles[name],base=PROFILES[name]
@@ -100,7 +101,7 @@ export function settings(changed){
   for(const key of ['modes','choice']){
     names.forEach((name,i)=>{
       const b=document.createElement('button')
-      b.dataset.mode=name;b.innerHTML='<b>'+(i+1)+'</b>'+name
+      b.dataset.mode=name;b.textContent=name
       b.onclick=()=>select(i)
       $(key).append(b)
     })
@@ -133,9 +134,9 @@ export function settings(changed){
     views();persist();changed('quality')
   }
   $('save').onclick=()=>{
-    const content=JSON.stringify({version:'0.5.1',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
+    const content=JSON.stringify({version:'0.6.0',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
     const a=document.createElement('a')
-    a.download='Stride-'+id+'-v051.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
+    a.download='Stride-'+id+'-v060.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
   refresh();views()

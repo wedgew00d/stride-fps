@@ -1,0 +1,33 @@
+[STREAM]
+codec_name=h264
+width=960
+height=540
+avg_frame_rate=20/1
+duration=14.750000
+nb_frames=295
+[SIDE_DATA]
+[/SIDE_DATA]
+[/STREAM]
+[STREAM]
+codec_name=aac
+sample_rate=48000
+channels=2
+avg_frame_rate=0/0
+duration=14.741000
+nb_frames=692
+[/STREAM]
+
+  Integrated loudness:
+    I:         -25.6 LUFS
+    Threshold: -37.9 LUFS
+
+  Loudness range:
+    LRA:         8.3 LU
+    Threshold: -47.7 LUFS
+    LRA low:   -33.2 LUFS
+    LRA high:  -24.9 LUFS
+
+  True peak:
+    Peak:       -4.6 dBFS
+[out#0/null @ 0x55a839141a40] video:127KiB audio:2764KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  295 fps=0.0 q=-0.0 Lsize=N/A time=00:00:14.74 bitrate=N/A speed=  34x    

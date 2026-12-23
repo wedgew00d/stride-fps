@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     def toggle():
         p.mouse.click(390,254,button='right')
     p=new()
-    p.keyboard.press("1")
+    p.locator("#modes [data-mode=CORE]").click()
     print('Chromium',b.version)
     p.evaluate('strideTest.play()')
     cmd('c');assert step(2)['s']['low']
@@ -112,7 +112,7 @@ with sync_playwright() as pw:
     print('Simulated pad L2 / circle toggles and L1 climb OK')
     p.close()
     p=new(True)
-    p.keyboard.press("1")
+    p.locator("#modes [data-mode=CORE]").click()
     p.locator('#start').tap()
     for key,flag in [('aim','aiming'),('low','low')]:
         el=p.locator('[data-act='+key+']')
