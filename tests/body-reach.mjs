@@ -1,4 +1,4 @@
-// STRIDE v0.7.2 | external camera. Sample the shoulder, elbow and grip for both weapons.
+// STRIDE v0.7.3 | external camera. Sample the shoulder, elbow and grip for both weapons.
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
 import {createBodyRig} from '../model/body.mjs'

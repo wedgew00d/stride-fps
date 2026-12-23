@@ -1,4 +1,4 @@
-// STRIDE v0.7.2 | Validate actual opening vertices, not just the joint centre.
+// STRIDE v0.7.3 | Validate actual opening vertices, not just the joint centre.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -87,7 +87,7 @@ test('Grip camera and contact leg poses survive binding. Full rig returns to its
  console.log({clipSamples:n,peakPixels720p:peak})
  other.dispose()
 })
-test('v0.7.1 Studio files migrate without changes to grips, view or timing',()=>{
- const old=initial();old.version='0.7.1';old.look='body';old.tick=44;old.clip='slide'
- assert.deepEqual(decode(JSON.stringify(old)),{...old,version:'0.7.2'})
+test('v0.7.2 Studio files migrate without changes to grips, view or timing',()=>{
+ const old=initial();old.version='0.7.2';old.look='body';old.tick=44;old.clip='slide'
+ assert.deepEqual(decode(JSON.stringify(old)),{...old,version:'0.7.3'})
 })

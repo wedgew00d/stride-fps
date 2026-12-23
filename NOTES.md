@@ -1,39 +1,47 @@
-# STRIDE v0.7.2　Body Awareness　／　2026-12-23
+# STRIDE v0.7.3　Body Awareness　／　2026-12-23
 
-[試験場](index.html)　／　[v0.7.1 との比較](media/v072/STRIDE-v072-Compare.html)　／　[動作映像](media/v072/STRIDE-v072-Feet.mp4)　／　[操作](README.md)　／　[移植](KIT.md)
+[試験場](index.html)　／　[足首の新旧比較](media/v073/STRIDE-v073-Compare.html)　／　[比較と試遊の動画](media/v073/STRIDE-v073-Feet.mp4)　／　[操作](README.md)　／　[移植](KIT.md)
 
-## 今回の目的
+## 試遊からの変更
 
-v0.7.1 の試遊後に、胴体が映ると薄さが分かるため主観で見せたくないとの指摘を受けた。見下ろしや滑走で足元が分かるようにし、V の動作、武器を構えた時の画角、外部ビューと全身の影を維持。v0.7.2 の構図は試遊後に好評。履き口と靴の明度は v0.7.3 で調整。
+本人が v0.7.2 の主観の構図を評価。見下ろし中、くるぶしがちらつく点と、服に対して靴が白く見える点を指摘した。v0.7.3 提示後に v0.7.0〜v0.7.3 の保存依頼あり。添付映像は症状と画面寸法の確認に使用し、成果物には含めていない。
 
-- 基準は試遊済みの `STRIDE-v071-source.zip`。SHA-256 は `b2ab3dc7e52e455c26a24f06122ac9d5b429d50c16a8dd4f1ca5cc173e493d84`。試遊 HTML と展開後の `index.html` の一致、同梱のハッシュ表を確認。
-- 着手時の [STRIDE main](https://github.com/wedgew00d/stride-fps/tree/4a4b7d578e8d8c5c43ef3fe2038a335ce2dd786b) は v0.6.1。本作業ではリポジトリ、共有資料、Pages を更新していない。
-- Games-Start.md から [browser-game-notes main b8f3f56](https://github.com/wedgew00d/browser-game-notes/tree/b8f3f56c2bbeeb47d2a03177d2e640728b06518f) の AGENTS、START_HERE、GUIDE、PREFERENCES、作品索引、更新記録を確認。cadfd30 以降の更新は Game Environment Lab v0.7.0 のスケールと検証に関する追記。STRIDE は 1 m 単位を維持。
-- [STRIDE の支持腕と操縦時の見切れ対策](https://github.com/wedgew00d/browser-game-notes/blob/b8f3f56c2bbeeb47d2a03177d2e640728b06518f/knowledge/stride-fps.md) から、対象の頂点を実際の投影行列で確認し、画面下端に対する余裕を測る方法を継承。
+- [試遊版のソース](README.md) の基準は STRIDE-v072-source.zip。SHA-256 は `0665c4957f44b6a072aa13c223c2051b70c1ee38ce4e1df43e38b5714bea7996`。付属のハッシュ表と、試遊した HTML とソース内の index.html の一致を確認。
+- 着手時の [STRIDE main](https://github.com/wedgew00d/stride-fps/tree/4a4b7d578e8d8c5c43ef3fe2038a335ce2dd786b) は v0.6.1。試遊版を作成した時点の記録。
+- Games-Start.md から [browser-game-notes main 78e374d](https://github.com/wedgew00d/browser-game-notes/tree/78e374dfe1d4ef250b3b12d365ce14aaecf52141) の AGENTS、START_HERE、GUIDE、PREFERENCES、作品索引、更新記録と調整に関係する項目を参照。前回の b8f3f56 以降の更新で STRIDE の操作基準に変更なし。
+- [過去の ADS ちらつき対策](https://github.com/wedgew00d/browser-game-notes/blob/78e374dfe1d4ef250b3b12d365ce14aaecf52141/knowledge/stride-fps.md) のように、最終形状の頂点と深度を調べた。[試遊前の検査](https://github.com/wedgew00d/browser-game-notes/blob/78e374dfe1d4ef250b3b12d365ce14aaecf52141/knowledge/playtest-release-audit.md) から、指摘のあった画角と通常の操作を分けて記録する方法を採用。
 
-## 表示の変更
+## 履き口がまだらに変わる原因
 
-[試験場の表示](src/body-display.mjs) から [足元の補正](model/leg-framing.mjs) を呼ぶ。主観では上体、腰の外装、内側の胸当てを描画対象から外す。実際の胴体は Studio 全身、タイトル、床の影に残す。主観の銃と両腕は従来の描画パスのまま。
+[ブーツのメッシュ](model/flight-suit.mjs) で、革の上面とゴムバンドの上面がともに足首ローカル Y = 88 mm の閉じた面だった。頂点の並びも違うため、見下ろしたときに一方の三角形がもう一方の面にまだらに現れた。
 
-最初の試作では膝を固定し、太腿の付け根だけを画面下へ逃がした。深く下を向くと太腿や装備の縦横比が変わるため撤回。次に脚全体を平行移動し、関節の長さと姿勢を維持。股関節の周りに固定半径の余裕を取ると滑走中の膝が下がりすぎたため、ズボン上端の向きを使って補正量を絞った。
+革を 68 mm で閉じ、外側から 90 mm まで回り込んですね側に折り返すパッドを作成。内側の終端は 73 mm に収めた。側面の留め具の根元も埋め込み、靴ひも・ハトメを同じ傾斜のローカル座標で配置し、トウの縫い目を浮き彫りにした。描画順固定・深度バイアスによる隠蔽は避けた。足首のピボット、96 mm の接地オフセット、カメラの near / far を維持。
 
-1. ワールドカメラの投影行列と姿勢から、画面下辺の平面を胴体のローカル座標に変換する。
-2. 左右のズボンの上端を、太腿の軸に垂直な円環で包む。平面に対する最大距離を左右で比較し、18 mm の余裕を足す。境界付近では一次微分が連続するように補正を開始する。
-3. 見下ろして上端が入りそうな時だけ、描画用の足元を床に沿って後ろへずらす。影にも同じ差分を反映する。カメラの俯角、FOV、入力、弾道、移動カプセル、接地判定は変更しない。
+[ブーツの質感](model/surfaces.mjs) は濃紺寄りのチャコール。専用の仕上げ番号 −2 で正面の直射と環境鏡面反射を弱め、斜めからは輪郭が出るよう反射を残した。オレンジのタブ、膝当て、服、武器用の仕上げは維持。全体の露出は共通。全身、試験場ともに同じブーツを使用し、追加のテクスチャや描画パスは不要。
 
-画面内の靴と影の位置には構図用のオフセットが入る。接地・足音・乗降判定には従来の身体データを使うこと。段差や壁際では画面上の靴と物理的な接地点に差が出ることがある。影の投影面は従来通り水平な床と段差。縦長画面で深くしゃがむと左右の膝当ての一部が画面の横に出る。
+## 比較方法と結果
 
-## 検証
+[ブラウザでの確認](tests/boot-browser.py) は FLOW で V を押し、俯角を約 86.5° に固定。左右の靴に対して三角形の向きを保ち、送出順のみ逆転させて同じ姿勢のフレームを再描画した。RGB のいずれかに 8 bit 値で 3 を超える差が出る画素数を測った。左右の履き口の固定領域で、水平角 0、0.54、−0.42、1.27 rad の4方向を検査。下表は4方向の最小〜最大値。
 
-- [自動テスト](verification/v072/unit.txt) は 149 件成功。[投影検査](tests/framing.test.mjs) では左右各 43 頂点を検査。試験場 3,150 サンプルで下端の外側に最小 13.02 px、登攀・着座・滑走などのクリップ 2,254 サンプルでは 13.12 px の余裕を確認。いずれも高さ 720 px 換算。全視点の数学的な保証ではなく、この入力列での結果。
-- [試験場と Studio](verification/v072/body-browser.txt) で 7、V、Y、しゃがみ、滑走、操縦台からの復帰、全身・骨格を確認。[通常起動](verification/v072/stow-live.txt) で URL 引数なしの V 往復と G による一時停止を確認。
-- [タッチ表示](verification/v072/feet-browser.txt) では 844×390 と 390×844 で足元から開始、しゃがみ、縦横の切替、立ち上がりを検査。V はキーボード入力。[4画面の比較](verification/v072/compare.txt) は 3 サイズで境界の操作を確認。
-- [移植用 Kit](verification/v072/kit.txt) は展開したものから最小例を実行。主観用の補正を繰り返しても累積しないことと、全身に戻した際の表示を確認。
-- [映像の検査記録](verification/v072/film.txt) は 960×540、20 fps、5秒。120 Hz の 6 tick ごとに試験場を描画した。視線は撮影用に指定、操作は V、C、Shift ＋ W。録画用の見出しを重ね、音はゲームの同じ再生時刻で合成し、映像の音のみ 16 dB 上げた。計測用の実フレームレートではない。
-- Chromium 158.0.8127.0、WebGL 2、SwiftShader、Playwright、Node.js 24.24.0 を使用。スマートフォンはエミュレーション。DS4 とスマートフォンの実機、ユーザー環境の GPU 性能は未確認。
+| くるぶし周辺 | [v0.7.2](verification/v073/boots-v072.txt) | [v0.7.3](verification/v073/boots.txt) |
+|---|---:|---:|
+| 通常 1280×720 | 449〜463 px | 0 px |
+| 4倍の接写 1280×720 | 6,277〜6,453 px | 0 px |
+| [通常 1920×919](verification/v073/capture-size.txt) | 未測定 | 0 px |
 
-比較画面の左半分は v0.7.1 配布版の収録画像を使用した。再取得には `python tests/previous.py 旧版のHTML`、右側の撮影には `python tests/body-browser.py`、組み立てには `python tests/make-compare.py` を使用する。
+履き口以外を含む全画面の差は新版の通常 1280×720 で 0 px、1920×919 で 2〜3 px、4倍接写で 20〜26 px。細い輪郭を含む全サンプルの完全一致や、異なる GPU での時間方向のちらつきゼロは保証しない。比較用の接写は通常の姿勢補正の後に投影範囲を狭めた。
+
+[色のサンプル](tests/boot-tone.py) は左右のつま先、太腿、すねの明色部を同一条件の旧版と新版で比較した。[結果](verification/v073/tone.txt) はつま先 81.1 → 48.0、パンツ 39.6 → 39.6、すね 198.6 → 198.6。sRGB 画像の 8 bit 加重値の中央値で、物理輝度ではない。
+
+## 回帰検査と再現
+
+- Node.js 24.24.0 で [151 件合格](verification/v073/unit.txt)。[ブーツ形状と素材](tests/boots.test.mjs) と [主観での脚の見切れ](tests/framing.test.mjs) を含む。v0.7.2 の胴体を見せない構図、V の収納、FLOW、射撃・移動の挙動は変更なし。保存済みの Studio v0.7.2 ポーズも読める。
+- Chromium 158.0.8127.0、Playwright、WebGL 2、SwiftShader。[通常起動](verification/v073/stow-live.txt) で 7 → V 往復 → G、[試験場と Studio](verification/v073/body-browser.txt) で Y、C、疾走・滑走、操縦台、外部表示と骨格を確認。[タッチ操作](verification/v073/feet-browser.txt) は 844×390 と 390×844 のエミュレーション。収納はキーボード入力。[比較ページ](verification/v073/compare.txt) は PC と縦横の3サイズ、[移植例](verification/v073/kit.txt) は Kit を展開して実行。DS4、スマートフォン実機、本人環境の GPU、実機速度は未確認。
+- [収録](tests/boot-film.py) は 960×540、20 fps、7秒。最初の2秒は同じ左足と同じ旋回入力を4倍で再描画した左右比較で無音。続く5秒は新版を 120 Hz の6 tick ごとに描画し、視線を指定、V、C、W ＋ Shift などを入力。ゲーム音は同じ時間軸でオフライン合成し動画のみ 16 dB 上げた。[映像の検査記録](verification/v073/film.txt) の前半は素材、後半は完成版。
+- 比較画像は `python tests/previous.py 旧版HTML`、`python tests/body-browser.py`、`python tests/boot-browser.py 旧版HTML`、`python tests/boot-browser.py` の順に取得できる。`python tests/make-compare.py` で比較ページを再生成。起動と試遊に旧版や外部接続は不要。
+
+従来どおり、主観には脚の構図補正が入る。段差・壁際などの接地判定には [身体データ](kit/body.mjs) を使用し、表示用の足位置は参照しない。
 
 ## 収録版
 
-試遊時の単体 HTML と同じ内容を収録した。版ごとの調整と検証結果はこの記録と[前版のメモ](NOTES-v071.md)を参照。
+試遊時の単体 HTML と同じ内容を収録した。版ごとの調整と検証結果はこの記録と[前版のメモ](NOTES-v072.md)を参照。

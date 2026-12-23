@@ -1,13 +1,21 @@
-# STRIDE v0.7.2　移植ガイド
+# STRIDE v0.7.3　移植ガイド
 
-## v0.7.2 で主観の足元を整える
+## v0.7.3 のブーツを使う
+
+[ブーツ形状](model/flight-suit.mjs) と [質感](model/surfaces.mjs) を同時に更新する。配布用には両方を含む `portable/Stride-Arms-v073.mjs` を使用する。既存の `createBodyRig()` と `pose()` に引数追加なし。靴底は足首から 96 mm 下。描画モデルと床判定を同じ比率で扱う。
+
+独自のシェーダーでは頂点属性 `finish.z = -2` がブーツ専用。織りは `finish.w = 1`、革とラバーは 0。斜めからのハイライトを少し残しながら、正面の直射・環境反射の両方を抑える。`-1` は既存のグローブ等の革用。スキンの調整は `shoe()` 直前の配色定数で行える。
+
+靴の差し替え時は、足首より上で重なる複数パーツの上面を同一平面に置かない。ブーツ単体の三角形の送信順を反転し、同一姿勢・同一光源の差を見ると、見下ろし時の深度競合を切り分けられる。
+
+## 主観の足元を整える
 
 [最小例](examples/body.mjs) の `pilot.update(...)` の後、ホストが視点と投影を決めてから `pilot.frameFeet(camera)` を呼ぶ。カメラの行列は最新の状態にする。繰り返し呼んでも移動量を累積しない。外部の全身撮影は通常の `pose` を使う。
 
 既存のリグを直接使う場合は、次の順で描画する。
 
 ```js
-import {createLegFraming} from './portable/Stride-Arms-v072.mjs'
+import {createLegFraming} from './portable/Stride-Arms-v073.mjs'
 const fit = createLegFraming()
 function renderFeet(rig, frame, camera) {
   camera.updateProjectionMatrix()
@@ -53,7 +61,7 @@ function present(view, frame) {
 [最小例](examples/body.mjs) は FLOW、歩行面のサンプル、姿勢の固定更新、Three.js の表示をまとめている。`npm install three@0.170.0` を実行した ESM 環境で `node examples/verify.mjs` を実行すると、両銃、操縦桿、脚、リセット、破棄までを検査できる。配布 Kit はホストが同じ Three.js を供給する。
 
 ```js
-import {flatWorld} from './portable/Stride-v072.mjs'
+import {flatWorld} from './portable/Stride-v073.mjs'
 import {createPilot} from './examples/body.mjs'
 const pilot = createPilot(flatWorld(), scene, {firstPerson:true})
 // 描画フレームごとに入力と秒数を渡す。カメラと照明はホストが用意する。
@@ -75,7 +83,7 @@ const eye = pilot.player.camera(16/9)
 
 ```js
 import {createArmrestRig} from './examples/armrests.mjs'
-import {createContactTrack} from './portable/Stride-v072.mjs'
+import {createContactTrack} from './portable/Stride-v073.mjs'
 const station = createArmrestRig(seat)
 station.sticks[0].socket.add(leftGripMesh)
 station.sticks[1].socket.add(rightGripMesh)
@@ -134,9 +142,9 @@ view.draw(renderer, body, v, eye, dt, aspect, elapsed, motion,
 
 ## Weapon Handling を追加する
 
-- 軽量な移動は `portable/Stride-v072.mjs`。発射・装填を決める層は従来通り `createArsenal`。この2つには音声、DOM、Three.js の初期化が入らない。
-- 手元は `portable/Stride-Arms-v072.mjs`。`view.drive(state, events, aim, enabled, viewState, eye)` を物理更新の直後に1回呼ぶ。空のイベント列でも時刻を進める。発射があれば姿勢を記録し、戻り値としてその時刻に発音する配列を返す。`draw` は毎描画フレーム1回。手元の表示をリセットする場合は `view.reset()`。
-- 音だけを使うなら `portable/Stride-Audio-v072.mjs` の `synth` と、ソース版 `kit/handling.mjs` の `createHandling`。`advance(state,events,aim,enabled).cues` を `audio.cue(e)` へ渡す。描画を使う場合は `drive` が同じ処理を内包する。銃声の二重発音を防ぐため、`audio.event('shot')` を重ねない。従来の `view.fire()` を呼ぶ方式も従来の単発キックで動く。
+- 軽量な移動は `portable/Stride-v073.mjs`。発射・装填を決める層は従来通り `createArsenal`。この2つには音声、DOM、Three.js の初期化が入らない。
+- 手元は `portable/Stride-Arms-v073.mjs`。`view.drive(state, events, aim, enabled, viewState, eye)` を物理更新の直後に1回呼ぶ。空のイベント列でも時刻を進める。発射があれば姿勢を記録し、戻り値としてその時刻に発音する配列を返す。`draw` は毎描画フレーム1回。手元の表示をリセットする場合は `view.reset()`。
+- 音だけを使うなら `portable/Stride-Audio-v073.mjs` の `synth` と、ソース版 `kit/handling.mjs` の `createHandling`。`advance(state,events,aim,enabled).cues` を `audio.cue(e)` へ渡す。描画を使う場合は `drive` が同じ処理を内包する。銃声の二重発音を防ぐため、`audio.event('shot')` を重ねない。従来の `view.fire()` を呼ぶ方式も従来の単発キックで動く。
 - `audio.start()` はユーザーの入力から呼ぶ。`audio.update(0.38, false, true)` で標準音量、`audio.stop()` でワンショットを止める。バックグラウンド移行や操縦者交代時は加えて `audio.update(0, false, false)` と `gear.clearInput()` を呼ぶ。旧コールバックから移行する場合は `shot / strike` の命中判定をワールド側に1回だけ残す。
 - バンドル版は内蔵 Worker の PCM キャッシュを使う。ソースの直接 import や Worker 制限下では必要な音を初めて使うときに同期合成する。その場合の初回負荷は対象端末で確認する。
 - `impactField(scene)` は `add(point,normal,material)` にワールド座標の衝突位置、単位法線、`'plate' | 'steel' | 'dust'` を渡す。`update(dt)` で秒単位に進め、`reset()` でマークを消去。ワールドの深度テストを使うため、手元専用のシーンへ加えない。
@@ -148,12 +156,12 @@ view.draw(renderer, body, v, eye, dt, aspect, elapsed, motion,
 
 ## C-T の組み込み
 
-- 移動だけなら `portable/Stride-v072.mjs` だけを使う。移動コードにはモデルデータも Three.js も入らない。最小例の HTML はビルド済み。
-- 手元のバンドルは `portable/Stride-Arms-v072.mjs`。ホスト側で `three@0.170.0` と同パッケージの `three/examples/jsm/libs/fflate.module.js` を解決する。バンドラーでは npm の three ひとつで揃う。import map で読む場合は `three` と `three/` の両方を割り当てる。追加のモデルダウンロードは生じない。
+- 移動だけなら `portable/Stride-v073.mjs` だけを使う。移動コードにはモデルデータも Three.js も入らない。最小例の HTML はビルド済み。
+- 手元のバンドルは `portable/Stride-Arms-v073.mjs`。ホスト側で `three@0.170.0` と同パッケージの `three/examples/jsm/libs/fflate.module.js` を解決する。バンドラーでは npm の three ひとつで揃う。import map で読む場合は `three` と `three/` の両方を割り当てる。追加のモデルダウンロードは生じない。
 - ソースで組み込むなら `kit/` と `model/` を同じ階層にコピー。`ct-ax.mjs`、`ct-sr.mjs`、`ct-vx.mjs` が外装、`packed.mjs` が展開、`grain.mjs` と `surfaces.mjs` が材質、`orbit.mjs` が前腕の装着を担当する。左右の腕で形状を共有し、手首・手指は別々に解く。ジオメトリの寿命は共有先と揃える。
 - `createViewmodel().draw(...)` は通常のゲーム用。Studio で採用画に寄せる場合は `studio.look('drop')`。独自の撮影環境なら `hands.pose({...frame, aspect, worldCamera, presentation:true})` の後、`hands.illuminate('deck')` を呼んで `hands.scene` と `hands.camera` を描画する。frame の例は `studio/clips.mjs` の `tape('idle', 0)[0]`。Studio の背景は `studio/deck-data.mjs` に同梱している。
 - SR-17 は支持手の `cradle`、VX-9 は右手に `vx`、左手に `wrap`。VX-9 で弾倉を運ぶときは `carry`。既存の汎用グリップを使う独自銃はそのまま扱える。C-T の SR-17 の `front` は専用の手首目標。把持点の解釈は `model/animation.mjs` の `style` 分岐を参照。装備を変更しても残弾と機構の同期は `gear.state` を単一の基準とする。
-- Studio は 0.4.0〜0.4.4 、0.5.0〜0.5.1、0.6.0〜0.6.1 と 0.7.0〜0.7.1 形式のポーズを読み取り時に移行する。保存は 0.7.2。過去の構えの数値は引き継げるが、輪郭・ソケット・手指の接触位置は再確認する。
+- Studio は 0.4.0〜0.4.4 、0.5.0〜0.5.1、0.6.0〜0.6.1 と 0.7.0〜0.7.2 形式のポーズを読み取り時に移行する。保存は 0.7.3。過去の構えの数値は引き継げるが、輪郭・ソケット・手指の接触位置は再確認する。
 
 ## 装填と支持手の移植
 
@@ -166,13 +174,13 @@ view.draw(renderer, body, v, eye, dt, aspect, elapsed, motion,
 
 ## 何を持っていくか
 
-一番小さな動作確認は `node examples/controller.mjs`。Three.js を入れたホストでは `node examples/verify.mjs` で配布版の移動、両銃と操縦桿を検査できる。ブラウザの最小構成は `examples/Stride-v072-Minimal.html` を開き、`J` 武装、`K` 両腕、`L` 操縦桿、`P` ハンドライトを切り替える。視点固定の組み込み例で、`WASD`、`Shift`、`C`、`Space`、左右クリック、`R`、`Q`、`F` を試せる。最小例でも 1〜3 は予約しない。ライトは手元の小物への追従例で、ワールドの床を照らす描画は含まない。
+一番小さな動作確認は `node examples/controller.mjs`。Three.js を入れたホストでは `node examples/verify.mjs` で配布版の移動、両銃と操縦桿を検査できる。ブラウザの最小構成は `examples/Stride-v073-Minimal.html` を開き、`J` 武装、`K` 両腕、`L` 操縦桿、`P` ハンドライトを切り替える。視点固定の組み込み例で、`WASD`、`Shift`、`C`、`Space`、左右クリック、`R`、`Q`、`F` を試せる。最小例でも 1〜3 は予約しない。ライトは手元の小物への追従例で、ワールドの床を照らす描画は含まない。
 
 | 機能 | 必要な入口 | ホストの担当 |
 | --- | --- | --- |
-| Human FPS Controller | `portable/Stride-v072.mjs` または `kit/index.mjs` | 衝突、入力、時間、カメラ |
+| Human FPS Controller | `portable/Stride-v073.mjs` または `kit/index.mjs` | 衝突、入力、時間、カメラ |
 | 武器の状態と判定タイミング | `kit/arsenal.mjs` の `createArsenal` | 発射・近接イベントからワールドで命中を判定 |
-| 任意の手元描画 | `portable/Stride-Arms-v072.mjs` または `model/index.mjs` | Three.js 0.170.0 をホストと一つに統一 |
+| 任意の手元描画 | `portable/Stride-Arms-v073.mjs` または `model/index.mjs` | Three.js 0.170.0 をホストと一つに統一 |
 | First-Person Arms / Arm IK | `model/arms.mjs`、`model/ik.mjs` | 肩・手首目標・肘の向き。単体 IK に DOM は不要 |
 | Hand Rig / Finger Pose | `model/hand.mjs`、`model/fingers.mjs` | 手首の姿勢とプリセット、指の補正 |
 | 武器・機構・表面 | `model/weapons.mjs`、`model/shapes.mjs`、`model/surfaces.mjs` | 工場関数とソケット、素材プロファイル |
@@ -181,12 +189,12 @@ view.draw(renderer, body, v, eye, dt, aspect, elapsed, motion,
 | VFX / Audio | `model/vfx.mjs`、`src/sound.mjs` | 銃口、発射イベント、ユーザー操作後の音声開始 |
 | Model & Motion Studio | `studio/index.mjs`、`clips.mjs`、`panel.mjs`、`viewport.mjs`、`studio.css` | 専用画面での入力所有と描画。旧版比較は任意 |
 
-`kit` は Three.js と DOM の初期化を行わない。単一ファイルだけなら `portable/Stride-v072.mjs` をコピーする。ソース版とバンドル版はどちらか一方を選ぶ。腕を使う際はホストのバンドラーで `three` を解決する。配布 HTML では依存を埋め込んでいる。ソースの import を直接 `file:` で動かす必要はない。
+`kit` は Three.js と DOM の初期化を行わない。単一ファイルだけなら `portable/Stride-v073.mjs` をコピーする。ソース版とバンドル版はどちらか一方を選ぶ。腕を使う際はホストのバンドラーで `three` を解決する。配布 HTML では依存を埋め込んでいる。ソースの import を直接 `file:` で動かす必要はない。
 
 ## 1　人間の移動だけ
 
 ```js
-import {createHumanFPS, flatWorld, STEP} from './portable/Stride-v072.mjs'
+import {createHumanFPS, flatWorld, STEP} from './portable/Stride-v073.mjs'
 const pilot = createHumanFPS(flatWorld(), {name:'FLOW'})
 pilot.update({forward:1, run:true}, STEP)
 const eye = pilot.camera(16/9)
@@ -282,4 +290,4 @@ Mecha Action Lab v0.1.0 は 1 H = 18 m。`heightToMetres` は機体側からの�
 
 `createViewmodel({weapons:[factoryA,factoryB]})` で既存の2枠を入れ替えられる。各関数は `(scene,surfaces)` から `root, main, front, sight, muzzle, well, mag, magSeat, action, trigger, pistol` を返す。`main/front` は把持中心、`sight` は光軸、`well` は挿入原点、`magSeat` は動く弾倉の子。文字盤の `readout(n)` は任意。`model/shapes.mjs` の生成関数の寸法は mm で入力し、オブジェクトの transform は m。3枠以上や異なる装填機構には `WEAPONS` と `model/animation.mjs` の拡張が必要。現在は2枠の固定仕様。
 
-Studio は `studio/index.mjs` の `createStudio({renderer,weapon,audio,volume:()=>.38,onExit})` を単一の専用ページまたは iframe から使う。`studio/studio.css` を読み込み、canvas を body 直下の `#scene` に置く。試験場版の `src/ui.css` に基本のフォントと色変数がある。`open(0)`、毎フレーム `update(dt)`、キー入力時 `key(event)`。`selectClip('reload')`、`scrub(140)`、`look('left')`、`render()` で挿入時点を表示。`restore(JSON.stringify(studio.state))` は v0.7.2 用。終了時はホストの描画サイズ・入力所有を復帰させる。旧版比較を追加する場合は `legacy` に同じ instrument を返す関数、`legacyHands` に climbingHands の工場関数を渡す。試験場から分離したい場合は `examples/Stride-v072-Studio.html` をそのまま単独で使える。
+Studio は `studio/index.mjs` の `createStudio({renderer,weapon,audio,volume:()=>.38,onExit})` を単一の専用ページまたは iframe から使う。`studio/studio.css` を読み込み、canvas を body 直下の `#scene` に置く。試験場版の `src/ui.css` に基本のフォントと色変数がある。`open(0)`、毎フレーム `update(dt)`、キー入力時 `key(event)`。`selectClip('reload')`、`scrub(140)`、`look('left')`、`render()` で挿入時点を表示。`restore(JSON.stringify(studio.state))` は v0.7.3 用。終了時はホストの描画サイズ・入力所有を復帰させる。旧版比較を追加する場合は `legacy` に同じ instrument を返す関数、`legacyHands` に climbingHands の工場関数を渡す。試験場から分離したい場合は `examples/Stride-v073-Studio.html` をそのまま単独で使える。

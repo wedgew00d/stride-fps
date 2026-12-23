@@ -1,6 +1,6 @@
-// STRIDE v0.7.2 • 120 Hz. Zero Three.js imports. Supply step() one sample per tick.
+// STRIDE v0.7.3 • 120 Hz. Zero Three.js imports. Supply step() one sample per tick.
 // Feed gear events to the host weapon and audio layers immediately, before the next step.
-import {STEP,createStow,createArsenal} from '../portable/Stride-v072.mjs'
+import {STEP,createStow,createArsenal} from '../portable/Stride-v073.mjs'
 export function createCarryHost(){
  const gear=createArsenal(),carry=createStow()
  let block=false

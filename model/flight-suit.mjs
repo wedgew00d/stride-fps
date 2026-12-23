@@ -1,4 +1,4 @@
-// STRIDE v0.7.2 • AX-04 ORBIT. Local millimetres, +Y up and -Z forward.
+// STRIDE v0.7.3 • AX-04 ORBIT. Local millimetres, +Y up and -Z forward.
 // Variable superellipse sections let the cloth flatten under straps and flare over joints.
 import {trousers,cinch,harness,cordura,web,inlay} from './near-suit.mjs'
 import * as T from 'three'
@@ -7,9 +7,9 @@ const {sin,cos,PI,abs,pow}=Math
 const iron=[0x607486,.4,.62,0,0,.16],ceramic=[0xd1d5cf,.36,.44,0,0,.21]
 const visor=[0x12516a,.134,.81],brass=[0xe88c46,.29,.71],twill=[0x344253,.83,0,0,1]
 const curve=(x,n)=>Math.sign(x)*pow(abs(x),n)
-function form(b,rings,m,n=.77,fold=0,segments=24){
+function form(b,rings,m,n=.77,fold=0,segments=24,ordered=false){
  const p=[],idx=[],shade=[],uv=[],row=segments+1
- rings.sort((a,b)=>a[0]-b[0])
+ if(!ordered)rings.sort((a,b)=>a[0]-b[0])
  for(const [j,[y,w,d,z=0,ao=1,x=0]] of rings.entries()){
    for(let k=0;k<=segments;k++){
      const a=2*PI*k/segments,u=cos(a),v=sin(a)
@@ -133,48 +133,63 @@ function joint(g,s,d){
  b.finish()
  label(g,0,10,-137.5,43,29,d<0?'04':'AX','#ede4d6')
 }
+// -2 denotes the low-sheen boot finish. Keep the gun, glove and suit responses intact.
+const nubuck=[0x162133,.76,.012,-2],toeSkin=[0x151d29,.86,0,-2]
+const rubberRim=[0x0e1520,.81,0,-2],lining=[0x101725,.87,0,-2,1]
+const cord=[0x263445,.78,.012,-2,1],welt=[0x202b3b,.74,.035,-2]
+const padded=[0x192332,.83,.01,-2,1]
+const guide=[0x334251,.56,.48,0,0,.035],edgeThread=[0x304153,.79,.01,-2,1]
 function shoe(g,s,d){
  g.scale.x=1.076
  const b=batch(g,s,'Flight boot • layered welt')
- // Heel and toe are independent cross sections rather than a scaled capsule.
- const sole=[[-76,53,136,-63],[-85,57,141,-65],[-64,60,145,-67],[-53,58,142,-67]]
- form(b,sole,'void',.52)
- form(b,[[-69,58,142,-67],[-65,61,145,-67],[-57,61,145,-67],[-55,58,142,-67]],'rubber2',.51)
+ // Preserve the 96 mm ankle-to-tread distance, outsole plan and leg pivot.
+ form(b,[[-85,57,141,-65],[-76,59,142,-65],[-64,60,144,-67],[-53,58,140,-67]],'void',.52)
+ form(b,[[-69,58,142,-67,.58],[-65,61,145,-67],[-57,61,145,-67],[-55,58,142,-67,.78]],welt,.51)
  for(let j=0;j<9;j++){
    const width=j===0||j===8?65:98
-   b.box(0,-90,60-j*32,width,12,19,'grip',2,[0,d*.056,0])
+   b.box(0,-90,60-j*32,width,12,19,rubberRim,2,[0,d*.056,0])
  }
- form(b,[[-59,58,141,-67],[-42,59,140,-67],[-14,58,129,-60],[0,56,96,-29],[25,58,75,-8],[60,62,70,1],[88,57,63,2]],'leather',.67)
- form(b,[[-61,59,56,-155],[-42,60,57,-155],[-19,56,53,-154],[-9,49,40,-148]],'rubber',.61)
- b.box(0,-36,-209,61,16,7,'seal',3)
- for(let j=0;j<2;j++)b.seam([[-46,-20,-182-j*2],[-26,-12,-199-j*2],[0,-11,-202-j*2],[26,-12,-199-j*2],[46,-20,-182-j*2]],1.42,'rubber2')
- // Raised tongue, stitched rubber toe cap and two staggered rows of lacing.
- const seam=[[-53,-33,-171],[-47,-21,-166],[-31,-10,-161],[0,-7,-158],[31,-10,-161],[47,-21,-166],[53,-33,-171]]
- b.seam(seam,2.7,'seal');b.seam(seam.map(([x,y,z])=>[x,y+1.4,z-1]),.88,'thread')
- b.box(0,25,-101,76,112,26,'grip',9,[.83,0,0])
- for(const side of [-1,1]){
-    b.box(side*41,23,-99,16,119,16,'leather',6,[.83,side*-.12,0])
-    b.seam([[side*49,-19,-153],[side*45,0,-131],[side*43,25,-108],[side*43,53,-81]],1.1,'thread')
+ // The upper ends under the padded rim. The lip rolls back in toward the
+ // shin. There is no pair of overlapping flat discs when seen from above.
+ form(b,[[-59,58,141,-67,.67],[-42,59,140,-67],[-14,58,129,-60],[0,56,96,-29],[25,58,75,-8],[47,60,68,1,.85],[60,59,64,2,.51],[68,54,60,2,.44]],nubuck,.67)
+ form(b,[[50,58,66,1,.53],[54,63,70,1,.81],[58,65,73,1],[74,65,73,1,.89],[80,64,72,1],[85,62,69,1],[88,59,66,1,.92],[88.5,57,64,1,.9],[87,55,62,1,.54],[89,53,60,1,.92],[90,51,58,1,.91],[89,47,54,1,.83],[86,45,51,1,.77],[84,42,48,1,.5],[85,39,45,1,.76],[83,36,42,1,.74],[74,30,34,2,.60]],padded,.78,0,32,true)
+ b.box(0,71,-71,86,23,10,welt,4)
+ b.box(-d*19,73,-77,17,10,4,'accent',1.4)
+ b.box(0,-12,63,73,57,20,'oxide',6)
+ // Rounded toe rand with a curved stitched edge and two raised flex ribs.
+ form(b,[[-61,59,56,-155,.54],[-42,60,57,-155],[-23,58,55,-154],[-14,55,52,-153],[-10,51,49,-152,.88],[-7,44,40,-150],[-6,34,33,-147,.9]],toeSkin,.61)
+ b.box(0,-36,-209,61,16,7,rubberRim,3)
+ const seam=[[-54,-28,-169],[-49,-14,-164],[-32,-7,-159],[0,-5,-156],[32,-7,-159],[49,-14,-164],[54,-28,-169]]
+ b.seam(seam,2.12,rubberRim);b.seam(seam.map(([x,y,z])=>[x,y+2.18,z-.8]),.88,edgeThread)
+ for(let i=0;i<2;i++){
+   const z=-169-i*8.7
+   b.seam([[-37,-8,z],[-21,-5.5,z+1],[0,-5,z+1.8],[21,-5.5,z+1],[37,-8,z]],1.76,rubberRim)
  }
- for(let j=0;j<3;j++)b.seam([[-33,-9-j*2,-167-j*9],[0,-7-j*1.5,-167-j*9],[33,-9-j*2,-167-j*9]],1.55,'seal')
+ // Work in tongue space. Keeping the eyelets and both sides of the laces
+ // in this one frame prevents the crossovers from disappearing into the vamp.
+ const tilt=.83,c=cos(tilt),t=sin(tilt)
+ const at=(x,u,h)=>[x,25+c*u+t*h,-101+t*u-c*h]
+ b.box(...at(0,0,0),76,112,26,lining,9,[tilt,0,0])
+ for(const a of [-1,1]){
+   b.box(...at(a*39,-1,6),17,115,17,nubuck,6,[tilt,0,0])
+   b.seam([-52,-29,0,29,51].map(u=>at(a*44,u,14.6)),.93,edgeThread)
+   b.side(54*a,[[24,-47],[45,35],[20,61],[-34,54],[-71,12],[-125,-22],[-81,-45]],11,welt,2)
+   b.rod([a*50,7,0],[a*64,7,0],21,'oxide',20,16)
+   b.rod([a*61,7,0],[a*66,7,0],12,guide,10,14)
+ }
  for(let j=0;j<5;j++){
-   const y=-1+j*15,z=-129+j*14.25
-   const w=32+j
+   const u=-45+j*21,w=32+j*.76
    for(const a of [-1,1]){
-     b.rod([a*w,y-6,z+3],[a*w,y+3,z-4],5.7,'titan',5.1,10)
-     b.rod([a*w,y+3,z-4],[a*w,y+4,z-5],3.6,'void',3.4,10)
-     const p=[a*w,y+5,z-6],r=[-a*w,y+18,z+6]
-     b.seam([p,[a*13,y+11+a*1.75,z-4],[0,y+14+a*2,z-1-a*2],r],2.4,[0x524e48,.76,.06,.29,1])
+     b.rod(at(a*w,u,9),at(a*w,u,16),5.6,guide,5,10)
+     b.rod(at(a*w,u,14),at(a*w,u,16.8),3.5,'void',3.25,10)
+     if(j===4)continue
+     const crown=20+2.9*a
+     b.seam([at(a*w,u,16),at(a*24,u+3.5,18.5),at(0,u+10.5,crown),
+       at(-a*24,u+17.5,18.5),at(-a*(w+.76),u+21,16)],2.48,cord)
    }
  }
- band(b,72,62,70,32,'rubber')
- b.box(0,73,-70,80,20,9,'coal',3);b.box(-d*19,73,-76,17,14,4,'accent',1)
- b.box(0,-12,63,73,57,20,'oxide',6)
- for(const a of [-1,1]){
-   b.side(52*a,[[24,-47],[45,35],[20,61],[-34,54],[-71,12],[-125,-22],[-81,-45]],11,'plate',2)
-   b.rod([a*50,7,0],[a*64,7,0],21,'gun',20,14)
-   b.rod([a*64,7,0],[a*65,7,0],11,'titan',10,12)
- }
+ b.box(...at(0,47,14),59,12,5,welt,2,[tilt,0,0])
+ b.box(...at(-d*14,47,17),17,5,2,'accent',.9,[tilt,0,0])
  b.finish()
 }
 export function flightLeg(root,s,d){

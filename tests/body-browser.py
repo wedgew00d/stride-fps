@@ -1,8 +1,8 @@
-"""STRIDE v0.7.2 · deterministic input, fixed-step camera comparison and Studio. python tests/body-browser.py [out]"""
+"""STRIDE v0.7.3 · deterministic input, fixed-step camera comparison and Studio. python tests/body-browser.py [out]"""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os,sys
-out=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v072')
+out=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v073')
 out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
@@ -18,7 +18,7 @@ with sync_playwright() as pw:
  def ev(expr):
     return p.evaluate('()=>{const t=strideTest,K=t.studio,P=t.pilotBody;'+expr+'}')
  def snap(name):
-    p.screenshot(path=str(out/('STRIDE-v072-'+name+'.jpg')),type='jpeg',quality=94)
+    p.screenshot(path=str(out/('STRIDE-v073-'+name+'.jpg')),type='jpeg',quality=94)
     print(name,flush=True)
  def key(key,ticks=0):
     p.keyboard.press(key)

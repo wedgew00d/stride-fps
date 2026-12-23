@@ -1,9 +1,9 @@
-"""STRIDE v0.7.2   Run python tests/feet-film.py frames. Live models, recorded range mix."""
+"""STRIDE v0.7.3   Run python tests/feet-film.py frames. Live models, recorded range mix."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import base64,sys,os,subprocess,wave
 out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
-target=Path('media/v072/STRIDE-v072-Feet.mp4')
+target=Path('media/v073/STRIDE-v073-Feet.mp4')
 frames=100
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
@@ -26,14 +26,14 @@ with sync_playwright() as pw:
  f.width=960;f.height=540
  window.capture=(i)=>{
    const ramp=(a,b)=>{const v=Math.max(0,Math.min(1,(i-a)/(b-a)));return v*v*(3-2*v)}
-   t.setAim(-1.65,-1.08-.43*ramp(1,18)+.18*ramp(22,31)+.39*ramp(43,61)-.215*ramp(64,77)+.84*ramp(82,97))
+   t.setAim(-1.65+.32*Math.sin(Math.PI*ramp(10,41)),-1.08-.43*ramp(1,18)+.18*ramp(22,31)+.39*ramp(43,61)-.215*ramp(64,77)+.84*ramp(82,97))
    t.pump(6)
    q.drawImage(document.getElementById('scene'),0,0,960,540)
    const name=i<23?'AX-04    /    LOOK':i<41?'AX-04    /    CROUCH':i<55?'AX-04    /    STAND':i<63?'AX-04    /    RUN':i<81?'AX-04    /    SLIDE':'SR-17    /    RAISE'
    q.fillStyle='#081623e6';q.beginPath();q.moveTo(0,19);q.lineTo(324,19);q.lineTo(313,56);q.lineTo(0,56);q.fill()
    q.fillStyle='#ff6826';q.fillRect(18,28,5,19)
    q.font='italic 700 22px Barlow';q.fillStyle='white';q.fillText('STRIDE',33,45)
-   q.font='700 17px Barlow';q.fillStyle='#8cf2e5';q.fillText('v0.7.2',105,44)
+   q.font='700 17px Barlow';q.fillStyle='#8cf2e5';q.fillText('v0.7.3',105,44)
    q.fillStyle='#fcfdff';q.fillText(name,171,44)
    let a=t.carry.amount
    if(i<15||i>=84){
@@ -65,6 +65,6 @@ with sync_playwright() as pw:
  assert not errors,errors
  print('Captured 600 ticks in 100 frames including V, crouch and slide, no page errors or network requests')
  b.close()
-subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-framerate','20','-i',str(out/'%04d.jpg'),'-i',str(out/'game.wav'),'-c:v','libx264','-threads','4','-crf','14','-pix_fmt','yuv420p','-af','volume=16dB','-c:a','aac','-b:a','192k','-metadata','title=STRIDE v0.7.2 | Body Awareness / First-person framing','-movflags','+faststart',str(target)],check=True)
+subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-framerate','20','-i',str(out/'%04d.jpg'),'-i',str(out/'game.wav'),'-c:v','libx264','-threads','4','-crf','14','-pix_fmt','yuv420p','-af','volume=16dB','-c:a','aac','-b:a','192k','-metadata','title=STRIDE v0.7.3 | Body Awareness / ORBIT boots','-movflags','+faststart',str(target)],check=True)
 subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_name,width,height,duration,nb_frames',str(target)],check=True)
 subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(target),'-f','null','-'],check=True)

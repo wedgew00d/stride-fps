@@ -19,7 +19,7 @@ test('high-level factory loads a JSON profile and keeps independent body state',
   assert.equal(a.body.x,2)
   assert.equal(a.body.z,1)
   assert.equal(a.camera().yaw,0)
-  assert.equal(VERSION,'0.7.2')
+  assert.equal(VERSION,'0.7.3')
 })
 test('presentation can be sampled many times, movement events still occur only once', () => {
   const player=createHumanFPS(flatWorld())

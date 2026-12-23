@@ -1,18 +1,22 @@
-# STRIDE v0.7.2　Body Awareness
+# STRIDE v0.7.3　Body Awareness
 
 [ブラウザで試遊](https://wedgew00d.github.io/stride-fps/)　／　[LINE で開く](https://wedgew00d.github.io/stride-fps/?openExternalBrowser=1)　／　[Studio を開く](https://wedgew00d.github.io/stride-fps/#studio)
 
-[試験場](index.html)　／　[全身 Studio](examples/Stride-v072-Studio.html)　／　[v0.7.1 と比較](media/v072/STRIDE-v072-Compare.html)　／　[実行映像](media/v072/STRIDE-v072-Feet.mp4)　／　[移植用 Kit](dist/STRIDE-v072-Kit.zip)　／　[組み込み](KIT.md)　／　[変更と検証](NOTES.md)
+[試験場](index.html)　／　[全身 Studio](examples/Stride-v073-Studio.html)　／　[v0.7.2 と比較](media/v073/STRIDE-v073-Compare.html)　／　[実行映像](media/v073/STRIDE-v073-Feet.mp4)　／　[移植用 Kit](dist/STRIDE-v073-Kit.zip)　／　[組み込み](KIT.md)　／　[変更と検証](NOTES.md)
 
 WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要。試験場の初期タイプは **FLOW**。既にこのサイトで設定を保存している場合はその選択を優先する。`1` ～ `3` は空きのまま。CORE と SNAP は画面のボタン、`G` →「移動特性」、パッドの方向キー右で選べる。
 
-![STRIDE v0.7.2 タイトル](media/v072/STRIDE-v072-Title.jpg)
+![STRIDE v0.7.3 タイトル](media/v073/STRIDE-v073-Title.jpg)
 
-## v0.7.2　足元の見え方
+## v0.7.3　ORBIT のブーツ
+
+動画で指摘のあった履き口を、すねの内側へ折り返す立体形状に変更した。ブーツの鏡面反射を抑え、靴ひもの交差とハトメ、つま先の縫い目を再調整。服、膝当て、移動、画角は前版と共通。
+
+[足首の旧版](media/v073/STRIDE-v072-Boot.jpg)　／　[足首の新版](media/v073/STRIDE-v073-Boot.jpg)　／　[同一姿勢の描画順検査](tests/boot-browser.py)
 
 **7 → V** で銃を下げて太腿、膝当て、ブーツの見え方を確認する。**C** でしゃがみ、もう一度 C で立つ。視線を少し上げて **Shift ＋ W → C** で滑走。見下ろしても胸元の板状の部分と腰の留め具を視界に入れず、全身の影と Studio の身体は残した。
 
-[比較画面](media/v072/STRIDE-v072-Compare.html) は左が v0.7.1、右が v0.7.2。同じ入力、場所、視線で立ち・しゃがみ・滑走・武装を比較できる。境界をドラッグするか、版のボタンで全面表示する。
+[比較画面](media/v073/STRIDE-v073-Compare.html) は左が v0.7.2、右が v0.7.3。同じ入力、場所、視線で足首の4倍接写・立ち・しゃがみ・滑走・武装を比較できる。境界をドラッグするか、版のボタンで全面表示する。
 
 ## V 操作
 
@@ -28,7 +32,7 @@ WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要�
 4. `M` で Studio へ。**全身** で上下の連動、**FPS** で手元、**外部** で腕の握りを確認。「全身」で疾走や滑走を選ぶと支持脚の表示が変わる。ドラッグで回転、ホイールでズーム、右ドラッグでパン。`Space` で停止、`Shift` ＋左右で 1/120 秒送り、`H` で UI を隠す。
 5. **全身 → 操縦桿** を選び、132 T で一時停止して横へ回す。肘掛け・グリップ・座面・ペダルとの位置関係を確認できる。試験場では操縦台で前方の計器を見る。実機体への乗降・機体操作は含まない。
 
-[主観](media/v072/STRIDE-v072-Look.jpg)　／　[腰を落とす](media/v072/STRIDE-v072-Low.jpg)　／　[滑走](media/v072/STRIDE-v072-Slide.jpg)　／　[疾走](media/v072/STRIDE-v072-Sprint.jpg)　／　[着座](media/v072/STRIDE-v072-Seat.jpg)　／　[骨格](media/v072/STRIDE-v072-Joints.jpg)
+[主観](media/v073/STRIDE-v073-Look.jpg)　／　[腰を落とす](media/v073/STRIDE-v073-Low.jpg)　／　[滑走](media/v073/STRIDE-v073-Slide.jpg)　／　[疾走](media/v073/STRIDE-v073-Sprint.jpg)　／　[着座](media/v073/STRIDE-v073-Seat.jpg)　／　[骨格](media/v073/STRIDE-v073-Joints.jpg)
 
 ## 操縦視点をすぐ確認する
 
@@ -103,9 +107,9 @@ WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要�
 
 試験場には SR-17 と VX-9、照準・しゃがみの切替操作、エイムアシスト、はしご、接触訓練、リプレイと武器比較が含まれる。`N` は手元の旧版比較、`Y` は身体表示の比較。Studio の `L` は SR-17 の支持腕、`G` は反動の比較。これらの比較設定は試験場の移動処理を変更しない。
 
-- [移植ガイド](KIT.md) と [最小例](examples/body.mjs) に身体の接続方法を記載。移動だけを使うプロジェクトは `portable/Stride-v072.mjs` だけで動作する。API でタイプを省略したときは従来どおり CORE。
-- [組み込み先の表示例](examples/Stride-v072-Minimal.html) は手元用。武装と非武装、ライト、操縦桿を切り替えられる。全身の検査は [Studio](examples/Stride-v072-Studio.html)。
-- [検査記録](verification/v072/) と [配布ファイルの照合表](SHA256SUMS)。Node.js 24、Three.js 0.170.0、esbuild 0.28.2 を使用。ブラウザ試験は Python 版 Playwright と Chromium を別途使用する。`CHROME` に起動可能なブラウザの絶対パスを指定できる。
+- [移植ガイド](KIT.md) と [最小例](examples/body.mjs) に身体の接続方法を記載。移動だけを使うプロジェクトは `portable/Stride-v073.mjs` だけで動作する。API でタイプを省略したときは従来どおり CORE。
+- [組み込み先の表示例](examples/Stride-v073-Minimal.html) は手元用。武装と非武装、ライト、操縦桿を切り替えられる。全身の検査は [Studio](examples/Stride-v073-Studio.html)。
+- [検査記録](verification/v073/) と [配布ファイルの照合表](SHA256SUMS)。Node.js 24、Three.js 0.170.0、esbuild 0.28.2 を使用。ブラウザ試験は Python 版 Playwright と Chromium、色の測定には Pillow、映像書き出しには FFmpeg を別途使用する。`CHROME` に起動可能なブラウザの絶対パスを指定できる。
 - [既存の武器・接触機能と履歴（v0.6.1）](https://github.com/wedgew00d/stride-fps/blob/4a4b7d578e8d8c5c43ef3fe2038a335ce2dd786b/README.md)。この参照先を試験場が読み込むことはない。
 
 ```sh
@@ -114,6 +118,9 @@ npm run build
 npm test
 node examples/verify.mjs
 python tests/body-browser.py
+python tests/boot-browser.py
+python tests/boot-browser.py --capture-size
+python tests/boot-tone.py
 python tests/body-climb.py
 node tests/body-reach.mjs
 python tests/relay-live.py
@@ -125,7 +132,8 @@ python tests/stow-live.py
 python tests/make-compare.py
 python tests/review-stow.py
 python tests/feet-browser.py
-python tests/feet-film.py review/feet
+# 新旧を並べた映像の再収録に限り旧試遊版の HTML も用意する
+python tests/boot-film.py STRIDE-v072-Body-Awareness.html review/feet
 ```
 
 `index.html` と Studio の単体版にはライブラリとフォントのライセンス表示を同梱。ソースから配布するときは [Three.js](THREE-LICENSE.txt)、[fflate](FFLATE-LICENSE.txt)、[Barlow Condensed](fonts/OFL.txt)、[DM Mono](art/OFL.txt) の表示も残す。
@@ -134,4 +142,5 @@ python tests/feet-film.py review/feet
 
 - [v0.7.0](NOTES-v070.md)　全身リグ、脚の接地、着座と影を追加
 - [v0.7.1](NOTES-v071.md)　飛行服を精細化し、V で腕と武器を下げて収納
-- [v0.7.2](NOTES.md)　主観の上体を隠し、足元と影の構図を補正
+- [v0.7.2](NOTES-v072.md)　主観の上体を隠し、足元と影の構図を補正
+- [v0.7.3](NOTES.md)　ブーツの履き口の深度競合と白い反射を修正

@@ -1,11 +1,11 @@
-"""Build STRIDE v0.7.2 A/B review offline. Matched game captures from v0.7.1 and v0.7.2."""
+"""Build STRIDE v0.7.3 A/B review offline. Matched game captures from v0.7.2 and v0.7.3."""
 from pathlib import Path
 import json,base64
-d=Path('media/v072')
+d=Path('media/v073')
 def inline(p,t):
  return 'data:'+t+';base64,'+base64.b64encode(p.read_bytes()).decode()
-files={n:[inline(d/f'STRIDE-{v}-{n}.jpg','image/jpeg') for v in ['v071','v072']] for n in ['Feet','Low','Slide','Look']}
-html="""<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>STRIDE v0.7.2　／　ORBIT　近景比較</title>
+files={n:[inline(d/f'STRIDE-{v}-{n}.jpg','image/jpeg') for v in ['v072','v073']] for n in ['Boot','Feet','Low','Slide','Look']}
+html="""<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>STRIDE v0.7.3　／　ORBIT　ブーツ比較</title>
 <style>
 @font-face{font-family:Display;src:url('FONT_URI')}*{box-sizing:border-box}
 :root{color-scheme:dark;--orange:#ff763b;--ink:#0d1921;--muted:#9faebd;--ice:#87e5df}
@@ -32,12 +32,13 @@ footer{font-size:12px;color:var(--muted)}.modes button{height:30px;font:16px Dis
 #label{color:#fff;font:16px Display;letter-spacing:1px;margin-right:10px}
 #view.edge #divider{display:none}
 @media(max-width:860px){header,footer{padding:9px 10px}button{height:32px;padding:0 10px;font-size:12px}.brand span{font-size:14px}strong{font-size:24px}footer{font-size:11px}#label{display:none}#divider b{width:28px;height:28px;font-size:14px}}
+@media(max-width:435px){nav{width:100%;gap:4px}nav button{flex:auto;padding:0 5px}footer{gap:7px}}
 </style>
-<main><header><div class="brand"><strong>STRIDE</strong><small>v0.7.2</small><span>AX-04　/　FOOTWORK</span></div>
-<nav aria-label="姿勢"><button data-frame="Feet">立ち</button><button data-frame="Low">しゃがみ</button><button data-frame="Slide">滑走</button><button data-frame="Look">武装</button></nav></header>
-<section id="view"><img id="next" alt="v0.7.2 のゲーム画面"><img id="old" alt="v0.7.1 のゲーム画面"><input type="range" aria-label="左側に表示する v0.7.1 の幅" min="0" max="100" value="38" id="track"><div id="divider"><b>‹　›</b></div></section>
-<footer><div class="modes"><button data-p="100">v0.7.1</button><button data-p="50">A　/　B</button><button data-p="0">v0.7.2</button></div>
-<div><span id="label">SLIDE　 /　 10.5 M/S</span> 左が旧版、右が新版。境界をドラッグして比較</div></footer></main>
+<main><header><div class="brand"><strong>STRIDE</strong><small>v0.7.3</small><span>AX-04　/　ORBIT</span></div>
+<nav aria-label="姿勢"><button data-frame="Boot">足首 4×</button><button data-frame="Feet">立ち</button><button data-frame="Low">しゃがみ</button><button data-frame="Slide">滑走</button><button data-frame="Look">武装</button></nav></header>
+<section id="view"><img id="next" alt="v0.7.3 のゲーム画面"><img id="old" alt="v0.7.2 のゲーム画面"><input type="range" aria-label="左側に表示する v0.7.2 の幅" min="0" max="100" value="38" id="track"><div id="divider"><b>‹　›</b></div></section>
+<footer><div class="modes"><button data-p="100">v0.7.2</button><button data-p="50">A　/　B</button><button data-p="0">v0.7.3</button></div>
+<div><span id="label">ANKLE　 /　 4×</span> 左が旧版、右が新版。境界をドラッグして比較</div></footer></main>
 <script>
 const frames=DATA_URI,$=id=>document.getElementById(id),track=$('track')
 function split(n){
@@ -48,14 +49,14 @@ function split(n){
 }
 function frame(k){
  $('old').src=frames[k][0];$('next').src=frames[k][1]
- $('label').textContent={Look:'SR-17    /    READY',Feet:'STANDING',Low:'CROUCH',Slide:'SLIDE　 /　 10.5 M/S'}[k]
+ $('label').textContent={Boot:'ANKLE    /    4×',Look:'SR-17    /    READY',Feet:'STANDING',Low:'CROUCH',Slide:'SLIDE　 /　 10.5 M/S'}[k]
  for(const b of document.querySelectorAll('[data-frame]'))b.setAttribute('aria-pressed',b.dataset.frame===k)
 }
 for(const b of document.querySelectorAll('[data-frame]'))b.onclick=()=>frame(b.dataset.frame)
 for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>split(b.dataset.p)
 track.oninput=()=>split(track.value)
-frame('Slide');split(50)
+frame('Boot');split(50)
 </script></html>"""
 html=html.replace('FONT_URI',inline(Path('fonts/BarlowCondensed_700Bold.ttf'),'font/ttf')).replace('DATA_URI',json.dumps(files))
 html=html.replace('</html>','<!--'+Path('fonts/OFL.txt').read_text().replace('--','—')+'--></html>')
-(d/'STRIDE-v072-Compare.html').write_text(html)
+(d/'STRIDE-v073-Compare.html').write_text(html)

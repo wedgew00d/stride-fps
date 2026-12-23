@@ -26,7 +26,10 @@ export function createSurfaces({accent='#ff6025',cloth='#39414a'}={}){
     .replace('#include <color_fragment>',`
      #include <color_fragment>
      vec4 ink=mix(texture2D(grainTex,vTile),texture2D(twillTex,vTile),vFinish.w);
-     float hide=step(vFinish.z,-.5);
+     // The boot collar, matte leather and fabric have a soft specular response.
+     // -1 remains the original glove leather. -2 selects the boot material.
+     float boot=1.-step(-1.5,vFinish.z);
+     float hide=step(vFinish.z,-.5)*(1.-boot*vFinish.w);
      vec4 flesh=texture2D(hideTex,vTile*.725);
      ink=mix(ink,flesh,hide);
      vec4 dirt=texture2D(grainTex,vTile*.235);
@@ -68,7 +71,11 @@ export function createSurfaces({accent='#ff6025',cloth='#39414a'}={}){
      vec2 slope=((ink.rg-.5)+(marks.rg-.5)*.45)*(mix(.45,.75,vFinish.w)+.32*hide);
      normal=normalize(normal+tdir*slope.x+cross(normal,tdir)*slope.y);
      if(vFinish.z>1.5)totalEmissiveRadiance=diffuseColor.rgb*1.7;`)
-    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vWear.y*occ; reflectedLight.indirectSpecular*=vWear.y*occ; reflectedLight.directSpecular*=mix(.28,1.,vWear.y)*(1.-.71*weave);')
+    .replace('#include <aomap_fragment>',`
+     reflectedLight.indirectDiffuse*=vWear.y*occ;
+     float sheen=mix(1.,.245+.27*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.),boot);
+     reflectedLight.indirectSpecular*=vWear.y*occ*sheen;
+     reflectedLight.directSpecular*=mix(.28,1.,vWear.y)*(1.-.71*weave)*sheen;`)
     .replace('#include <opaque_fragment>',`
      // Soft shoulder for close specular reflections, independent of host tone mapping.
      if(vFinish.z<1.5){

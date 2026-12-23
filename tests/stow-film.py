@@ -1,9 +1,9 @@
-"""STRIDE v0.7.2   Run python tests/stow-film.py frames. Live models, recorded range mix."""
+"""STRIDE v0.7.3   Run python tests/stow-film.py frames. Live models, recorded range mix."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import base64,sys,os,subprocess,wave
 out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
-target=Path('media/v072/STRIDE-v072-Stow.mp4')
+target=Path('media/v073/STRIDE-v073-Stow.mp4')
 frames=168
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
@@ -33,7 +33,7 @@ with sync_playwright() as pw:
    q.fillStyle='#081623e6';q.beginPath();q.moveTo(0,19);q.lineTo(324,19);q.lineTo(313,56);q.lineTo(0,56);q.fill()
    q.fillStyle='#ff6826';q.fillRect(18,28,5,19)
    q.font='italic 700 22px Barlow';q.fillStyle='white';q.fillText('STRIDE',33,45)
-   q.font='700 17px Barlow';q.fillStyle='#8cf2e5';q.fillText('v0.7.2',105,44)
+   q.font='700 17px Barlow';q.fillStyle='#8cf2e5';q.fillText('v0.7.3',105,44)
    q.fillStyle='#fcfdff';q.fillText(name,171,44)
    let a=t.carry.amount
    if(i<25||i>=82){
@@ -67,6 +67,6 @@ with sync_playwright() as pw:
  assert not errors,errors
  print('Captured 840 ticks in 168 frames including V reversal, no page errors or network requests')
  b.close()
-subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-framerate','24','-i',str(out/'%04d.jpg'),'-i',str(out/'game.wav'),'-c:v','libx264','-threads','4','-crf','14','-pix_fmt','yuv420p','-af','volume=16dB','-c:a','aac','-b:a','192k','-metadata','title=STRIDE v0.7.2 | Body Awareness / Stow','-movflags','+faststart',str(target)],check=True)
+subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-framerate','24','-i',str(out/'%04d.jpg'),'-i',str(out/'game.wav'),'-c:v','libx264','-threads','4','-crf','14','-pix_fmt','yuv420p','-af','volume=16dB','-c:a','aac','-b:a','192k','-metadata','title=STRIDE v0.7.3 | Body Awareness / Stow','-movflags','+faststart',str(target)],check=True)
 subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_name,width,height,duration,nb_frames',str(target)],check=True)
 subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(target),'-f','null','-'],check=True)

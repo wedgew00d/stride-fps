@@ -1,4 +1,4 @@
-// STRIDE v0.7.2. Check the *surface* against the lower frustum plane.
+// STRIDE v0.7.3. Check the *surface* against the lower frustum plane.
 // For the complete hold, test an infinitely wide picture. Before the rifle is stowed
 // a portrait view may also exclude a whole sleeve at a side plane. No near clip or occlusion.
 import test from 'node:test'

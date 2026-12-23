@@ -1,4 +1,4 @@
-// STRIDE v0.7.2 • hide the chest in the first-person pass. All distances in metres.
+// STRIDE v0.7.3 • hide the chest in the first-person pass. All distances in metres.
 // Call once after rig.pose({upper:false}) with the CURRENT world projection.
 // This moves the whole presentation rig along the deck. Never write back to the
 // motor, leg solver, grip targets or camera. Return a matching basis for shadow arms.

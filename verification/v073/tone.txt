@@ -1,0 +1,3 @@
+sRGB 8-bit weighted display values, median (not linear luminance).
+v072 toe 81.1 trouser 39.6 shin inlay 198.6
+v073 toe 48.0 trouser 39.6 shin inlay 198.6

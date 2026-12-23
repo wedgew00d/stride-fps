@@ -1,4 +1,4 @@
-// STRIDE v0.7.2 • 120 Hz, no renderer. "hidden" leaves both hands below the frame.
+// STRIDE v0.7.3 • 120 Hz, no renderer. "hidden" leaves both hands below the frame.
 // Hands and equipment may exchange owners only at the bottom of the stroke.
 export function createStow(initial='armed'){
   let goal,shown,p,rate,held

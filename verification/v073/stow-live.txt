@@ -1,0 +1,4 @@
+158.0.8127.0 STRIDE / BODY AWARENESS v0.7.3 normal boot
+7 → V down [0.547476, 0]
+V down and up [0.547476, 0, 0.623682, 1]
+Pause OK, no debug parameters or external requests

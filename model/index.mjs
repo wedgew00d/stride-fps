@@ -1,4 +1,4 @@
-// STRIDE 0.7.2 • optional renderer. Pure movement remains in kit/index.mjs.
+// STRIDE 0.7.3 • optional renderer. Pure movement remains in kit/index.mjs.
 export {createViewmodel,defaults,viewFov} from './viewmodel.mjs'
 export {createArms,createArm} from './arms.mjs'
 export {createHand} from './hand.mjs'

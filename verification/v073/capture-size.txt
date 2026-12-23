@@ -1,0 +1,7 @@
+158.0.8127.0 STRIDE / BODY AWARENESS v0.7.3
+Viewport 1920 919
+pitch -1.51, yaw 0 x 1 RGB delta > 3, collar 0 full frame 2 peak 6
+pitch -1.51, yaw 0.54 x 1 RGB delta > 3, collar 0 full frame 3 peak 6
+pitch -1.51, yaw -0.42 x 1 RGB delta > 3, collar 0 full frame 2 peak 7
+pitch -1.51, yaw 1.27 x 1 RGB delta > 3, collar 0 full frame 2 peak 5
+Boot order probe complete. No external requests.
