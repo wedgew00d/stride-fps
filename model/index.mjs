@@ -1,4 +1,4 @@
-// STRIDE 0.6.0 • optional renderer. Pure movement remains in kit/index.mjs.
+// STRIDE 0.6.1 • optional renderer. Pure movement remains in kit/index.mjs.
 export {createViewmodel,defaults,viewFov} from './viewmodel.mjs'
 export {createArms,createArm} from './arms.mjs'
 export {createHand} from './hand.mjs'
@@ -14,3 +14,4 @@ export {createFlash} from './vfx.mjs'
 export {createHandling,sampleHandling} from '../kit/handling.mjs'
 export {impactField,boxNormal} from './impacts.mjs'
 export {fingerTip,contactTarget,contactPose} from './contact.mjs'
+export {pilotSeat,pilotControls,pilotView} from './pilot.mjs'

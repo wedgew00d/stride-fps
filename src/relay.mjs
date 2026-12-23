@@ -1,9 +1,11 @@
 // RELAY 06 • playable host for the reusable kit. Every attachment is in world metres.
 // The shutter only travels up. Its XZ footprint stays in the same boxWorld cells.
 import {focusContact,createContactTrack,smooth} from '../kit/contact.mjs'
+import {pilotSeat} from '../model/pilot.mjs'
 import {clamp,STEP} from '../kit/controller.mjs'
 export const A=-8.9, B=-7.35, PANEL=14.80, DECK=1.28, LIP=11.42, CONSOLE=9.03
 export const RELAY={x:A,z:PANEL+1.07,pitch:-.21}
+export const PILOT={x:B,y:DECK,z:CONSOLE+.82,pitch:-.35}
 export const marks=[[-.53,.18],[.44,-.23],[.20,.29]]
 const front={x:0,y:0,z:1}
 export const jobs=[
@@ -14,7 +16,7 @@ export const jobs=[
 ].map(([id,title,x,y,z,dx,pitch,latch,end],i)=>{
  const pilot=i===3,cx=pilot?B:A,cz=pilot?CONSOLE:PANEL
  return {id,title,action:id,owner:'relay',normal:front,x:cx+x,y,z:cz+z,range:pilot?1.49:1.44,
-   height:.76,facing:.54,stand:{x:cx+dx,z:cz+(pilot?.48:.60),pitch},clip:{latch,end,hold:pilot}}
+   height:.76,facing:.54,stand:{x:cx+dx,z:cz+(pilot?pilotSeat.setback:.60),pitch},clip:{latch,end,hold:pilot}}
 })
 export function createRelay(world,emit=()=>{}){
  const solid=(...p)=>world.add(...p,'steel')
@@ -27,7 +29,12 @@ export function createRelay(world,emit=()=>{}){
  door.dynamic=true
  const deck=solid(B,DECK/2,LIP-1.92,2.78,DECK,3.84)
  deck.climbable=true
- solid(B,DECK+.56,CONSOLE-.12,1.44,1.12,.46)
+ solid(B,DECK+.46,CONSOLE-.12,1.44,.92,.46)
+ for(const side of [-1,1]){
+    solid(B+side*.384,DECK+.973,CONSOLE+.206,.166,.115,.238)
+    solid(B+side*pilotSeat.side,DECK+.951,CONSOLE-.004,.216,.112,.44)
+    solid(B+side*1.095,DECK+1.58,CONSOLE-.733,.274,1.58,.308)
+ }
  solid(B,DECK+1.31,7.821,2.32,2.62,.18)
  for(const side of [-1,1])solid(B+side*1.32,DECK+.47,LIP-2.06,.104,.94,3.48)
  const state={}
@@ -41,10 +48,11 @@ export function createRelay(world,emit=()=>{}){
     }
     if(name==='end'){drive={};emit('undock')}
  })
- function reset(){
+ function reset(atPilot=false){
    track.reset();gateTick=0;drive={}
    Object.assign(state,{phase:0,door:0,x:0,y:0,u:0,v:0,score:0,dwell:0,pulse:0})
    door.lo=0
+   if(atPilot){state.phase=3;state.door=1;gateTick=135;door.lo=2.476}
  }
  reset()
  function focus(s,t){

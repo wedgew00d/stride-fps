@@ -252,11 +252,11 @@ dl{display:grid;grid-template-columns:1fr 1.2fr;font-size:12px;line-height:2.35}
 
 /* RELAY / 06 */
 .depart{display:flex;gap:5px;align-items:stretch}
-#relayStart,#modelEntry{font:700 15px var(--mono);background:#101e2ded;border:1px solid #bce9ee73;letter-spacing:.08em;white-space:nowrap;padding:10px 13px}
+#relayStart,#pilotStart,#modelEntry{font:700 15px var(--mono);background:#101e2ded;border:1px solid #bce9ee73;letter-spacing:.08em;white-space:nowrap;padding:10px 13px}
 #relayStart{font:700 12px Arial,sans-serif;display:flex;gap:9px;align-items:center;border-left:3px solid var(--ice);border-radius:4px}
 #relayStart strong{color:var(--ice);font:italic 700 18px var(--mono)}
 #relayStart kbd,#modelEntry kbd{font-size:12px;color:white;background:#395064;margin:0 0 0 3px}
-#relayStart:hover,#modelEntry:hover{border-color:var(--ice);background:#122c3a}
+#relayStart:hover,#pilotStart:hover,#modelEntry:hover{border-color:var(--ice);background:#122c3a}
 #relayCard,#rNote{position:absolute;left:50%;transform:translateX(-50%);background:#0d2131ed;color:white;white-space:nowrap;border-radius:4px;font:700 14px Arial,sans-serif}
 #relayCard{top:var(--top);min-width:216px;text-align:center;padding:7px 13px 9px}
 .rLabel{font:700 14px var(--mono);color:var(--ice);letter-spacing:.13em;display:flex;justify-content:space-between;gap:25px;margin-bottom:5px}
@@ -280,7 +280,7 @@ body.relay #touch [data-act=interact]{font-size:14px}
  .rLabel{font-size:12px;margin:0 0 2px}
  #rLine{margin-top:4px}
  #rNote,body.relay #mantleHint{bottom:7%;font-size:12px;padding:6px 10px}
- #relayStart,#modelEntry{padding:7px 9px}
+ #relayStart,#pilotStart,#modelEntry{padding:7px 9px}
 }
 @media(max-width:585px){
  #relayCard{top:9%;min-width:164px;font-size:11px}
@@ -298,5 +298,14 @@ body.piloting #rNote{bottom:max(4%,env(safe-area-inset-bottom))}
  body.piloting #relayCard{top:10%}
  body.piloting #rNote{bottom:2%}
 }
-#menu .relayBtn{border-left:3px solid var(--ice);width:100%;background:#284f5d;color:white;text-align:left;font-size:13px;padding:11px 12px}
+#menu :is(.relayBtn,.pilotBtn){border-left:3px solid var(--ice);width:100%;background:#284f5d;color:white;text-align:left;font-size:13px;padding:11px 12px}
 @media(max-height:430px){.mobile.relay #counter{display:none}}
+
+#pilotStart{color:var(--ice);font:700 13px Arial,sans-serif;border-radius:4px}
+#menu .pilotBtn{margin-top:6px}
+@media(max-width:520px){
+ .depart{max-width:98vw;gap:4px}
+ #pilotStart,#relayStart,#modelEntry{padding:8px 7px;letter-spacing:0;font-size:11px}
+ #relayStart{gap:5px}
+ #relayStart strong{font-size:14px}
+}

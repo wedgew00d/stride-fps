@@ -1,4 +1,4 @@
-"""STRIDE v0.6.0. Chromium touch emulation, simulated standard pad, keyboard arbitration."""
+"""STRIDE v0.6.1. Chromium touch emulation, simulated standard pad, keyboard arbitration."""
 from pathlib import Path
 import os,sys
 from playwright.sync_api import sync_playwright
@@ -21,7 +21,7 @@ with sync_playwright() as pw:
  def advance(n):
     ev("n=>pump(n)",n)
  def photo(name):
-    if len(sys.argv)>1:p.screenshot(path=Path(sys.argv[1])/('STRIDE-v060-'+name+'.jpg'),quality=93)
+    if len(sys.argv)>1:p.screenshot(path=Path(sys.argv[1])/('STRIDE-v061-Touch-'+name+'.jpg'),quality=93)
  def checkButtons():
     rects=ev("""()=>Array.from(document.querySelectorAll('#touch [data-act],#reset,#gear')).filter(e=>e.offsetWidth).map(e=>{
       const {left,right,top,bottom}=e.getBoundingClientRect()
@@ -89,7 +89,7 @@ with sync_playwright() as pw:
  assert ev("r.current.holding&&r.state.score===1")
  photo('Pilot')
  resize(390,844)
- assert ev('[[-1.035,.39],[1.035,-.39],[-1.035,-.39],[1.035,.39]].every(([x,y])=>{\n    const pt=t.camera.position.clone().set(-7.35+x,1.28+1.62+y,9.03-1.08+.035).project(t.camera)\n    return Math.abs(pt.x)<1 && Math.abs(pt.y)<1\n })')
+ assert ev('[[-1.035,.39],[1.035,-.39],[-1.035,-.39],[1.035,.39]].every(([x,y])=>{\n    const pt=t.equipment.instruments.localToWorld(t.camera.position.clone().set(x,y,.035)).project(t.camera)\n    return Math.abs(pt.x)<1 && Math.abs(pt.y)<1\n })')
  photo('Pilot-Vertical')
  print('Pilot instrument horizontal and vertical limits within portrait frame OK')
  resize(844,390)
@@ -100,5 +100,22 @@ with sync_playwright() as pw:
  ev("press(13,8)")
  assert ev("r.state.phase===0&&t.state.s.z===16")
  print('Emulated pad D-pad right / up / L1 hold, climb, twin-stick grip, calibration, R2 re-arm, reset OK')
+ # Enter the actual station from Help on a touch display. No synthetic stick state.
+ p.locator('#gear').tap()
+ p.locator('[data-tab=help]').tap()
+ p.locator('#help .pilotBtn').tap();advance(3)
+ assert ev("t.focus?.id==='pilot'&&r.state.phase===3")
+ tap.tap();advance(80)
+ assert ev("r.current.holding")
+ contact=p.context.new_cdp_session(p)
+ def drag(kind,points):
+    contact.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[dict(id=1,x=x,y=y) for x,y in points]))
+ drag('touchStart',[(175,228)]);drag('touchMove',[(111,228)])
+ advance(66);drag('touchEnd',[]);advance(14)
+ assert ev('r.state.x<-.46&&r.state.score===0')
+ resize(390,844);checkButtons();photo('Stick')
+ tap.tap();advance(73)
+ assert ev("!r.current&&t.focus?.id==='pilot'")
+ print('Touch shortcut / hold / real pointer drag / portrait release OK')
  assert not errors,errors
  b.close()

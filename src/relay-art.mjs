@@ -2,9 +2,10 @@
 // Geometry positions are in metres. The same transforms drive both the meshes and the hands.
 import * as T from 'three'
 import {batch,paint,label,surface,decal} from './art.mjs'
-import {rot} from '../model/interaction.mjs'
+import {pilotSeat,pilotControls,pilotView} from '../model/pilot.mjs'
+import {rot,ease} from '../model/interaction.mjs'
 import {fingerTip,contactPose} from '../model/contact.mjs'
-import {A,B,PANEL as Z,CONSOLE as C,DECK as D,LIP,marks,sampleRelay} from './relay.mjs'
+import {A,B,PANEL as Z,CONSOLE as C,DECK as D,LIP,marks,sampleRelay,jobs} from './relay.mjs'
 const black=0x101a22,voids=0x08111c,blue=0x263a4c,teal=0x137a82,steel=0x5e7580,chrome=0x9daeb4,ceramic=0xd3d9d7
 const hot=0xff6017,amber=0xffab26,ice=0x6cfff1,pi=Math.PI
 function group(parent,x=0,y=0,z=0){
@@ -193,82 +194,13 @@ export function relayArt(scene,model,relay){
     },true)
  }
  const seal=lamp(sections[3],0,.031,.078,.36,.013)
- // A physical two-axis trim stand. The reticle and targets share one instrument plane.
- const sticks=[-1,1].map(s=>{
-    const pivot=group(bay,s*.195,1.187,0)
-    const socket=group(pivot,0,.14,0)
-    paintOn(socket,({box,rod,disk,bolt})=>{
-      rod([0,-.165,0],[0,.042,0],.017,black)
-      for(let j=-3;j<4;j++)rod([0,j*.015,0],[0,j*.015+.003,0],.0176,blue)
-      rod([0,-.092,0],[0,-.063,0],.024,steel,.018)
-      box(0,.063,0,.062,.047,.064,blue,.01)
-      box(0,.082,0,.053,.016,.061,chrome,.006,metal)
-      disk(-s*.012,.069,.031,.009,.006,hot)
-      box(s*.013,.069,.033,.013,.006,.004,ice,.001,flat)
-      bolt(s*.019,.051,.033,.004)
-    },true)
-    return {pivot,socket}
- })
- const instruments=group(bay,0,1.62,-1.08)
- paintOn(bay,({box,rod,text,bolt})=>{
-    box(0,.498,-.134,1.17,1.006,.378,blue,.047)
-    box(0,.608,.046,1.028,.716,.049,black,.031)
-    text('05   /   LINK',0,.725,.073,.768,.133)
-    for(let i=0;i<5;i++)box(0,.414+i*.038,.077,.678,.018,.026,steel,.007)
-    box(0,1.058,-.12,1.452,.131,.459,ceramic,.025)
-    box(0,1.063,.109,1.32,.063,.022,blue,.007)
-    box(0,1.122,-.113,1.27,.043,.398,blue,.013)
-    for(const s of [-1,1]){
-      const x=s*.195
-      for(let i=0;i<5;i++)rod([x,1.136+i*.014,0],[x,1.15+i*.014,0],.097-.013*i,i===0?chrome:black,.084-.013*i)
-      box(.49*s,1.148,-.053,.234,.052,.244,black,.011)
-      for(let i=0;i<4;i++)box(s*(.4+i*.056),1.178,-.087,.041,.02,.087,i===1?hot:steel,.004)
-      for(let i=0;i<5;i++)box(s*(.4+i*.042),1.176,.027,.026,.012,.012,ice,.002,flat)
-    }
-    box(0,1.163,-.222,.68,.076,.137,black,.022)
-    for(let i=0;i<17;i++)box((i-8)*.035,1.17,-.153,.021,.006+.012*+(i%4===0),.004,i===8?hot:ice,0,flat)
-    box(0,1.31,-1.209,2.32,2.62,.18,blue,.028)
-    box(0,1.62,-1.126,2.254,1.388,.067,chrome,.029,metal)
-    box(0,1.62,-1.094,2.228,1.369,.042,black,.02)
-    text('ORBIT    /    FLIGHT  CALIBRATION',-.075,2.453,-1.108,1.65,.149)
-    for(const x of [-1.084,1.084])for(const y of [1.05,2.196])bolt(x,y,-1.069,.012)
- })
- const display=paint(1280,736,(g,w,h)=>{
-   g.fillStyle='#071922';g.fillRect(0,0,w,h)
-   g.translate(w/2,h/2)
-   g.strokeStyle='#173641';g.lineWidth=1.4;g.beginPath()
-   for(let i=-12;i<=12;i++){g.moveTo(50*i,-290);g.lineTo(50*i,290);g.moveTo(-600,50*i);g.lineTo(600,50*i)}
-   g.stroke()
-   for(let i=-11;i<=11;i++){g.fillStyle='#509095';g.fillRect(50*i-1,-7,2,14);if(Math.abs(i)<=5)g.fillRect(-7,50*i-1,14,2)}
-   g.fillStyle='#18343d';g.fillRect(-640,-368,1280,68)
-   g.font='bold 34px Barlow';g.fillStyle='#a4ffed';g.fillText('AX   /   06       +      TRIM CONTROL',-589,-319)
-   g.fillStyle='#77a5aa';g.font='bold 27px Barlow';g.fillText('X   /   ROLL',-589,338);g.fillText('Y   /   PITCH',455,338)
-   g.fillStyle='#599099';g.fillRect(-593,298,1186,2)
-   for(let j=0;j<736;j+=4){g.fillStyle='rgba(0,0,0,.065)';g.fillRect(-640,j-368,1280,1)}
- })
- decal(instruments,display,0,0,.01,2.112,1.214,[0,0,0],false)
- const dots=marks.map((_,i)=>lamp(instruments,.65+i*.128,.554,.018,.104,.026))
- function ring(r,w,color,z){
-   const o=new T.Mesh(new T.RingGeometry(r-w,r,64),lit(color))
-   o.position.z=z;instruments.add(o);return o
- }
- const goal=ring(.116,.012,amber,.024),pulse=ring(.124,.008,ice,.025)
- const cursor=group(instruments,0,0,.035)
- paintOn(cursor,({box})=>{
-   for(const a of [-1,1]){
-      box(.079*a,0,0,.072,.009,.007,ice,0,flat)
-      box(0,.049*a,0,.008,.054,.006,ice,0,flat)
-   }
-   box(0,0,0,.021,.021,.004,0xf6ffff,0,flat)
- },true)
- const clear=decal(instruments,label('LINK   ESTABLISHED','#78ffe0','#153a42',6.6,.78),0,0,.036,1.28,.194,[0,0,0],false)
+ const station=makeStation(bay),{controls,instruments}=station
  const pad=fingerTip(model.arms.right.hand)
  const hands={
    cell:{left:{socket:cell,twist:rot(-.05,-.105,.053),open:120}},
    push:{right:{socket:key,tip:pad,twist:rot(-.28,.28,1.04),open:88,clear:111}},
    lever:{right:{socket:handle,twist:rot(-.075,.045,-.06),open:104}},
-   pilot:{left:{socket:sticks[0].socket,twist:rot(-.11,-.138,0),touch:67,open:83},
-          right:{socket:sticks[1].socket,twist:rot(-.11,.138,0),start:25,touch:74,open:87}}
+   pilot:controls.hands
  }
  function sync(camera){
    const s=relay.state,c=relay.current,p=sampleRelay(s,c)
@@ -285,20 +217,200 @@ export function relayArt(scene,model,relay){
      o.position.set(0,Math.min(2.47,h)+Math.sin(turn)*.30,-.24-.30*(1-Math.cos(turn))-Math.max(0,h-2.47-.30*pi/2))
      o.rotation.x=-turn
    }
-   for(const [i,{pivot}] of sticks.entries()){
-     pivot.rotation.x=-.08-(i?.145:.265)*s.v
-     pivot.rotation.z=-(i?.263:.154)*s.u
-   }
-   const mark=marks[s.score],done=!mark
-   for(let i=0;i<dots.length;i++)dots[i].material.color.setHex(i<s.score?ice:i===s.score?amber:steel)
-   goal.visible=cursor.visible=!!mark&&s.phase===3
-   goal.material.color.setHex(s.dwell?ice:amber)
-   if(mark)goal.position.set(...mark,.024)
-   cursor.position.set(s.x,s.y,.035)
-   clear.visible=done
-   pulse.visible=s.pulse>0&&s.score>0
-   if(pulse.visible){pulse.position.set(...marks[s.score-1],.025);pulse.scale.setScalar(1+1.08*(1-s.pulse/.36))}
+   station.update(s,camera)
    return c?contactPose(camera,c,hands[c.id]):null
  }
- return {root,sync,hands}
+ // The inspector gets independent transforms. Seeking cannot touch the live station.
+ let inspection
+ function preview(camera,tick,last,showCabin){
+   if(!inspection){
+     const mount=new T.Group()
+     inspection={mount,...makeStation(mount)}
+   }
+   const {mount,controls,update}=inspection
+   const {clip,stand}=jobs[3],release=last-clip.end+clip.latch
+   const t=Math.min(tick,clip.latch)+Math.max(0,tick-release)
+   const progress=ease(clip.latch,release,tick)
+   const signal=Math.sin(2*pi*progress),deflection=Math.sin(pi*progress)
+   const state={phase:3,u:-.92*signal,v:.7*deflection,x:-.53*deflection,y:.18*deflection,score:0}
+   const track={clip,tick:t}
+   const eye=pilotView({pitch:stand.pitch,y:1.666,roll:0,fov:70.53},track)
+   camera.position.set(0,eye.y,pilotSeat.setback)
+   camera.rotation.set(eye.pitch,0,0,'YXZ')
+   camera.fov=eye.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld()
+   mount.matrixAutoUpdate=false;mount.matrix.identity();mount.updateMatrixWorld(true)
+   update(state,camera)
+   const contact=contactPose(camera,track,controls.hands)
+   contact.stash=contact.projection=1
+   // Keep just the joysticks when orbiting, so the instrument panel cannot hide the palms.
+   for(const part of mount.children)part.visible=showCabin||controls.sticks.some(k=>part===k.pivot)
+   mount.matrix.copy(camera.matrixWorldInverse);mount.updateMatrixWorld(true)
+   return {mount,contact}
+ }
+ return {root,sync,hands,instruments,controls,preview}
+ function makeStation(bay){
+   // Two armrest pods leave a recess in front of the seat. The camera looks up at handover.
+   const controls=pilotControls(bay)
+   for(const {side:s,socket} of controls.sticks){
+     paintOn(socket,({box,rod,disk,bolt})=>{
+       rod([0,-.152,0],[0,.042,0],.017,black)
+       for(let j=-3;j<4;j++)rod([0,j*.015,0],[0,j*.015+.003,0],.0176,blue)
+       rod([0,-.092,0],[0,-.063,0],.024,steel,.018)
+       box(0,.063,0,.062,.047,.064,blue,.01)
+       box(0,.082,0,.053,.016,.061,chrome,.006,metal)
+       disk(-s*.012,.069,.031,.009,.006,hot)
+       box(s*.013,.069,.033,.013,.006,.004,ice,.001,flat)
+       bolt(s*.019,.051,.033,.004)
+     },true)
+   }
+   const instruments=group(bay,0,pilotSeat.eye,-1.08)
+   paintOn(bay,({box,rod,text,bolt,disk})=>{
+     // Dash, centre well and the two padded side supports.
+     box(0,.421,-.115,1.17,.842,.388,blue,.041)
+     box(0,.475,.074,1.026,.573,.063,black,.032)
+     text('05   /   LINK',0,.622,.109,.481,.113)
+     for(let i=0;i<5;i++)box(0,.34+i*.038,.108,.42,.018,.026,steel,.007)
+     box(0,.862,-.138,1.44,.106,.476,ceramic,.025)
+     box(0,.882,.077,1.38,.041,.072,blue,.012)
+     box(0,.896,-.6,1.73,.14,.58,black,.028)
+     box(0,.94,-.691,1.62,.12,.346,blue,.016)
+     box(0,.971,-.512,.98,.07,.084,black,.013)
+     for(let i=-12;i<=12;i++)box(i*.036,.973,-.469,.019,i%4?.006:.018,.003,i?ice:hot,0,flat)
+     for(const s of [-1,1]){
+       const x=s*pilotSeat.side,z=pilotSeat.depth,h=pilotSeat.height
+       box(x,.928,-.004,.216,.088,.44,blue,.023)
+       box(x,.969,-.004,.199,.04,.425,black,.015)
+       box(s*.384,.936,.206,.166,.102,.238,steel,.026)
+       box(s*.384,.998,.248,.149,.059,.175,black,.026)
+       for(let j=0;j<4;j++)box(s*.386,1.027,.224+j*.028,.112,.004,.006,blue,.001)
+       for(let i=0;i<5;i++)rod([x,h-.03+i*.014,z],[x,h-.016+i*.014,z],.085-.012*i,i===0?chrome:black,.073-.012*i)
+       box(x,.989,-.106,.151,.024,.135,steel,.008)
+       for(let i=-1;i<=1;i++)box(x+s*i*.044,1.01,-.106,.034,.03,.097,i===1?hot:blue,.005)
+       box(s*.59,.93,-.055,.188,.069,.242,blue,.016)
+       for(let j=0;j<4;j++){
+         box(s*.591,.972,-.145+j*.054,.147,.026,.038,black,.007)
+         box(s*.607,.986,-.145+j*.054,.095,.005,.014,j===1?amber:steel,.002,flat)
+       }
+       // Canopy spars, rubber seals and exposed rails.
+       box(1.119*s,1.316,-1.17,.116,2.632,.266,blue,.02)
+       box(1.061*s,1.594,-1.086,.067,1.5,.083,black,.014)
+       box(1.098*s,1.594,-1.013,.045,1.426,.045,chrome,.007,metal)
+       box(s*.982,1.61,-.892,.104,1.55,.155,black,.018,powder,[0,0,-s*.142])
+       box(s*.992,1.61,-.805,.052,1.525,.033,steel,.009,metal,[0,0,-s*.142])
+       rod([s*.813,.946,-.74],[s*1.015,2.268,-.74],.018,voids)
+       for(const k of [-1,1]){
+         box(s*(.984+k*.074),1.61+k*.505,-.787,.131,.093,.053,blue,.008,powder,[0,0,-s*.142])
+         bolt(s*(.984+k*.074),1.61+k*.505,-.756,.015)
+         box(s*(.934+k*.074),1.61+k*.505,-.754,.011,.071,.005,hot,.002)
+       }
+       // Pilot-side cheek panels keep the bright range targets out of the margins.
+       box(s*1.118,1.58,-.753,.333,1.58,.14,blue,.027,powder,[0,-s*.87,0])
+       box(s*1.099,1.58,-.688,.248,1.517,.084,black,.019,powder,[0,-s*.87,0])
+       for(let j=-1;j<=1;j++){
+         const y=1.57+.46*j
+         box(s*1.099,y,-.641,.208,.415,.045,blue,.016,metal,[0,-s*.87,0])
+         box(s*1.073,y,-.629,.171,.337,.031,black,.008,powder,[0,-s*.87,0])
+         for(let k=-2;k<3;k++)box(s*1.058,y+.05*k,-.614,.109,.02,.013,j===1&&k===1?hot:steel,.003,metal,[0,-s*.87,0])
+       }
+       // Shock struts taper toward the upper rail.
+       rod([s*.65,.934,-.448],[s*.95,1.361,-.859],.046,steel)
+       rod([s*.65,.934,-.448],[s*.792,1.136,-.643],.066,black)
+       rod([s*.822,2.261,-1],[s*1.089,2.058,-.977],.054,blue)
+       box(s*.781,1.004,-.668,.258,.207,.163,blue,.026,powder,[0,-s*.44,0])
+       disk(s*.776,1.037,-.545,.035,.027,black)
+       disk(s*.776,1.037,-.526,.022,.014,hot)
+     }
+     box(0,.439,-1.165,2.32,.903,.243,blue,.013)
+     box(0,.919,-1.101,2.26,.128,.211,black,.023)
+     box(0,2.45,-1.176,2.336,.346,.246,blue,.026)
+     box(0,2.288,-1.042,2.26,.14,.166,black,.013)
+     box(0,2.311,-.916,1.966,.124,.168,blue,.029)
+     box(0,2.245,-.951,1.83,.021,.071,steel,.006)
+     text('ORBIT     /     FLIGHT   CALIBRATION',0,2.532,-1.049,1.42,.1)
+     for(const s of [-1,1]){
+       box(.679*s,2.303,-.827,.444,.098,.034,black,.012)
+       for(let j=0;j<9;j++)box(s*(.51+.041*j),2.301,-.808,.024,.048,.004,j===4?teal:steel,0,flat)
+       bolt(.94*s,2.303,-.824,.017)
+     }
+   })
+   // A smoked windscreen keeps the surrounding range visible. Only the projected
+   // symbology scales with aspect. Nothing moves the frame, the grips or the glass.
+   const glassMap=paint(1024,640,(g,w,h)=>{
+     const tint=g.createLinearGradient(0,0,0,h)
+     tint.addColorStop(0,'rgba(4,18,31,.85)')
+     tint.addColorStop(.42,'rgba(4,24,38,.57)')
+     tint.addColorStop(.7,'rgba(6,29,38,.65)')
+     tint.addColorStop(1,'rgba(3,17,26,.94)')
+     g.fillStyle=tint;g.fillRect(0,0,w,h)
+     g.lineWidth=1;g.strokeStyle='rgba(118,220,220,.14)'
+     for(let j=0;j<=32;j++){
+       g.beginPath();g.moveTo(32*j,0);g.lineTo(32*j,h);g.stroke()
+       g.beginPath();g.moveTo(0,32*j);g.lineTo(w,32*j);g.stroke()
+     }
+   })
+   const glass=decal(bay,glassMap,0,pilotSeat.eye,-1.12,2.22,1.378,[0,0,0],false)
+   glass.material.side=T.DoubleSide;glass.renderOrder=-3
+   const display=paint(1280,736,(g,w,h)=>{
+     g.translate(w/2,h/2)
+     // Flight marks are open at the centre and legible against a changing background.
+     g.shadowColor='#00141b';g.shadowBlur=5
+     for(const s of [-1,1]){
+       g.scale(s,1);g.fillStyle='#b6e9df'
+       for(let k=-4;k<=4;k++){
+         const major=k%2===0,span=major?55:31
+         g.fillRect(464-span,77*k-1,span,2)
+         if(major)g.fillRect(462,77*k-4,2,9)
+       }
+       g.fillRect(625,-198,2,396)
+       for(let k=-8;k<=8;k++)g.fillRect(626-(k%2?7:14),24*k-1,k%2?7:14,2)
+       for(let k=1;k<=10;k++)g.fillRect(32*k,-281,2,k%5?7:15)
+       g.fillRect(88,0,103,2);g.fillRect(88,0,2,8)
+       g.scale(s,1)
+     }
+     g.shadowBlur=0
+     g.fillStyle='#0a202c';g.fillRect(-580,-351,298,52);g.fillRect(366,-351,216,52)
+     g.fillStyle='#77ffed';g.fillRect(-580,-351,6,52)
+     g.font='bold 30px Barlow';g.fillText('AX   06     /     TRIM',-554,-314)
+     g.font='bold 24px Barlow';g.fillStyle='#cff8ee'
+     g.shadowColor='#00141b';g.shadowBlur=4
+     g.fillText('ROLL',-466,337);g.fillText('PITCH',427,337)
+   })
+   decal(instruments,display,0,0,.01,2.112,1.214,[0,0,0],false)
+   const dots=marks.map((_,i)=>lamp(instruments,.677+i*.111,.527,.018,.089,.025))
+   function ring(r,w,color,z){
+     const o=new T.Mesh(new T.RingGeometry(r-w,r,64),lit(color))
+     o.position.z=z;instruments.add(o);return o
+   }
+   const outline=ring(.122,.024,voids,.032),goal=ring(.116,.013,amber,.034),pulse=ring(.124,.008,ice,.025)
+   const cursor=group(instruments,0,0,.035)
+   paintOn(cursor,({box})=>{
+     for(const a of [-1,1]){
+        box(.079*a,0,-.007,.086,.023,.003,voids,0,flat)
+        box(0,.049*a,-.007,.022,.064,.003,voids,0,flat)
+        box(.079*a,0,0,.072,.011,.007,ice,0,flat)
+        box(0,.049*a,0,.008,.054,.006,ice,0,flat)
+     }
+     box(0,0,-.007,.034,.034,.003,voids,0,flat)
+     box(0,0,0,.021,.021,.004,0xf6ffff,0,flat)
+   },true)
+   const clear=decal(instruments,label('LINK   ESTABLISHED','#78ffe0','#153a42',6.6,.78),0,0,.036,1.28,.194,[0,0,0],false)
+   // Follow the live input after the hands pass below the sill.
+   const roll=lamp(bay,-.674,2.301,-.803,.026,.054)
+   const pitch=lamp(bay,.674,2.301,-.803,.026,.054)
+   function update(s,camera){
+     controls.drive(s.u,s.v)
+     roll.position.x=-.674+.164*s.u;pitch.position.x=.674+.164*s.v
+     instruments.scale.setScalar(Math.min(1,camera.aspect/1.36))
+     const mark=marks[s.score],done=!mark
+     for(let i=0;i<dots.length;i++)dots[i].material.color.setHex(i<s.score?ice:i===s.score?amber:steel)
+     outline.visible=goal.visible=cursor.visible=!!mark&&s.phase===3
+     goal.material.color.setHex(s.dwell?ice:amber)
+     if(mark){outline.position.set(...mark,.032);goal.position.set(...mark,.034)}
+     cursor.position.set(s.x,s.y,.035)
+     clear.visible=done
+     pulse.visible=s.pulse>0&&s.score>0
+     if(pulse.visible){pulse.position.set(...marks[s.score-1],.025);pulse.scale.setScalar(1+1.08*(1-s.pulse/.36))}
+   }
+   return {controls,instruments,update}
+ }
 }

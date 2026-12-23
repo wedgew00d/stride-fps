@@ -1,9 +1,9 @@
-"""STRIDE 0.6.0. Normal animation frames for the trial and Studio. No debug or fixed clock overrides."""
+"""STRIDE 0.6.1. Normal animation frames for the trial and Studio. No debug or fixed clock overrides."""
 from pathlib import Path
 import os,sys
 from playwright.sync_api import sync_playwright
 
-trial,studio=(sys.argv[1:3] or ('index.html','examples/Stride-v060-Studio.html'))
+trial,studio=(sys.argv[1:3] or ('index.html','examples/Stride-v061-Studio.html'))
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
     print(browser.version,flush=True)
@@ -33,6 +33,17 @@ with sync_playwright() as pw:
             page.keyboard.press('g')
             page.locator('#menu').wait_for()
             print('Pause OK',flush=True)
+            page.locator('[data-tab=help]').click()
+            page.locator('#help .pilotBtn').click()
+            page.wait_for_function("!document.querySelector('#mantleHint').hidden && document.querySelector('#rTitle').textContent.includes('操縦桿')")
+            page.keyboard.press('e')
+            page.wait_for_function("document.body.classList.contains('piloting')")
+            page.keyboard.down('a')
+            page.wait_for_timeout(270)
+            page.keyboard.up('a')
+            page.keyboard.press('e')
+            page.wait_for_function("!document.body.classList.contains('linking') && !document.querySelector('#mantleHint').hidden")
+            print('Pilot shortcut / E / drive / E released OK',flush=True)
         else:
             page.locator('#s-next').wait_for()
             page.locator('#s-next').click()

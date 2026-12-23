@@ -1,11 +1,11 @@
-// STRIDE v0.6.0 • standalone Kit check. Host supplies one three@0.170.0.
+// STRIDE v0.6.1 • standalone Kit check. Host supplies one three@0.170.0.
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v060.mjs'
-import {createViewmodel} from '../portable/Stride-Arms-v060.mjs'
+import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v061.mjs'
+import {createViewmodel} from '../portable/Stride-Arms-v061.mjs'
 import {tape} from '../studio/clips.mjs'
 import {cabinHands} from './pilot.mjs'
-assert.equal(VERSION,'0.6.0')
+assert.equal(VERSION,'0.6.1')
 const pilot=createHumanFPS(flatWorld(),{name:'FLOW'})
 for(let i=0;i<60;i++)pilot.update({forward:1,run:true},STEP)
 assert.ok(pilot.body.speed>9)
@@ -41,3 +41,24 @@ for(let i=0;i<80;i++)control.tick()
 assert.deepEqual(drivers,['none','control','none','human'])
 assert.equal(control.pose(worldCamera),null)
 console.log('World socket / grip / control handover / release OK')
+import {createArmrestRig} from './armrests.mjs'
+const hull=new T.Group(),cameraParent=new T.Group()
+const rig=createArmrestRig(hull)
+cameraParent.add(worldCamera)
+cameraParent.position.set(2,-3,-8)
+cameraParent.rotation.set(.26,-.23,.1)
+const held={tick:78,clip:rig.clip}
+for(let i=0;i<20;i++){
+ const a=i/20*Math.PI*2
+ hull.position.set(-3,2.1,3+i*.1)
+ hull.rotation.set(.4*Math.sin(a),a,.17)
+ const pose=rig.sample(worldCamera,held,Math.cos(a),Math.sin(a))
+ for(const [j,k] of ['left','right'].entries()){
+   const side=2*j-1,arm=new T.Vector3(-.034*side,.004,-.079)
+   arm.applyQuaternion(pose[k].rot).add(pose[k].pos)
+   assert.ok(arm.y<0&&worldCamera.fov===61)
+   worldCamera.localToWorld(arm)
+   assert.ok(arm.distanceTo(rig.sticks[j].socket.getWorldPosition(new T.Vector3()))<1e-7)
+ }
+}
+console.log('Armrests / moving cabin / parented camera / both grip centres OK')

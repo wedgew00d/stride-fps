@@ -14,7 +14,8 @@ import {climbingHands} from './hands.mjs'
 import {createViewmodel} from '../model/viewmodel.mjs'
 import {createStudio} from '../studio/index.mjs'
 import {smooth} from '../kit/contact.mjs'
-import {RELAY,createRelay} from './relay.mjs'
+import {pilotView} from '../model/pilot.mjs'
+import {RELAY,PILOT,DECK,createRelay} from './relay.mjs'
 import {relayArt} from './relay-art.mjs'
 import {relayHud} from './relay-hud.mjs'
 import {course,race,checkpoints,freshRun,START,WALL,CLOSE} from './course.mjs'
@@ -113,7 +114,7 @@ async function app(){
     input.clear()
     assist=nearby=null;manual=0
     practice=at===CLOSE
-    relayRun=at===RELAY;focus=null;relay.reset();blockTrigger=false
+    relayRun=at===RELAY||at===PILOT;focus=null;relay.reset(at===PILOT);blockTrigger=false
     s=spawn(at,config.tune)
     v=newView(s,config.tune);run=freshRun()
     previousZ=s.z;hits=hitTime=finished=0;gear.reset();impacts.length=0
@@ -157,8 +158,8 @@ async function app(){
     toast('お手本　　T で終了',1.15)
   }
   function action(key){
-    if(key==='relay'){
-      showing=false;compare=false;reset(RELAY)
+    if(key==='relay'||key==='pilot'){
+      showing=false;compare=false;reset(key==='pilot'?PILOT:RELAY)
       if(!playing)play(input.device==='mouse')
       ui();return
     }
@@ -183,6 +184,7 @@ async function app(){
     if(key==='fallback'&&!input.locked()&&!menu())toast('左ドラッグで視点操作　短くクリックで射撃',2.9)
   }
   document.querySelectorAll('.relayBtn').forEach(b=>b.onclick=()=>action('relay'))
+  document.querySelectorAll('.pilotBtn').forEach(b=>b.onclick=()=>action('pilot'))
   $('start').onclick=()=>play()
   $('resume').onclick=()=>play()
   $('close').onclick=()=>{if(s.tick)play();else{$('menu').hidden=true;ui();canvas.focus()}}
@@ -362,13 +364,13 @@ async function app(){
       eye.yaw=s.yaw;eye.pitch+=s.pitch-pitch
     }
     manual=0
-    // Keep room vertically on wide monitors and horizontally for moving controls on phones.
-    // In metres, the outer edge of the cursor is about 1.04 from centre at 1.36 depth.
-    if(relay.current){
-      const {tick,clip,id}=relay.current
+    // Only the pilot looks forward during a hold. The other contacts keep their work framing.
+    if(relay.current?.id==='pilot')pilotView(eye,relay.current,DECK)
+    else if(relay.current){
+      const {tick,clip}=relay.current
       const blend=smooth(2,39,tick)*(1-smooth(clip.end-32,clip.end,tick))
-      const halfWidth=id==='pilot'?.78:.62
-      const minV=Math.max(id==='pilot'?76:69,Math.min(125,360/Math.PI*Math.atan(halfWidth/camera.aspect)))
+      const halfWidth=.62
+      const minV=Math.max(69,Math.min(125,360/Math.PI*Math.atan(halfWidth/camera.aspect)))
       eye.fov+=Math.max(0,minV-eye.fov)*blend
     }
     camera.fov=eye.fov;camera.updateProjectionMatrix()
@@ -402,7 +404,7 @@ async function app(){
     resumeAfterStudio=playing
     playing=false;input.clear();input.unlock();gear.clearInput();audio.stop();audio.update(0,0,false)
     $('menu').hidden=true
-    studio??=createStudio({renderer,weapon,audio,volume:()=>opts.volume*.01,legacyHands:climbingHands,legacy:()=>legacy??=instrument(),onExit(){
+    studio??=createStudio({renderer,weapon,audio,pilotPreview:equipment.preview,volume:()=>opts.volume*.01,legacyHands:climbingHands,legacy:()=>legacy??=instrument(),onExit(){
       resizeNeeded=true;invalidated=true;lastTime=0
       if(resumeAfterStudio)play();else{playing=false;ui()}
     }})

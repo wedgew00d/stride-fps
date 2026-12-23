@@ -36,3 +36,7 @@ exclude:
   - examples/contact.mjs
   - examples/Stride-v051-Minimal.html
   - examples/Stride-v051-Studio.html
+  - examples/armrests.mjs
+  - NOTES-v060.md
+  - examples/Stride-v060-Minimal.html
+  - examples/Stride-v060-Studio.html

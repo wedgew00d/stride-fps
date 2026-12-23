@@ -1,12 +1,12 @@
-"""STRIDE v0.6.0 • Weapon Handling / browser, offline, Studio and trial."""
+"""STRIDE v0.6.1 • Weapon Handling / browser, offline, Studio and trial."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,sys
 errors=[]
-directory=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v060')
+directory=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v061')
 directory.mkdir(exist_ok=True,parents=True)
 def screen(k):
- p.screenshot(path=directory/('STRIDE-v060-'+k+'.jpg'),quality=95)
+ p.screenshot(path=directory/('STRIDE-v061-'+k+'.jpg'),quality=95)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
  p=b.new_page(viewport={'width':1440,'height':810})
@@ -14,7 +14,7 @@ with sync_playwright() as pw:
  p.on('console',lambda m:errors.append(m.text[:550]) if m.type=='error' else None)
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
- p.goto(Path('examples/Stride-v060-Studio.html').resolve().as_uri()+'?test&manual')
+ p.goto(Path('examples/Stride-v061-Studio.html').resolve().as_uri()+'?test&manual')
  p.wait_for_function('!!window.strideTest')
  print('Chromium',b.version,p.title())
  ev=p.evaluate

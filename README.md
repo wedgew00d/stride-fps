@@ -1,10 +1,19 @@
-# STRIDE v0.6.0　Physical Interaction
+# STRIDE v0.6.1　Physical Interaction
 
 [ブラウザで試遊](https://wedgew00d.github.io/stride-fps/)　／　[LINE で開く](https://wedgew00d.github.io/stride-fps/?openExternalBrowser=1)　／　[Studio を開く](https://wedgew00d.github.io/stride-fps/#studio)
 
-[単体 HTML](index.html)　／　[接触訓練の動画](media/v060/STRIDE-v060-Relay.mp4)　／　[Studio](examples/Stride-v060-Studio.html)　／　[最小例](examples/Stride-v060-Minimal.html)　／　[移植用 Kit](dist/STRIDE-v060-Kit.zip)　／　[組み込み](KIT.md)　／　[変更と検証](NOTES.md)
+[単体 HTML](index.html)　／　[操縦視点の比較動画](media/v061/STRIDE-v061-Compare.mp4)　／　[Studio](examples/Stride-v061-Studio.html)　／　[最小例](examples/Stride-v061-Minimal.html)　／　[移植用 Kit](dist/STRIDE-v061-Kit.zip)　／　[組み込み](KIT.md)　／　[変更と検証](NOTES.md)
 
 ダウンロードした `index.html` を WebGL 2 対応のブラウザで開く。端末へのインストールや外部通信は不要。試験場の初回は **FLOW**。`1` `2` `3` は未割り当て。移動タイプは `G` の「移動特性」、画面左下のボタン、ゲームパッドの方向キー右から選べる。CORE と SNAP の挙動も保持している。
+
+## v0.6.1　操縦視点をすぐ確認する
+
+1. タイトルの **操縦台から** を選ぶ。プレイ中は設定の「操作方法」からも移動できる。ゲートが開いた状態で台の上から始まる。
+2. `E` ／ L1 ／「操作」で両手をひじ掛けのグリップへ。手元に視線を落とした後、正面を向いたら操縦可能。水色の十字を橙のリングへ合わせる。上端の左のバーは左右入力、右のバーは前後入力を示す。
+3. `E` ／ L1 ／「離す」で歩行に復帰。接続前なら取り消し。最初からの接触訓練は `6` ／方向キー上で開始できる。
+4. `M` で Studio を開き、「操縦桿」の動作を選択。FPS で正面の視界、外部で左右の腕、左手・右手で指の接触を確認する。再生中に Space で停止できる。
+
+[握る直前](media/v061/STRIDE-v061-Grip.jpg)　／　[操縦中](media/v061/STRIDE-v061-Pilot.jpg)　／　[Studio 外部](media/v061/STRIDE-v061-Studio-Orbit.jpg)　／　[スマートフォン縦の再現](media/v061/STRIDE-v061-Touch-Stick.jpg)
 
 ## RELAY 06　接触訓練
 
@@ -20,19 +29,19 @@
 
 一回の押下で一つの動作が進む。途中の「取り消す」は確定前だけ有効。操縦中は `E` ／ L1 ／「離す」で歩行に戻る。途中で離した場合は調整済みの点を保つ。完了後に握り直すと計器だけをもう一度調整できる。操作が表示されないときは、立った状態で正面へ近づき、傾きや向きを合わせる。
 
-![操縦桿を握って計器を調整する](media/v060/STRIDE-v060-Pilot.jpg)
+![操縦桿を握って計器を調整する](media/v061/STRIDE-v061-Pilot.jpg)
 
 ## 設定と以前の版
 
 同じ保存領域に旧版の記録があれば各タイプの調整値、感度、ベストタイムを読み込む。0.6 系を初めて使うときに FLOW を選択し、その後は明示的に選んだタイプを保存する。別名のローカル HTML などで保存領域が異なる場合、設定は独立する。移植 API の省略時は互換性のため CORE。ホストから FLOW を指定する例は [KIT.md](KIT.md) にある。
 
-[前版 v0.5.1](https://github.com/wedgew00d/stride-fps/tree/3c593f8861f9a328ad09830bfdb196818df7790c)　／　[左腕の比較](media/v051/STRIDE-v051-Elbow.mp4)　／　[握りと装填の旧版比較](compare.html)
+[前版 v0.6.0 の試遊記録](NOTES-v060.md)　／　[武器操作の比較元 v0.5.1](https://github.com/wedgew00d/stride-fps/tree/3c593f8861f9a328ad09830bfdb196818df7790c)　／　[左腕の比較](media/v051/STRIDE-v051-Elbow.mp4)　／　[握りと装填の旧版比較](compare.html)
 
 
 ## SR-17 の左腕を比較する
 
 1. Studio のカメラを「FPS」、武器を「SR-17」にする。動作の「腰撃ち」は T 081 付近、「照準射撃」は T 089 付近で画面左下を見る。`Space` で一時停止して `Shift` ＋左右キーで 1/120 秒ずつ送れる。
-2. `L` で v0.5.0 と v0.6.0 を切り替える。右パネル上部の版ボタンでも比較できる。銃と手は同じポーズで、左肘の曲げ方と袖の造形が変わる。反動比較用の `G` は v0.4.4 と v0.6.0 の切り替え。
+2. `L` で v0.5.0 と v0.6.1 を切り替える。右パネル上部の版ボタンでも比較できる。銃と手は同じポーズで、左肘の曲げ方と袖の造形が変わる。反動比較用の `G` は v0.4.4 と v0.6.1 の切り替え。
 3. C-T の接写で前腕装甲の向き、側面視点で補強帯と肘当てを確認。広角では補強帯が見える。試験場には新しい姿勢を適用し、Studio の比較状態は反映しない。
 
 [試験場での ADS 連射](media/v051/STRIDE-v051-Range-ADS.jpg)
@@ -40,7 +49,7 @@
 ## まず音を出して見る
 
 1. Studio で右上の「音ありで再生」または `V`。最初の7.4秒で SR-17 の腰撃ち、ADS、残弾ありの装填、VX-9 への切替、撃ち切り、空の状態からの装填まで見られる。ライブ音量は試験場の設定を使う。
-2. `Space` で一時停止。`J` と `K` で前後のイベントへ。`G` で v0.4.4 と v0.6.0 の手元を同じ時刻から見比べる。例として、初期の連続デモを T 036 から Shift＋右で1刻みずつ進めると、発光、押し込み、可動部、銃口の上昇を順に追える。
+2. `Space` で一時停止。`J` と `K` で前後のイベントへ。`G` で v0.4.4 と v0.6.1 の手元を同じ時刻から見比べる。例として、初期の連続デモを T 036 から Shift＋右で1刻みずつ進めると、発光、押し込み、可動部、銃口の上昇を順に追える。
 3. 右の「VFX」「銃声」「動作音」でそれぞれの有無を比較。新しい版では反動を0〜120%で調整できる。0% でもトリガーとスライド、装填の手順は動く。これらの比較設定は Studio 内でのみ有効。
 4. 「撃ち切り」では残り2発から自動装填までを再現。「リロード」または `R` では残弾ありの動作。`Q` で銃を変更し、照明を Cabin にすると、噴炎から手への照り返しが見やすい。小さい画面では「調整」を開く。
 5. `M` で試験場へ戻る。実際の距離に向かって射撃する場合は、左クリックで発砲、右クリックで ADS、`R` で装填、`Q` で切替。試験場の `G` は設定画面、`V` は武器表示。
@@ -61,7 +70,7 @@
 
 ## まず触ってみる
 
-試験場は `index.html`、配布用の名前は `STRIDE-v060-Physical-Interaction.html`。ファイルをローカルに保存し、WebGL 2 が使えるブラウザで直接開く。3D データ、フォント、音源生成、比較用の旧モデルを内蔵し、起動時に GitHub や CDN へ接続しない。Studio 直行版からも試験場へ戻れる。
+試験場は `index.html`、配布用の名前は `STRIDE-v061-Physical-Interaction.html`。ファイルをローカルに保存し、WebGL 2 が使えるブラウザで直接開く。3D データ、フォント、音源生成、比較用の旧モデルを内蔵し、起動時に GitHub や CDN へ接続しない。Studio 直行版からも試験場へ戻れる。
 
 1. 画面をクリックして開始。FLOW で `W + Shift → Space → C` と入力し、空中の前進と着地を確認。`T` で中央レーンのお手本が再生される。
 2. `N` で v0.3.0 の手元と交互に比較。右クリックで ADS、射撃後に `R` でリロード。`Q` で VX-9 に切り替え、スライドと左手の包み方を見る。
@@ -79,7 +88,7 @@
 | 視点 | C-T・外部・FPS・正面・側面・背面・左手・右手・銃。左ドラッグで回転、右または Shift ドラッグでパン、ホイールでズーム。右上のリセットで画角を戻す |
 | タッチ | 外部視点を1本指で回転、2本指の中央でパン、間隔でズーム。幅の狭い画面では「調整」でパネルを開閉 |
 | 再生 | `Space` で再生と停止。速度 1・0.5・0.25・0.1 倍。左右キーまたは下のボタンで 1/60 秒、Shift＋左右キーで 1/120 秒ずつ送る。時間欄の T は先頭からの固定更新数 |
-| 左腕の比較 | `L` で v0.5.0 と v0.6.0。SR-17 の装甲と左肘を同じフレームで表示 |
+| 左腕の比較 | `L` で v0.5.0 と v0.6.1。SR-17 の装甲と左肘を同じフレームで表示 |
 | 比較 | `N` で同じ時刻の旧モデルを主観表示。もう一度で新モデル。外部カメラと非武装専用クリップは新モデル用 |
 | モデル | SR-17 / VX-9、両腕＋銃、両腕のみ、銃のみ。弾倉とスライドのスライダーは手動操作を有効にする。手動のチェックを外すと動作に戻る |
 | 手指 | 左右、指、握り、付け根・第2関節・先端・開き。数値は現在のポーズに足す角度。親指の付け根は対立運動。IK 100% で目標を優先し、0% で FK に寄せる。肘の開きと前腕の捻りを調整できる |
@@ -182,7 +191,7 @@
 単位は m・秒・rad。右手系、Y 上向き、yaw 0 は −Z、正の yaw は右旋回、正の pitch は上向き。原点は両足の中央。接地した状態で開始する場合は床の上面に y を合わせる。空中開始は `grounded:false`。
 
 ```js
-import { createHumanFPS, boxWorld } from './portable/Stride-v060.mjs'
+import { createHumanFPS, boxWorld } from './portable/Stride-v061.mjs'
 
 const world = boxWorld()
 world.add(0, -0.5, 0, 40, 1, 80, 'stone') // 中心 XYZ と幅、高さ、奥行き
@@ -233,7 +242,7 @@ function frame(dtSeconds, input, camera, targets = []) {
 ブラウザ入力をそのまま流用する場合は `browserInput` に `settings: player.options` と `getBody: () => player.body` を渡す。`poll()` のあとに `player.update(adapter.read(dt), dt)` を1回呼ぶ。右スティックなどの旋回は `turn` コールバックで照準倍率を掛けて `player.look` に渡す。イベント処理を自作する場合も判定部分だけ再利用できる。
 
 ```js
-import { movementKeys, buttonState } from './portable/Stride-v060.mjs'
+import { movementKeys, buttonState } from './portable/Stride-v061.mjs'
 const keys = movementKeys(player.options)
 const buttons = buttonState(player.options)
 
@@ -256,7 +265,7 @@ function readFrame(dt, now, jump, interact) {
 `createArsenal()` はプレイヤーごとに1つ生成する。`createHumanFPS` と独立しているため、探索用の作品は武器処理を省略できる。試験場の初回は FLOW、移植APIの引数省略時は既存の CORE を維持した。FLOW で作るには `{name: 'FLOW'}` を渡す。
 
 ```js
-import { createArsenal, STEP, meleeTarget } from './portable/Stride-v060.mjs'
+import { createArsenal, STEP, meleeTarget } from './portable/Stride-v061.mjs'
 const arsenal = createArsenal()
 
 // 移動だけの frame() の代わりに、入力を同じ固定ステップで更新する
@@ -327,7 +336,12 @@ Python の Playwright と Chromium を使う。`CHROME` にローカルの実行
 
 ```sh
 python tests/relay-live.py
-python tests/relay-browser.py media/v060
+python tests/relay-browser.py media/v061
+python tests/pilot-browser.py media/v061
+# 新旧の HTML を同じ 120 Hz 入力で撮り、20 fps で並べる
+python tests/pilot-film.py review/old ../v060/index.html
+python tests/pilot-film.py review/new index.html
+bash tests/encode-pilot.sh review/old review/new review/STRIDE-v061-Compare.mp4
 python tests/relay-film.py review/relay --film
 python tests/handling.py review/handling
 python tests/elbow-film.py review/elbow review/elbow-export
@@ -349,5 +363,5 @@ bash tests/encode.sh review/frames review/weapon-film review/audio
 
 別途 `film.py` と `encode.sh` で作る録画は WebGL の各フレームを直接取得する。音は同じ PCM 合成器をイベントの時刻に合わせてオフラインで合成。`tests/takes.json` の 120 Hz 時刻表を映像と音声で共用する。撮り直すときは新しいフレームフォルダを使う。既存の画像は再開用にスキップする。
 
-従来の試験場全体の経路は `tests/browser.py`、`tests/inputs.py`、登攀のフレーム検査は `tests/focus.py --cases climb ladder` にある。今回実行した範囲と結果は [NOTES.md](NOTES.md) と [検査ログ](verification/v060/) を参照。
+従来の試験場全体の経路は `tests/browser.py`、`tests/inputs.py`、登攀のフレーム検査は `tests/focus.py --cases climb ladder` にある。今回実行した範囲と結果は [NOTES.md](NOTES.md) と [検査ログ](verification/v061/) を参照。
 
