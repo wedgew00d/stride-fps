@@ -1,4 +1,4 @@
-// STRIDE 0.7.3 | Body Awareness. Render-only leg targets. Y up, -Z forward, metres.
+// STRIDE 0.8.0 | Body Awareness. Render-only leg targets. Y up, -Z forward, metres.
 // Feed every fixed step, including those falling between two draws. Never writes to player/view.
 import {STEP,clamp,damp} from './controller.mjs'
 import {smooth} from './contact.mjs'
@@ -7,6 +7,7 @@ const mix=(a,b,t)=>a+(b-a)*t
 export const pilotBuild=Object.freeze({thigh:.451,shin:.444,stance:.112,ankle:.096,hips:.954})
 export function seatWeight(track){
  if(track?.id!=='pilot')return 0
+ if(track.seat!=null)return track.seat
  const {tick,clip}=track
  return smooth(6,64,tick)*(1-smooth(clip.latch+5,clip.end-3,tick))
 }
@@ -117,7 +118,18 @@ export function createBodyMotion({floor,build=pilotBuild}={}){
      x=mix(x,d*.155,seat);z=mix(z,-.435+d*.034,seat)
      h=mix(h,.309,seat);tip=mix(tip,.285,seat)
      // A low obstacle beneath the toe lifts the entire rigid boot. Far drops do not extend a leg.
-     if(floor&&walking&&seat===0){
+     let roll=0,sole=0
+     const cx=s.x+cs*x-sn*z,cz=s.z+sn*x+cs*z
+     const slope=floor?.gradient?.(cx,s.y,cz)
+     if(slope&&walking&&seat===0){
+       const dy=floor(cx,s.y,cz)-s.y
+       const weight=1-smooth(.012,.116,h)
+       const dz=sn*sin(toe)+cs*cos(toe)
+       const dx=sn*cos(toe)-cs*sin(toe)
+       sole=-Math.atan(slope*dz)*weight
+       roll=Math.atan(slope*dx)*weight
+       h+=clamp(dy,-.165,.32)+build.ankle*(Math.hypot(1,slope)-1)*weight
+     }else if(floor&&walking&&seat===0){
        let top=-Infinity
        for(const local of [-.168,0,.054]){
          const fx=x+sin(toe)*local,fz=z+cos(toe)*local
@@ -140,7 +152,7 @@ export function createBodyMotion({floor,build=pilotBuild}={}){
      const u=x-(pelvis[0]+build.stance*d),w=z-pelvis[2],len=build.thigh+build.shin-.004
      // Share the limited reach across the pelvis before solving either knee.
      if(walking)pelvis[1]=min(pelvis[1],ankle[1]+Math.sqrt(max(.21,len*len-u*u-w*w)))
-     feet.push({side:d,ankle,toe,tip,planted:!!plants[i],lift:h})
+     feet.push({side:d,ankle,toe,tip:tip+sole,roll,planted:!!plants[i],lift:h})
    }
    return {x:s.x,y:s.y,z:s.z,yaw:angle,pelvis,feet,build,seat,glide,air,low,pace,
     roll:-side*.064*pace-.047*sin(phase)*pace-.09*glide,

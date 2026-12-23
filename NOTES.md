@@ -1,47 +1,32 @@
-# STRIDE v0.7.3　Body Awareness　／　2026-12-23
+# STRIDE v0.8.0　Pilot Integration　開発・検証ノート
 
-[試験場](index.html)　／　[足首の新旧比較](media/v073/STRIDE-v073-Compare.html)　／　[比較と試遊の動画](media/v073/STRIDE-v073-Feet.mp4)　／　[操作](README.md)　／　[移植](KIT.md)
+2026-12-23 JST。v0.8.0 の試遊後に「良い感じ」と評価を受け、STRIDE への保存と公開を依頼された。[前版の記録](NOTES-v073.md)から、試遊時の HTML、Kit、映像とソースを引き継いで更新した。Mecha Action Lab 側の実装は変更していない。
 
-## 試遊からの変更
+## 出発点と参照
 
-本人が v0.7.2 の主観の構図を評価。見下ろし中、くるぶしがちらつく点と、服に対して靴が白く見える点を指摘した。v0.7.3 提示後に v0.7.0〜v0.7.3 の保存依頼あり。添付映像は症状と画面寸法の確認に使用し、成果物には含めていない。
+- [STRIDE v0.7.3](https://github.com/wedgew00d/stride-fps/commit/f5956164ee2d2bc1528ab3a2c9a1223762a4d8b5) が基準。公開した HTML の SHA-256 は `384ed8faf63cf78b0c5cc4c0ca2db932838de570111de88ddd67f7f6cc0a7db6`。本人が確認した試遊版と同じ。比較元の [v0.7.0 からの履歴](https://github.com/wedgew00d/stride-fps/compare/4a4b7d578e8d8c5c43ef3fe2038a335ce2dd786b...f5956164ee2d2bc1528ab3a2c9a1223762a4d8b5) に身体、V、主観と影の分離、履き口と靴の質感を4件に分けた。
+- Games-Start.md から [共通資料 78e374d](https://github.com/wedgew00d/browser-game-notes/tree/78e374dfe1d4ef250b3b12d365ce14aaecf52141) の AGENTS、START_HERE、GUIDE、PREFERENCES、作品索引と更新履歴を参照。v0.7 系の知見を [ddf41c9](https://github.com/wedgew00d/browser-game-notes/commit/ddf41c950e311fb76fc32bf903fc779fd8adf013) に反映。適用したものは STRIDE の主観表示、Mecha Action Lab の身体スケール、試遊前の比較・公開版検査。
+- [Mecha Action Lab v0.3.3](https://github.com/wedgew00d/mecha-action-lab/tree/e1bcbc52793f398e9ebeb93d279b9cfcf211fddc) の src/api/README.md、notes/Hangar-Scale.md、src/bay/space.js、操縦 API を参照。手元の同版ソースの src/bay/space.js、src/api/session.mjs、src/api/scale.js、tools/kit.py が同コミットと一致することを確認し、同作の Kit をローカルで生成して接続試験に使用。機体データや同作側のソースを再配布物には含めていない。
 
-- [試遊版のソース](README.md) の基準は STRIDE-v072-source.zip。SHA-256 は `0665c4957f44b6a072aa13c223c2051b70c1ee38ce4e1df43e38b5714bea7996`。付属のハッシュ表と、試遊した HTML とソース内の index.html の一致を確認。
-- 着手時の [STRIDE main](https://github.com/wedgew00d/stride-fps/tree/4a4b7d578e8d8c5c43ef3fe2038a335ce2dd786b) は v0.6.1。試遊版を作成した時点の記録。
-- Games-Start.md から [browser-game-notes main 78e374d](https://github.com/wedgew00d/browser-game-notes/tree/78e374dfe1d4ef250b3b12d365ce14aaecf52141) の AGENTS、START_HERE、GUIDE、PREFERENCES、作品索引、更新記録と調整に関係する項目を参照。前回の b8f3f56 以降の更新で STRIDE の操作基準に変更なし。
-- [過去の ADS ちらつき対策](https://github.com/wedgew00d/browser-game-notes/blob/78e374dfe1d4ef250b3b12d365ce14aaecf52141/knowledge/stride-fps.md) のように、最終形状の頂点と深度を調べた。[試遊前の検査](https://github.com/wedgew00d/browser-game-notes/blob/78e374dfe1d4ef250b3b12d365ce14aaecf52141/knowledge/playtest-release-audit.md) から、指摘のあった画角と通常の操作を分けて記録する方法を採用。
+## 何を試すか
 
-## 履き口がまだらに変わる原因
+- **入口と出口**。機体が出発地点に静止している間だけ甲板と機内の基準が一致する設計。後部扉、手すり、左右のグリップを同じ AX-04 リグで順に握る。搭乗時の速度、ADS、ジャンプ予約と射撃予約を解除し、動作中はプレイヤー入力を一つの担当だけに渡す。着座中はニュートラルが確認できるまでスティックを受け付けない。演出中に一度離した後の新しい入力は、操作復帰の最初のフレームから有効。
+- **移動する床**。プレイヤーと接触点を機内の m 座標で保持。周囲だけに機体姿勢の逆行列を一度適用する。ドア開放中に機体が動き始めず、自動帰還中に再搭乗できない。機外へ飛び出す自由降下や、異なる移動体間の飛び移りは扱わない。点ごとの離脱速度は Kit で取得できる。
+- **足元**。右に 0.20 m × 6 段、正面に高低差 1.2 m、水平長 4.8 m のスロープ。上端でカプセルが平床と坂を両方またぐと、重なった平床を壁と判定して止まった。到達できる一番高い接地面から頭上の空きを調べる方式に修正。靴の傾きは支持脚の重みと進行方向に合わせて前後・左右に分け、影の受け面も傾ける。
+- **視界**。外装の閉じた断面が通路を埋めたため機首と左右装甲を分離。進路を確認する時だけ前を向き、ステアリングの手元は肘掛け位置で保持する。接触中の両手はワールドと同じ深度・投影で描く。横長で前方を向いた操縦時は脚・腕が画角外となるため、関節の計算を保って描画を省く。縦長ではこの省略を適用しない。地形と装甲は材質別に結合。計器は数値が変化したときだけ更新する。
+- **コース**。分割した発光ゲートを 14、31、48 m に置いた。高度を姿勢の補間元に入れた初稿では、通過判定が正しくても窓の外が反転した。方位はひとつ前の方位を使い、高度と分離。各ステップで方位と傾きに上限を設けた検査を追加した。位置は m、角度は rad。速度と高度を前面表示に移し、手元用の計器を見るために前方の視認性を落とす案は見送った。
+- **適用範囲**。VT-08 は搭乗・入力切替用のオリジナル訓練機。飛行は前後・左右を手動、高度と復路を自動とする短いコース。ゲートは機体中心の通過を許容幅で判定する。戦闘、自由飛行、外部カメラの全身乗降、巨大機体の本編シーンは含まない。グリップ・座席の演出時刻と位置は専用設定で、他機では付け直す。
 
-[ブーツのメッシュ](model/flight-suit.mjs) で、革の上面とゴムバンドの上面がともに足首ローカル Y = 88 mm の閉じた面だった。頂点の並びも違うため、見下ろしたときに一方の三角形がもう一方の面にまだらに現れた。
+## 検証
 
-革を 68 mm で閉じ、外側から 90 mm まで回り込んですね側に折り返すパッドを作成。内側の終端は 73 mm に収めた。側面の留め具の根元も埋め込み、靴ひも・ハトメを同じ傾斜のローカル座標で配置し、トウの縫い目を浮き彫りにした。描画順固定・深度バイアスによる隠蔽は避けた。足首のピボット、96 mm の接地オフセット、カメラの near / far を維持。
+- [Node の記録](verification/v080/unit.txt) は既存 151 件と追加 15 件。入力、反動、リロード、足元、影、両手の幾何、Studio 旧設定、3 操作タイプの移動再現、床面と乗降の取消・接続・解除を検査。
+- [Kit の検査](verification/v080/examples.txt) と [Mecha 実装との照合](verification/v080/mecha-host.txt)。格納庫の全16段を歩き、足と目の差を各位置で検査。A・B 各70 tick で実セッションへの入力を確認。[展開した配布 Kit](verification/v080/kit-unpacked.txt) でも再現。解除時に同じ機体インスタンスを保持し、次の未指定入力が中立になることを確認。Mecha 側での画面・機体モデルを使った搭乗試験は行っていない。
+- [入力と表示](verification/v080/browser.txt)。Chromium 158、WebGL 2、ソフトウェア描画。844×390 ／ 390×844 のタッチ再現、標準パッドの合成入力、キーボードによる途中停止と再開。手首 IK の目標と計算結果をハッチ、手すり、左右の操縦桿、前方注視中に検査。指表面の全頂点の無貫通を保証するものではない。外部リクエストとブラウザエラーの有無も検査。
+- [通常起動の記録・PC](verification/v080/live-desktop.txt) と [タッチ対応画面の再現](verification/v080/live-touch.txt)。テスト用のクエリと手動送りを使わず、ブラウザの通常フレームで乗降を通して実行。PC 用の設定は 688×387、解像度 100%、ポインターロックあり。タッチ対応を再現した環境では画面 688×387、解像度設定 50%、移動はキーボード。二つの Chromium を同時に動かした初回の検査ではページ停止を検出。並行実行時の原因は未特定。単独で両方の設定を再試験し、搭乗から甲板での完了、Studio のコマ送り、射撃場への復帰を確認。DS4、スマートフォン実機、ユーザーの GPU における性能は未検証。
+- [動画](media/v080/STRIDE-v080-Pilot.mp4) は同版のゲーム内の 2,200 tick を入力列とカメラ指定で再生し、8 tick ごとにフレームを取得。ゲーム音をオフラインでミックスして同期。768×432、15 fps、275 フレーム、約18.33秒。実時間のフレームレート測定には使えない。[収録ログ](verification/v080/film.txt)。収録後にオフスクリーン描画の省略と操作引き継ぎ直後の入力受付、タイトルの表示を更新した。
 
-[ブーツの質感](model/surfaces.mjs) は濃紺寄りのチャコール。専用の仕上げ番号 −2 で正面の直射と環境鏡面反射を弱め、斜めからは輪郭が出るよう反射を残した。オレンジのタブ、膝当て、服、武器用の仕上げは維持。全体の露出は共通。全身、試験場ともに同じブーツを使用し、追加のテクスチャや描画パスは不要。
+操作は [README](README.md)、移植方法とモジュール境界は [KIT](KIT.md) を参照。
 
-## 比較方法と結果
+## 公開前の確認
 
-[ブラウザでの確認](tests/boot-browser.py) は FLOW で V を押し、俯角を約 86.5° に固定。左右の靴に対して三角形の向きを保ち、送出順のみ逆転させて同じ姿勢のフレームを再描画した。RGB のいずれかに 8 bit 値で 3 を超える差が出る画素数を測った。左右の履き口の固定領域で、水平角 0、0.54、−0.42、1.27 rad の4方向を検査。下表は4方向の最小〜最大値。
-
-| くるぶし周辺 | [v0.7.2](verification/v073/boots-v072.txt) | [v0.7.3](verification/v073/boots.txt) |
-|---|---:|---:|
-| 通常 1280×720 | 449〜463 px | 0 px |
-| 4倍の接写 1280×720 | 6,277〜6,453 px | 0 px |
-| [通常 1920×919](verification/v073/capture-size.txt) | 未測定 | 0 px |
-
-履き口以外を含む全画面の差は新版の通常 1280×720 で 0 px、1920×919 で 2〜3 px、4倍接写で 20〜26 px。細い輪郭を含む全サンプルの完全一致や、異なる GPU での時間方向のちらつきゼロは保証しない。比較用の接写は通常の姿勢補正の後に投影範囲を狭めた。
-
-[色のサンプル](tests/boot-tone.py) は左右のつま先、太腿、すねの明色部を同一条件の旧版と新版で比較した。[結果](verification/v073/tone.txt) はつま先 81.1 → 48.0、パンツ 39.6 → 39.6、すね 198.6 → 198.6。sRGB 画像の 8 bit 加重値の中央値で、物理輝度ではない。
-
-## 回帰検査と再現
-
-- Node.js 24.24.0 で [151 件合格](verification/v073/unit.txt)。[ブーツ形状と素材](tests/boots.test.mjs) と [主観での脚の見切れ](tests/framing.test.mjs) を含む。v0.7.2 の胴体を見せない構図、V の収納、FLOW、射撃・移動の挙動は変更なし。保存済みの Studio v0.7.2 ポーズも読める。
-- Chromium 158.0.8127.0、Playwright、WebGL 2、SwiftShader。[通常起動](verification/v073/stow-live.txt) で 7 → V 往復 → G、[試験場と Studio](verification/v073/body-browser.txt) で Y、C、疾走・滑走、操縦台、外部表示と骨格を確認。[タッチ操作](verification/v073/feet-browser.txt) は 844×390 と 390×844 のエミュレーション。収納はキーボード入力。[比較ページ](verification/v073/compare.txt) は PC と縦横の3サイズ、[移植例](verification/v073/kit.txt) は Kit を展開して実行。DS4、スマートフォン実機、本人環境の GPU、実機速度は未確認。
-- [収録](tests/boot-film.py) は 960×540、20 fps、7秒。最初の2秒は同じ左足と同じ旋回入力を4倍で再描画した左右比較で無音。続く5秒は新版を 120 Hz の6 tick ごとに描画し、視線を指定、V、C、W ＋ Shift などを入力。ゲーム音は同じ時間軸でオフライン合成し動画のみ 16 dB 上げた。[映像の検査記録](verification/v073/film.txt) の前半は素材、後半は完成版。
-- 比較画像は `python tests/previous.py 旧版HTML`、`python tests/body-browser.py`、`python tests/boot-browser.py 旧版HTML`、`python tests/boot-browser.py` の順に取得できる。`python tests/make-compare.py` で比較ページを再生成。起動と試遊に旧版や外部接続は不要。
-
-従来どおり、主観には脚の構図補正が入る。段差・壁際などの接地判定には [身体データ](kit/body.mjs) を使用し、表示用の足位置は参照しない。
-
-## 収録版
-
-試遊時の単体 HTML と同じ内容を収録した。版ごとの調整と検証結果はこの記録と[前版のメモ](NOTES-v072.md)を参照。
+[共有資料 0f2c272](https://github.com/wedgew00d/browser-game-notes/tree/0f2c27227652e880dcea75c3dc41c3f6a8a9b9d8) までの差分を確認。直近の追記は HD-2D Field Lab など。STRIDE は試遊時の仕様を維持した。ソースから再生成した単体 HTML は試遊版と一致した。SHA-256 は `af72289929b2d25788fa3f92f77585de69f734cc7fa6eeb57f336339ceb990c9`。過去の各版の記録と配布物はリポジトリに残した。

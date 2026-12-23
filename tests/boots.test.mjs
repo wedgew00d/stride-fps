@@ -1,4 +1,4 @@
-// STRIDE v0.7.3 | exercise the merged production meshes, not idealized dimensions.
+// STRIDE v0.8.0 | exercise the merged production meshes, not idealized dimensions.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'

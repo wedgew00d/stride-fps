@@ -1,4 +1,4 @@
-"""STRIDE v0.7.3 • pilot shortcut, seated view, break-off and re-entry. Optional JPEG captures."""
+"""STRIDE v0.8.0 • pilot shortcut, seated view, break-off and re-entry. Optional JPEG captures."""
 from pathlib import Path
 import os,sys
 from playwright.sync_api import sync_playwright
@@ -18,7 +18,7 @@ with sync_playwright() as pw:
  ev('window.t=strideTest;window.r=t.relay;true')
  def snap(name,n=0):
     ev('n=>t.pump(n)',n)
-    if out:p.screenshot(path=out/('STRIDE-v073-'+name+'.jpg'),quality=95)
+    if out:p.screenshot(path=out/('STRIDE-v080-'+name+'.jpg'),quality=95)
     print(name,ev('[r.current?.tick,r.current?.holding,t.focus?.id,t.camera.fov,t.camera.rotation.x,...Object.values({l:t.weapon.arms.left,r:t.weapon.arms.right}).map(a=>a.state.error)].map(v=>typeof v==="number"?+v.toFixed(5):v)'))
  snap('Title')
  p.locator('#pilotStart').click()
@@ -63,7 +63,7 @@ with sync_playwright() as pw:
       return {fov:t.weapon.camera.fov,err:[t.weapon.arms.left.state.error,t.weapon.arms.right.state.error],
         L:t.weapon.arms.left.hand.root.matrixWorld.toArray(), R:t.weapon.arms.right.hand.root.matrixWorld.toArray()}}""",[look,tick])
     assert max(res['err'])<1e-6,res
-    if out and name:p.screenshot(path=out/('STRIDE-v073-Studio-'+name+'.jpg'),quality=93)
+    if out and name:p.screenshot(path=out/('STRIDE-v080-Studio-'+name+'.jpg'),quality=93)
     return res
  a=studio('fps',132,'Pilot')
  assert a['fov']==61

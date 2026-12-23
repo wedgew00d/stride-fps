@@ -1,9 +1,9 @@
-"""STRIDE 0.7.3. Normal animation frames for the trial and Studio. No debug or fixed clock overrides."""
+"""STRIDE 0.8.0. Normal animation frames for the trial and Studio. No debug or fixed clock overrides."""
 from pathlib import Path
 import os,sys
 from playwright.sync_api import sync_playwright
 
-trial,studio=(sys.argv[1:3] or ('index.html','examples/Stride-v073-Studio.html'))
+trial,studio=(sys.argv[1:3] or ('index.html','examples/Stride-v080-Studio.html'))
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
     print(browser.version,flush=True)

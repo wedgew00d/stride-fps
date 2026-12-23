@@ -2,6 +2,7 @@
 // Call add() in world units with a box CENTRE, full extents and an optional surface tag.
 const EPS=1e-6, cell=5
 const dist=(v,min,max)=>v<min?v-min:v>max?v-max:0
+const top=(b,x,z)=>b.heightAt?b.heightAt(x,z):b.hi
 function overlap(b,x,z,r){
   const dx=dist(x,b.l,b.r),dz=dist(z,b.n,b.f)
   return dx*dx+dz*dz<r*r-EPS
@@ -23,7 +24,7 @@ export function boxWorld(maxRadius=.6){
   function near(x,z){return cells.get(key(Math.floor(x/cell),Math.floor(z/cell)))||empty}
   function clear(x,y,z,r,h){
     for(const b of near(x,z)){
-      if(b.hi>y+EPS&&b.lo<y+h-EPS&&overlap(b,x,z,r))return false
+      if(top(b,x,z)>y+EPS&&b.lo<y+h-EPS&&overlap(b,x,z,r))return false
     }
     return true
   }
@@ -36,11 +37,20 @@ export function boxWorld(maxRadius=.6){
     for(let pass=0;pass<4;pass++){
       let changed=false
       for(const b of near(x,z)){
-        if(b.hi<=y+EPS||b.lo>=y+h-EPS)continue
+        if(top(b,x,z)<=y+EPS||b.lo>=y+h-EPS)continue
         let dx=dist(x,b.l,b.r),dz=dist(z,b.n,b.f)
         const len2=dx*dx+dz*dz
         if(len2>=r*r-EPS)continue
-        if(b.hi<=maxStep&&clear(x,b.hi,z,r,h))continue
+        let support=top(b,x,z)
+        if(b.heightAt&&support<=maxStep){
+          // At the seam use the highest reachable support under the capsule, then
+          // check the entire remaining headroom. A second tread can overlap the ramp.
+          for(const o of near(x,z)){
+            const level=top(o,x,z)
+            if(level>support&&level<=maxStep&&overlap(o,x,z,r))support=level
+          }
+        }
+        if(support<=maxStep&&clear(x,support,z,r,h))continue
         const len=Math.sqrt(len2)
         if(len<EPS){x=s.x;z=s.z;s.vx=s.vz=0;break}
         dx/=len
@@ -57,7 +67,7 @@ export function boxWorld(maxRadius=.6){
     let ground=-Infinity,ceil=Infinity,mat='none'
     for(const b of near(x,z)){
       if(!overlap(b,x,z,r))continue
-      if(b.hi<=maxStep&&b.hi>ground){ground=b.hi;mat=b.material}
+      if(top(b,x,z)<=maxStep&&top(b,x,z)>ground){ground=top(b,x,z);mat=b.material}
       if(b.lo>=y+h-EPS)ceil=Math.min(ceil,b.lo-h)
     }
     s.ceiling=ceil+h

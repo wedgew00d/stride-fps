@@ -1,0 +1,12 @@
+STRIDE 0.8.0 → Mecha Action Lab 0.3.3 A {
+  stairs: 16,
+  height: 2.905782292081021,
+  controlledTicks: 70,
+  flush: 6
+} identity retained, detached input neutral
+STRIDE 0.8.0 → Mecha Action Lab 0.3.3 B {
+  stairs: 16,
+  height: 2.905782292081021,
+  controlledTicks: 70,
+  flush: 6
+} identity retained, detached input neutral

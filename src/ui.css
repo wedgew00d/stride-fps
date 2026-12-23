@@ -351,3 +351,30 @@ body.piloting #rNote{bottom:max(4%,env(safe-area-inset-bottom))}
  .briefing #telemetry{left:auto;right:var(--in);top:calc(52px + var(--top));bottom:auto;width:168px}
 }
 @media (max-height:540px) and (orientation:landscape){.briefing #telemetry{width:169px}}
+
+#menu :is(.classicBtn,.flightBtn){border-left:3px solid var(--hot);width:100%;background:#284f5d;color:white;text-align:left;font-size:13px;padding:11px 12px}
+.briefing .depart button{border:1px solid #c6eaff4a;border-radius:4px;white-space:nowrap;display:flex;align-items:center;gap:6px;min-width:0}
+.briefing #prompt{width:min(43vw,65vh,594px);left:74%}
+#ops h1{font-size:min(11.8vh,7.1vw)}
+.flight.piloting #rTitle{display:block}
+.flight.piloting #relayCard{min-width:175px}
+.flight #counter>div,.flight #targetLabel{display:none!important}
+.flight #rNote{font-size:clamp(12px,1.1vw,16px)}
+@media(max-width:620px) and (orientation:portrait){
+  .briefing #prompt{width:91vw;left:50%;bottom:4.8vh}
+  #ops h1{font-size:min(8.5vh,15.6vw)}
+  .flight #rNote{padding:6px 9px;font-size:11px}
+}
+@media(max-height:460px){.briefing #prompt{width:43vw}.briefing .depart button{font-size:11px}}
+
+
+#start .entry8{margin:0 0 0 8px;background:#73260355;font:700 17px var(--mono);padding:1px 8px}
+.mobile #start .entry8,body:not(.briefing) .entry8{display:none}
+#classic{color:var(--ice)}
+@media(max-width:1070px){.briefing #tips{display:none}}
+@media(orientation:portrait){
+  .briefing #prompt{width:min(91vw,511px);left:50%;bottom:4.8vh}
+  #ops h1{font-size:min(8.5vh,15vw)}
+  .sub{display:flex;font-size:8px;letter-spacing:.1em}
+}
+@media(max-height:425px) and (min-width:650px){.briefing #prompt{left:75%}}

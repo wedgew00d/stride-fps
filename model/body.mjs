@@ -56,7 +56,7 @@ export function createBodyRig({surfaces,seat=true}={}){
      leg.joint.position.copy(r.knee)
      leg.joint.quaternion.copy(leg.thigh.quaternion).slerp(leg.calf.quaternion,.44)
      leg.shoe.position.copy(r.ankle)
-     leg.shoe.rotation.set(f.tip,f.toe,0,'YXZ')
+     leg.shoe.rotation.set(f.tip,f.toe,f.roll||0,'YXZ')
    }
    root.updateMatrixWorld(true)
    return api

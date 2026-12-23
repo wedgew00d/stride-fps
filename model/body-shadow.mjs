@@ -56,12 +56,16 @@ export function createBodyShadow({world,scene,small=false,direction=V(.78,.66,-.
    let n=0
    const floor=p.y+.045
    for(const o of world.boxes){
-     if(o.hi>floor||o.hi<floor-5||o.l>p.x+1.8||o.r<p.x-7.7||o.n>p.z+6||o.f<p.z-1.8)continue
+     if(o.noShadow||!o.heightAt&&o.hi>floor||o.hi<floor-5||o.l>p.x+1.8||o.r<p.x-7.7||o.n>p.z+6||o.f<p.z-1.8)continue
      const x=Math.max(p.x-7.7,o.l),xx=Math.min(p.x+1.8,o.r),z=Math.max(p.z-1.8,o.n),zz=Math.min(p.z+6,o.f)
      if(!plates[n]){const a=new T.Mesh(ground,material);a.renderOrder=4;plates.push(a);root.add(a)}
      const plane=plates[n++]
      plane.visible=true
-     plane.scale.set(xx-x,1,zz-z);plane.position.set((xx+x)/2,o.hi+.027,(zz+z)/2)
+     const slope=o.slope||0
+     plane.rotation.x=-Math.atan(slope)
+     plane.scale.set(xx-x,1,(zz-z)*Math.hypot(1,slope))
+     const mid=(zz+z)/2
+     plane.position.set((xx+x)/2,(o.heightAt?o.heightAt((xx+x)/2,mid):o.hi)+.027,mid)
    }
    for(let i=n;i<plates.length;i++)plates[i].visible=false
    if(!n)return

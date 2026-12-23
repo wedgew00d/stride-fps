@@ -1,22 +1,37 @@
-# STRIDE v0.7.3　Body Awareness
+# STRIDE v0.8.0　Pilot Integration
 
 [ブラウザで試遊](https://wedgew00d.github.io/stride-fps/)　／　[LINE で開く](https://wedgew00d.github.io/stride-fps/?openExternalBrowser=1)　／　[Studio を開く](https://wedgew00d.github.io/stride-fps/#studio)
 
-[試験場](index.html)　／　[全身 Studio](examples/Stride-v073-Studio.html)　／　[v0.7.2 と比較](media/v073/STRIDE-v073-Compare.html)　／　[実行映像](media/v073/STRIDE-v073-Feet.mp4)　／　[移植用 Kit](dist/STRIDE-v073-Kit.zip)　／　[組み込み](KIT.md)　／　[変更と検証](NOTES.md)
+[搭乗訓練](index.html)　／　[通し映像](media/v080/STRIDE-v080-Pilot.mp4)　／　[Studio](examples/Stride-v080-Studio.html)　／　[Kit](dist/STRIDE-v080-Kit.zip)　／　[移植ガイド](KIT.md)　／　[開発・検証ノート](NOTES.md)
 
-WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要。試験場の初期タイプは **FLOW**。既にこのサイトで設定を保存している場合はその選択を優先する。`1` ～ `3` は空きのまま。CORE と SNAP は画面のボタン、`G` →「移動特性」、パッドの方向キー右で選べる。
+WebGL 2 対応ブラウザで `index.html` を直接開く。Three.js、フォント、モデルと音は同梱。HTTP 配信や GitHub への接続は不要。初期設定は **FLOW**。保存済みの操作タイプがあれば優先する。`1` 〜 `3` は空き。画面のボタン、`G` の設定、パッドの方向キー右で CORE ／ SNAP ／ FLOW を切り替える。
 
-![STRIDE v0.7.3 タイトル](media/v073/STRIDE-v073-Title.jpg)
+![VT-08 搭乗訓練 v0.8.0](media/v080/STRIDE-v080-Landscape.jpg)
 
-## v0.7.3　ORBIT のブーツ
+## まずは一往復
 
-動画で指摘のあった履き口を、すねの内側へ折り返す立体形状に変更した。ブーツの鏡面反射を抑え、靴ひもの交差とハトメ、つま先の縫い目を再調整。服、膝当て、移動、画角は前版と共通。
+訓練機 VT-08 KESTREL は湖上の短いコースを飛ぶ。歩行、機体の操作、帰還中の機内移動を一人称のまま試せる。回転中の床で立ち位置を維持できるか、手が離れる瞬間や足元の見え方、入力を持ち越さないかが確認ポイント。
 
-[足首の旧版](media/v073/STRIDE-v072-Boot.jpg)　／　[足首の新版](media/v073/STRIDE-v073-Boot.jpg)　／　[同一姿勢の描画順検査](tests/boot-browser.py)
+| 場面 | キーマウ | 標準パッド | タッチ |
+| --- | --- | --- | --- |
+| 開始・やり直し | 「搭乗訓練を開始」または 8 | 方向キー左 | 搭乗訓練を開始 |
+| 後部へ | W でスロープを上る | 左スティック | 画面左を前へ |
+| ハッチ開放 | E | L1 | 開く |
+| 機内へ進み、手すりをつかんで着座 | W → E | 左スティック → L1 | 画面左を前へ → 着座 |
+| 機体を操作 | W・S 前後、A・D 左右 | 左スティック | 画面左のドラッグ |
+| 途中取消・離席 | E | L1 | 取消・離す |
+| 着艦後に降りる | S または後ろを向いて W | 左スティック | 画面左を後ろへ |
 
-**7 → V** で銃を下げて太腿、膝当て、ブーツの見え方を確認する。**C** でしゃがみ、もう一度 C で立つ。視線を少し上げて **Shift ＋ W → C** で滑走。見下ろしても胸元の板状の部分と腰の留め具を視界に入れず、全身の影と Studio の身体は残した。
+- 乗り込むときは銃の装填・持ち替えが終わってから操作する。手がハッチを解錠する前、または機体に接続する前にもう一度操作すると、動きを巻き戻せる。
+- 操作が切り替わるたびに、一度キーやスティックを離してから入れ直す。画面上部が **FLIGHT** に変わったら前へ。高度は自動。白く点灯したゲートを順に通る。ガラスの上の橙線はゲート中心の左右位置。外れるといったん止まるので、左右へ修正する。
+- 3ゲート通過後に離席すると自動帰還する。帰還中も立ち上がって歩ける。着艦までハッチはロックされる。スロープまたは右側の6段の階段から甲板に降りると完了。途中帰還した場合は着艦後に再度着座すると通過数が引き継がれる。
+- 一時停止は `G` ／ OPTIONS ／ 右上の設定。射撃場へ戻るには「操作方法」→「射撃場」。`M` で Studio。タイトルの「操縦台」は従来の左右グリップの調整訓練。飛行中の武器と登攀は無効。歩行中の銃の操作は試せるが、射撃標的は射撃場にある。
 
-[比較画面](media/v073/STRIDE-v073-Compare.html) は左が v0.7.2、右が v0.7.3。同じ入力、場所、視線で足首の4倍接写・立ち・しゃがみ・滑走・武装を比較できる。境界をドラッグするか、版のボタンで全面表示する。
+[ハッチ](media/v080/STRIDE-v080-Grip.jpg)　／　[手すり](media/v080/STRIDE-v080-Rail.jpg)　／　[着座](media/v080/STRIDE-v080-Console.jpg)　／　[飛行](media/v080/STRIDE-v080-Lake.jpg)　／　[縦画面](media/v080/STRIDE-v080-FlightPortrait.jpg)
+
+## 射撃場と身体表現
+
+[v0.7.3 の記録](https://github.com/wedgew00d/stride-fps/tree/f5956164ee2d2bc1528ab3a2c9a1223762a4d8b5) から ORBIT の飛行服・くるぶしの形状・靴の質感を継承。主観では胸元の薄い部分を隠し、Studio と投影用の身体は残す。
 
 ## V 操作
 
@@ -26,24 +41,23 @@ WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要�
 
 ## 身体を確認する
 
-1. タイトルの **足元から** または `7` で、光を背に足元へ視線を落とす。脚と床の影を確認。`V` で両腕と銃を下げ、`C` でしゃがむ。`Y` で足元と影を一緒に切り替えられる。足元の開始地点へ戻ると身体は再びオンになる。
+1. タイトルの **足元** または `7` で、光を背に足元へ視線を落とす。脚と床の影を確認。`V` で両腕と銃を下げ、`C` でしゃがむ。`Y` で足元と影を一緒に切り替えられる。足元の開始地点へ戻ると身体は再びオンになる。
 2. 少し視線を上げ、`Shift＋W` で走って `C`。地上滑走では片脚を先に出す。次は `Space` で跳んでから `C`。空中加速中の膝と、着地時の腰の沈みを比べる。`Backspace` で通常のスタートへ。
-3. `G` →「視点・音」で身体、プレイヤーの影、銃の表示を個別に変更。パッドやタッチでもタイトル／設定の「足元から」を使える。身体を隠すと影も消える。照準中のサイト、移動判定と射撃線は共通。
+3. `G` →「視点・音」で身体、プレイヤーの影、銃の表示を個別に変更。パッドやタッチでもタイトル／設定の「足元」を使える。身体を隠すと影も消える。照準中のサイト、移動判定と射撃線は共通。
 4. `M` で Studio へ。**全身** で上下の連動、**FPS** で手元、**外部** で腕の握りを確認。「全身」で疾走や滑走を選ぶと支持脚の表示が変わる。ドラッグで回転、ホイールでズーム、右ドラッグでパン。`Space` で停止、`Shift` ＋左右で 1/120 秒送り、`H` で UI を隠す。
-5. **全身 → 操縦桿** を選び、132 T で一時停止して横へ回す。肘掛け・グリップ・座面・ペダルとの位置関係を確認できる。試験場では操縦台で前方の計器を見る。実機体への乗降・機体操作は含まない。
+5. **全身 → 操縦桿** を選び、132 T で一時停止して横へ回す。肘掛け・グリップ・座面・ペダルとの位置関係を確認できる。試験場では操縦台で前方の計器を見る。移動する訓練機は 8 から。
 
-[主観](media/v073/STRIDE-v073-Look.jpg)　／　[腰を落とす](media/v073/STRIDE-v073-Low.jpg)　／　[滑走](media/v073/STRIDE-v073-Slide.jpg)　／　[疾走](media/v073/STRIDE-v073-Sprint.jpg)　／　[着座](media/v073/STRIDE-v073-Seat.jpg)　／　[骨格](media/v073/STRIDE-v073-Joints.jpg)
 
 ## 操縦視点をすぐ確認する
 
-1. タイトルの **操縦台から** を選ぶ。プレイ中は設定の「操作方法」からも移動できる。ゲートが開いた状態で台の上から始まる。
+1. タイトルの **操縦台** を選ぶ。プレイ中は設定の「操作方法」からも移動できる。ゲートが開いた状態で台の上から始まる。
 2. `E` ／ L1 ／「操作」で両手をひじ掛けのグリップへ。手元に視線を落とした後、正面を向いたら操縦可能。水色の十字を橙のリングへ合わせる。上端の左のバーは左右入力、右のバーは前後入力を示す。
 3. `E` ／ L1 ／「離す」で歩行に復帰。接続前なら取り消し。最初からの接触訓練は `6` ／方向キー上で開始できる。
 4. `M` で Studio を開き、「操縦桿」の動作を選択。FPS で正面の視界、外部で左右の腕、左手・右手で指の接触を確認する。再生中に Space で停止できる。
 
 ## RELAY 06　接触訓練
 
-開始画面の「RELAY 06　接触訓練」をクリック。試験場の左側にある設備の前から始まる。`6` または方向キー上でいつでも訓練をやり直せる。試験場の開始地点へは `Backspace`、方向キー下、画面の「リスタート」。通常コースから歩いて立ち寄ってもよい。
+開始画面の「接触」をクリック。試験場の左側にある設備の前から始まる。`6` または方向キー上でいつでも訓練をやり直せる。試験場の開始地点へは `Backspace`、方向キー下、画面の「リスタート」。通常コースから歩いて立ち寄ってもよい。
 
 | 区間 | 操作と観察点 |
 | --- | --- |
@@ -70,12 +84,12 @@ WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要�
 | F ／ ホイール押し込み | 近接攻撃 |
 | 5 | 近接の練習地点へ |
 | 7 / Y | 足元を向いて再スタート / 足元と影の表示切替 |
-| 6 / Backspace | 接触訓練へ / スタートに戻る |
+| 6 / 8 / Backspace | 接触訓練 / 搭乗訓練 / 搭乗中は搭乗訓練を、その他は射撃場をやり直す |
 | G・Esc / T | 一時停止と設定 / お手本の開始と終了 |
 | M / N / B | Studio / 新旧比較 / 武装と非武装 |
 | V / H | 両腕と銃を下げる・戻す / HUD の表示 |
 | スマートフォン | 左ドラッグで移動、前へ深く倒すと疾走。右ドラッグで視点。「屈」は状況に応じて立・滑・止に変わる。跳・射撃・照準・装填・切替・近接に加え、登れる場所では「登る」が出現 |
-| 標準ゲームパッド | 左スティック移動・L3疾走切替・右スティック視点。×／Aで開始・ジャンプ、○／Bでしゃがみ切替・滑走、L1／LBで登りと操作、L2／LTで照準切替、R2射撃、□／Xでリロード、△／Yで武器切替、R3で近接、方向キー上で接触訓練、右で特性切替、方向キー下でリスタート、OPTIONSで設定 |
+| 標準ゲームパッド | 左スティック移動・L3疾走切替・右スティック視点。×／Aで搭乗訓練開始・ジャンプ、○／Bでしゃがみ切替・滑走、L1／LBで登りと操作、L2／LTで照準切替、R2射撃、□／Xでリロード、△／Yで武器切替、R3で近接、方向キー左で搭乗訓練、上で接触訓練、右で特性切替、方向キー下でリスタート、OPTIONSで設定 |
 
 マウス固定を利用できない環境では左ドラッグで旋回、短い左クリックで単発射撃。キーボードの矢印キーでも旋回できる。ブラウザのプレビューで入力が制限される場合は単体 HTML を保存して直接開く。スマホは横持ちがおすすめ。
 
@@ -103,38 +117,22 @@ WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要�
 
 
 
-## 動作確認と組み込み
 
-試験場には SR-17 と VX-9、照準・しゃがみの切替操作、エイムアシスト、はしご、接触訓練、リプレイと武器比較が含まれる。`N` は手元の旧版比較、`Y` は身体表示の比較。Studio の `L` は SR-17 の支持腕、`G` は反動の比較。これらの比較設定は試験場の移動処理を変更しない。
+## 再ビルドと確認
 
-- [移植ガイド](KIT.md) と [最小例](examples/body.mjs) に身体の接続方法を記載。移動だけを使うプロジェクトは `portable/Stride-v073.mjs` だけで動作する。API でタイプを省略したときは従来どおり CORE。
-- [組み込み先の表示例](examples/Stride-v073-Minimal.html) は手元用。武装と非武装、ライト、操縦桿を切り替えられる。全身の検査は [Studio](examples/Stride-v073-Studio.html)。
-- [検査記録](verification/v073/) と [配布ファイルの照合表](SHA256SUMS)。Node.js 24、Three.js 0.170.0、esbuild 0.28.2 を使用。ブラウザ試験は Python 版 Playwright と Chromium、色の測定には Pillow、映像書き出しには FFmpeg を別途使用する。`CHROME` に起動可能なブラウザの絶対パスを指定できる。
-- [既存の武器・接触機能と履歴（v0.6.1）](https://github.com/wedgew00d/stride-fps/blob/4a4b7d578e8d8c5c43ef3fe2038a335ce2dd786b/README.md)。この参照先を試験場が読み込むことはない。
+Node 24、Three.js 0.170.0、esbuild 0.28.2。ブラウザ検査には Python の Playwright と Chromium が必要。任意で環境変数 CHROME に実行ファイルを指定。収録には FFmpeg と ffprobe を使用。
 
 ```sh
 npm ci
 npm run build
 npm test
 node examples/verify.mjs
-python tests/body-browser.py
-python tests/boot-browser.py
-python tests/boot-browser.py --capture-size
-python tests/boot-tone.py
-python tests/body-climb.py
-node tests/body-reach.mjs
-python tests/relay-live.py
-python tests/relay-browser.py
-python tests/pilot-browser.py
-python tests/relay-film.py review/contact
-python tests/stow-browser.py
-python tests/stow-live.py
-python tests/make-compare.py
-python tests/review-stow.py
-python tests/feet-browser.py
-# 新旧を並べた映像の再収録に限り旧試遊版の HTML も用意する
-python tests/boot-film.py STRIDE-v072-Body-Awareness.html review/feet
+python tests/integration-browser.py
+python tests/integration-live.py
+python tests/integration-film.py review/flight
 ```
+
+[最小の武器表示例](examples/Stride-v080-Minimal.html) と [操縦者切り替え例](examples/pilot-port.mjs) を同梱。手元に Mecha Action Lab v0.3.3 の Kit があれば、`node tests/mecha-host.mjs /path/to/kit` で A と B を検証できる。通常の試遊には不要。[検査記録](verification/v080/) と [照合表](SHA256SUMS) を参照。
 
 `index.html` と Studio の単体版にはライブラリとフォントのライセンス表示を同梱。ソースから配布するときは [Three.js](THREE-LICENSE.txt)、[fflate](FFLATE-LICENSE.txt)、[Barlow Condensed](fonts/OFL.txt)、[DM Mono](art/OFL.txt) の表示も残す。
 
@@ -143,4 +141,4 @@ python tests/boot-film.py STRIDE-v072-Body-Awareness.html review/feet
 - [v0.7.0](NOTES-v070.md)　全身リグ、脚の接地、着座と影を追加
 - [v0.7.1](NOTES-v071.md)　飛行服を精細化し、V で腕と武器を下げて収納
 - [v0.7.2](NOTES-v072.md)　主観の上体を隠し、足元と影の構図を補正
-- [v0.7.3](NOTES.md)　ブーツの履き口の深度競合と白い反射を修正
+- [v0.7.3](NOTES-v073.md)　ブーツの履き口の深度競合と白い反射を修正

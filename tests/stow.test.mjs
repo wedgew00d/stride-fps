@@ -1,4 +1,4 @@
-// STRIDE v0.7.3 • viewmodel transport and handoff
+// STRIDE v0.8.0 • viewmodel transport and handoff
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -102,7 +102,7 @@ test('Both guns and both arms clear the viewport before the visibility switch',(
   assert.ok(top< -1,JSON.stringify({slot,aspect,name,top,num}))
  }
 })
-test('Older Studio settings import under v0.7.3 without rescaling poses',()=>{
+test('Older Studio settings import under v0.8.0 without rescaling poses',()=>{
  const s=initial()
  assert.deepEqual(decode(JSON.stringify({...s,version:'0.7.0'})),s)
 })

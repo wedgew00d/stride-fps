@@ -1,0 +1,50 @@
+158.0.8127.0 STRIDE / PILOT INTEGRATION v0.8.0 normal clock
+UI: 訓練機に近づく
+Started, pointer lock True
+UI: 後部ハッチを開ける
+Reached ハッチ
+UI: ハッチ開放中
+UI: 機内の操縦席へ
+Hatch reached and open
+Reached 手すり
+UI: 操縦系に接続中
+UI: 14 m　ゲート 01
+Seated
+UI: 13 m　ゲート 01
+UI: 12 m　ゲート 01
+UI: 11 m　ゲート 01
+UI: 10 m　ゲート 01
+UI: 8 m　ゲート 01
+UI: 7 m　ゲート 01
+UI: 5 m　ゲート 01
+UI: 4 m　ゲート 01
+UI: 2 m　ゲート 01
+UI: 17 m　ゲート 02
+UI: 16 m　ゲート 02
+UI: 14 m　ゲート 02
+UI: 13 m　ゲート 02
+UI: 11 m　ゲート 02
+UI: 9 m　ゲート 02
+UI: 8 m　ゲート 02
+UI: 6 m　ゲート 02
+UI: 5 m　ゲート 02
+UI: 3 m　ゲート 02
+UI: 1 m　ゲート 02
+UI: 17 m　ゲート 03
+UI: 15 m　ゲート 03
+UI: 13 m　ゲート 03
+UI: 12 m　ゲート 03
+UI: 10 m　ゲート 03
+UI: 9 m　ゲート 03
+UI: 7 m　ゲート 03
+UI: 5 m　ゲート 03
+UI: 4 m　ゲート 03
+UI: 2 m　ゲート 03
+UI: 全ゲート通過
+UI: 自動帰還中
+UI: 甲板に降りる
+3/3 and auto return
+UI: 搭乗訓練完了
+Disembarked
+Studio parked frame 0.242 s　/　029 T
+Returned to range • FLOW

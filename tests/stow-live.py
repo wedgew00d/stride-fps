@@ -1,4 +1,4 @@
-"""STRIDE v0.7.3 • keyboard delivery through the normal page and animation loop."""
+"""STRIDE v0.8.0 • keyboard delivery through the normal page and animation loop."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,sys

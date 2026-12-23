@@ -1,4 +1,4 @@
-"""Verify local review file with a mouse and touch, STRIDE v0.7.3."""
+"""Verify local review file with a mouse and touch, STRIDE v0.8.0."""
 from playwright.sync_api import sync_playwright
 import os,sys
 from pathlib import Path
@@ -9,7 +9,7 @@ with sync_playwright() as pw:
   e=[]
   p.on('pageerror',lambda x:e.append(x))
   p.on('request',lambda r:e.append(r.url) if r.url.startswith('http') else None)
-  p.goto(Path('media/v073/STRIDE-v073-Compare.html').resolve().as_uri())
+  p.goto(Path('media/v080/STRIDE-v080-Compare.html').resolve().as_uri())
   p.wait_for_function("document.querySelector('#old').naturalWidth===1280")
   if len(sys.argv)>1:p.screenshot(path=sys.argv[1]+str(w)+'.jpg')
   box=p.locator('#view').bounding_box()

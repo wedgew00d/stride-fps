@@ -1,4 +1,4 @@
-"""STRIDE v0.7.3 review • python tests/previous.py /path/to/STRIDE-v072-Body-Awareness.html"""
+"""STRIDE v0.8.0 review • python tests/previous.py /path/to/STRIDE-v072-Body-Awareness.html"""
 from pathlib import Path
 import os,sys
 from playwright.sync_api import sync_playwright
@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     p.keyboard.press(k)
     p.evaluate('n=>strideTest.pump(n)',n)
  def snap(name):
-    p.screenshot(path='media/v073/STRIDE-v072-'+name+'.jpg',type='jpeg',quality=94)
+    p.screenshot(path='media/v080/STRIDE-v072-'+name+'.jpg',type='jpeg',quality=94)
     print(name)
  p.evaluate('strideTest.play()')
  key('7',4);snap('Look');key('v',56);snap('Feet')

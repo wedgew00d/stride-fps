@@ -52,3 +52,7 @@ exclude:
   - NOTES-v070.md
   - NOTES-v071.md
   - NOTES-v072.md
+  - NOTES-v073.md
+  - examples/pilot-port.mjs
+  - examples/Stride-v073-Minimal.html
+  - examples/Stride-v073-Studio.html

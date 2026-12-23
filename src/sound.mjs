@@ -8,6 +8,7 @@ export function synth(){
   }
   function stop(){
     player.stop()
+    thrust(0)
     for(const n of oneShots)n.stop()
     oneShots.clear()
   }
@@ -58,7 +59,11 @@ export function synth(){
   }
   function original(type,power=1,mat='stone'){
     if(!ac)return
-    if(type==='sling'||type==='undock'){
+    if(type==='hiss'){
+      noise(3200,.25,.32);tone(86,167,.15,.6,.01,'triangle');noise(780,.32,.62,.13)
+    }else if(type==='online'){
+      tone(164,346,.106,.32);tone(692,692,.066,.24,.135);tone(1038,1038,.062,.26,.227)
+    }else if(type==='sling'||type==='undock'){
       noise(890,.15,.19);noise(2620,.058,.083,.046)
       if(type==='undock')tone(121,69,.14,.085,.012,'triangle')
     }else if(type==='pawl'){
@@ -110,5 +115,17 @@ export function synth(){
     player.update(active?vol:0)
     skid.gain.setTargetAtTime(slide?.106:0,ac.currentTime,.04)
   }
-  return {start,event,update,cue:player.cue,stop,get stats(){return player.stats},original}
+  let engine,wash,rotor
+  function thrust(power){
+    if(!ac||(!engine&&!power))return
+    if(!engine){
+      rotor=ac.createOscillator();rotor.type='triangle'
+      engine=env(rotor,0,0);rotor.start();wash=noise(595,0,0,0,true)
+    }
+    const t=ac.currentTime
+    engine.gain.setTargetAtTime(power*.134,t,.074)
+    wash.gain.setTargetAtTime(power*.16,t,.098)
+    rotor.frequency.setTargetAtTime(48+power*69,t,.093)
+  }
+  return {thrust,start,event,update,cue:player.cue,stop,get stats(){return player.stats},original}
 }

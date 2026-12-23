@@ -1,8 +1,8 @@
-"""STRIDE v0.7.3 — relative display tone of three matched patches (read-only JPEG samples)."""
+"""STRIDE v0.8.0 — relative display tone of three matched patches (read-only JPEG samples)."""
 from PIL import Image
 from pathlib import Path
 from statistics import median
-d=Path('media/v073')
+d=Path('media/v080')
 def tone(version,view,regions):
     with Image.open(d/f'STRIDE-{version}-{view}.jpg') as pic:
         assert pic.size==(1280,720) and pic.mode=='RGB'
@@ -14,7 +14,7 @@ def tone(version,view,regions):
                     values.append(.2126*r+.7152*g+.0722*b)
         return round(median(values),1)
 print("sRGB 8-bit weighted display values, median (not linear luminance).")
-for version in ['v072','v073']:
+for version in ['v072','v080']:
     # Same camera within each pair of captures. Exclude the marks on the shin.
     toe=tone(version,'Boot',[(349,226,402,241),(876,241,919,253)])
     trouser=tone(version,'Feet',[(552,647,575,685),(702,648,729,685)])

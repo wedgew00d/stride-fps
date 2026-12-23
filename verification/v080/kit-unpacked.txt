@@ -1,0 +1,41 @@
+STRIDE 0.8.0 FLOW / optional arms / SR-17 / VX-9 / cabin grip OK
+World socket / grip / control handover / release OK
+Armrests / moving cabin / parented camera / both grip centres OK
+Feet-only pass / repeated draw / return to whole body OK
+Body / 120 Hz / leg IK / reset / disposal OK
+Portable stow and first-person Studio preview match for both slots
+STRIDE 0.8.0 → Mecha Action Lab 0.3.3 A {
+  stairs: 16,
+  height: 2.905782292081021,
+  controlledTicks: 70,
+  flush: 6
+} identity retained, detached input neutral
+STRIDE 0.8.0 → Mecha Action Lab 0.3.3 B {
+  stairs: 16,
+  height: 2.905782292081021,
+  controlledTicks: 70,
+  flush: 6
+} identity retained, detached input neutral
+✔ carrier basis agrees with Three YZX and preserves point velocities including rotation (3.204145ms)
+✔ bay transfer does not mistake eye elevation for foot elevation (0.999997ms)
+✔ driver transfer is idempotent and axes stay muted before a neutral sample (0.413664ms)
+✔ ramp runs continuously at 1:4, soles follow its normal, step back down to level deck (38.65889ms)
+✔ stair bypass has six independent risers without jumping (14.237955ms)
+✔ cancelling a handle or seat before the latch restores the exact standing pose and driver (26.185276ms)
+✔ pilot ingress raises the seat exactly once and the hatch cannot reopen in motion (18.823011ms)
+✔ CORE • approach, launch, ring pass, release, walk and jump in return frame, disembark (41.641381ms)
+✔ SNAP • approach, launch, ring pass, release, walk and jump in return frame, disembark (31.613584ms)
+✔ FLOW • approach, launch, ring pass, release, walk and jump in return frame, disembark (12.103277ms)
+✔ gate miss can be corrected while held at gate, early return permits reboarding (15.117289ms)
+✔ cancel before a simulation frame and repeated interaction do not create a second seat (1.95535ms)
+✔ walking capsule never penetrates the cabin roof (2.347817ms)
+✔ a fresh forward press on the first frame after hatch and seat is accepted (5.322027ms)
+✔ a held stick across the latch remains muted until it has returned to rest (5.328546ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 861.33857

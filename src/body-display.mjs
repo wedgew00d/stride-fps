@@ -4,7 +4,7 @@ import {createBodyMotion,deckProbe} from '../kit/body.mjs'
 import {createBodyRig} from '../model/body.mjs'
 import {createBodyShadow} from '../model/body-shadow.mjs'
 export function createBodyDisplay({scene,world,renderer,weapon,small}){
- const motion=createBodyMotion({floor:deckProbe(world)})
+ const motion=createBodyMotion({floor:world.floor||deckProbe(world)})
  const mat=weapon.surfaces.mat.clone()
  mat.onBeforeCompile=weapon.surfaces.mat.onBeforeCompile
  mat.envMap=weapon.scene.environment;mat.envMapIntensity=1.16

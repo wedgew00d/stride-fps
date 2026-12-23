@@ -51,7 +51,7 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
   on(document,'visibilitychange',()=>{if(document.hidden){clear();if(active())pause()}})
   on(window,'contextmenu',e=>{if(!menu())e.preventDefault()})
   const motion=['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','Space','KeyC','KeyE','KeyR','KeyQ','KeyF','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
-  const hot={Backspace:'reset',Digit5:'closeRange',KeyH:'hud',KeyV:'weapon',KeyT:'demo',Digit4:'wall',Digit6:'relay'}
+  const hot={Backspace:'reset',Digit8:'flight',Digit5:'closeRange',KeyH:'hud',KeyV:'weapon',KeyT:'demo',Digit4:'wall',Digit6:'relay'}
   on(window,'keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey)return
     const key=e.code
@@ -199,6 +199,7 @@ export function browserInput({canvas,touchPanel,stick,active,menu,start,pause,tu
     const p=pad.buttons.map(b=>b.pressed),edge=i=>p[i]&&!prevPad[i]
     if(p.some((on,i)=>on&&!prevPad[i])||pad.axes.some(x=>Math.abs(x)>.21))device='pad'
     if(edge(9)){if(menu())start(false);else pause()}
+    else if(!menu()&&edge(14))action('flight')
     else if(!active()&&!menu()&&edge(12))action('relay')
     else if(!active()&&edge(0))start(false)
     else if(active()){

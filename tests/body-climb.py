@@ -1,8 +1,8 @@
-"""STRIDE v0.7.3 • whole-body contact at the 2 worst samples from the first trial."""
+"""STRIDE v0.8.0 • whole-body contact at the 2 worst samples from the first trial."""
 from pathlib import Path
 import os,sys
 from playwright.sync_api import sync_playwright
-out=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v073')
+out=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v080')
 out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
@@ -11,7 +11,7 @@ with sync_playwright() as pw:
  err=[]
  page.on('pageerror',lambda e:err.append(str(e)))
  page.on('request',lambda r:err.append(r.url) if r.url.startswith('http') else None)
- page.goto(Path('examples/Stride-v073-Studio.html').resolve().as_uri()+'?test&manual')
+ page.goto(Path('examples/Stride-v080-Studio.html').resolve().as_uri()+'?test&manual')
  page.wait_for_function('!!window.strideTest?.studio?.active')
  print(browser.version,page.title(),flush=True)
  for clip,tick in [('mantle',52),('ladder',148)]:
@@ -22,6 +22,6 @@ with sync_playwright() as pw:
     }""",[clip,tick])
     print(clip,tick,result,flush=True)
     assert max(result)<1e-5
-    page.screenshot(type='jpeg',path=str(out/('STRIDE-v073-'+clip.title()+'.jpg')),quality=94)
+    page.screenshot(type='jpeg',path=str(out/('STRIDE-v080-'+clip.title()+'.jpg')),quality=94)
  assert not err,err
  browser.close()

@@ -1,3 +1,6 @@
+import {trainer,BOARD} from './trainer.mjs'
+import {flightArt} from './flight-art.mjs'
+import {flightHud} from './flight-hud.mjs'
 import * as T from 'three'
 import {advance,clamp,locomotion,spawn,turn,STEP,step} from '../kit/controller.mjs'
 import {newView,viewStep,sampleView} from '../kit/view.mjs'
@@ -45,7 +48,7 @@ async function app(){
     if(type==='undock'){input.clear();gear.clearInput();blockTrigger=true}
     audio.event(type)
   })
-  const pilotBody=createBodyDisplay({scene,world,renderer,weapon,small:touch})
+  const rangeBody=createBodyDisplay({scene,world,renderer,weapon,small:touch})
   const equipment=relayArt(scene,weapon,relay)
   const station=relayHud(relay,touch)
   const plates=targets(scene,world,type=>audio.cue({type,slot:0,variant:s.tick}))
@@ -62,13 +65,17 @@ async function app(){
   let frameCount=0,frameSum=0,resizeNeeded=true,invalidated=true,suspended=false
   const active=()=>playing&&!showing&&!studio?.active
   const menu=()=>!$('menu').hidden||!!studio?.active
-  const input=browserInput({canvas,touchPanel:$('touch'),stick:$('stick'),active,menu,start:play,pause:pause,action,settings:opts,getBody:()=>s,
+  const input=browserInput({canvas,touchPanel:$('touch'),stick:$('stick'),active,menu,start:lock=>!menu()&&!s.tick&&input.device==='pad'?action('flight'):play(lock),pause,action,settings:opts,getBody:()=>s,
     turn(dx,dy){
-      if(relay.current)return
+      if(relay.current||flight.board.track)return
       manual+=Math.hypot(dx,dy)
       const k=1-v.ads*(1-opts.aimScale*.01)
       turn(s,dx*k,dy*k)
     }})
+  const flight=trainer({emit:t=>audio.event(t),flush(){input.clear();gear.clearInput();blockTrigger=true}})
+  const vt=flightArt(renderer,touch,flight,weapon.scene.environment)
+  const mission=flightHud(flight,touch)
+  let pilotBody=rangeBody,cabinBody,flying=false
   const bars=[]
   for(let i=0;i<26;i++){
     const e=document.createElement('i')
@@ -129,6 +136,11 @@ async function app(){
   }
   function reset(at=START){
     input.clear()
+    flying=at===BOARD
+    flight.reset();mission.clear()
+    pilotBody=flying?(cabinBody??=createBodyDisplay({scene:vt.scene,world:flight.world,renderer,weapon,small:touch})):rangeBody
+    body.classList.toggle('flight',flying)
+    renderer.shadowMap.needsUpdate=true
     assist=nearby=null;manual=0
     practice=at===CLOSE
     relayRun=at===RELAY||at===PILOT;focus=null;relay.reset(at===PILOT);blockTrigger=false
@@ -147,8 +159,8 @@ async function app(){
     $('prompt').hidden=playing||menu()
     $('touch').hidden=!playing||!touch||showing
     $('gear').hidden=menu()
+    $('startText').textContent=s.tick?'プレイに戻る':'搭乗訓練を開始'
     if(touch){
-      $('startText').textContent='タップして開始'
       $('tips').textContent='左で移動　右で視点　深く倒して疾走'
     }
     audio.update(opts.volume*.01,s.slide,playing)
@@ -178,6 +190,11 @@ async function app(){
     toast('お手本　　T で終了',1.15)
   }
   function action(key){
+    if(key==='flight'||key==='classic'){
+      showing=compare=false;reset(key==='flight'?BOARD:START)
+      if(!playing||menu())play(input.device==='mouse')
+      ui();return
+    }
     if(key==='body'){
       showing=false;compare=false;reset({x:8.6,z:17.35,yaw:-1.65,pitch:-1.39})
       config.setBody(true)
@@ -189,7 +206,7 @@ async function app(){
       if(!playing)play(input.device==='mouse')
       ui();return
     }
-    if(key==='weapon'&&relay.current)return
+    if(key==='weapon'&&(relay.current||flight.board.track))return
     if(key==='cycle'){config.select((names.indexOf(config.id)+1)%names.length);return}
     if(key==='closeRange'){
       reset(CLOSE);showing=false
@@ -202,7 +219,7 @@ async function app(){
       if(!playing)play(input.device==='mouse')
       ui();toast('正面の壁に近づいて '+(input.device==='touch'?'「登る」':input.device==='pad'?'L1':'E'),1.25)
     }
-    if(key==='reset'){if(showing){showing=false;playing=false;ui()}reset()}
+    if(key==='reset'){if(showing){showing=false;playing=false;ui()}reset(flying?BOARD:START)}
     if(key==='weapon'){free=false;config.weapon();toggleCarry()}
     if(key==='hud'&&playing){hidden=!hidden;ui()}
     if(key==='demo')demo()
@@ -212,7 +229,9 @@ async function app(){
   document.querySelectorAll('.bodyBtn').forEach(b=>b.onclick=()=>action('body'))
   document.querySelectorAll('.relayBtn').forEach(b=>b.onclick=()=>action('relay'))
   document.querySelectorAll('.pilotBtn').forEach(b=>b.onclick=()=>action('pilot'))
-  $('start').onclick=()=>play()
+  $('start').onclick=()=>s.tick?play():action('flight')
+  document.querySelectorAll('.flightBtn').forEach(b=>b.onclick=()=>action('flight'))
+  document.querySelectorAll('.classicBtn').forEach(b=>b.onclick=()=>action('classic'))
   $('resume').onclick=()=>play()
   $('close').onclick=()=>{if(s.tick)play();else{$('menu').hidden=true;ui();canvas.focus()}}
   $('gear').onclick=pause
@@ -221,9 +240,10 @@ async function app(){
   document.querySelectorAll('.wallBtn').forEach(b=>b.onclick=()=>action('wall'))
   document.querySelectorAll('.closeBtn').forEach(b=>b.onclick=()=>action('closeRange'))
   function tick(player,from){
-    const using=!!relay.current
+    const using=!!relay.current||!!flight.board.track
     carry.step(gear.state.slot)
-    if(!showing)relay.step(player)
+    if(flying)flight.step(player)
+    else if(!showing)relay.step(player)
     let gearEvents
     if(!showing){
       gearEvents=gear.update(STEP,carry.ready&&!player.climb&&!using)
@@ -234,7 +254,7 @@ async function app(){
       }
     }
     viewStep(v,player,config.tune,from)
-    pilotBody.tick(player,v,relay.current)
+    pilotBody.tick(player,v,flying?flight.board.track:relay.current)
     if(!showing){
       const cues=weapon.drive(gear.state,gearEvents,player.aiming,carry.ready&&!player.climb&&!using,v,
         gearEvents.some(e=>e.type==='shot')?sampleView(v,player,{motion:opts.motion*.01}):null)
@@ -243,6 +263,7 @@ async function app(){
     for(let i=from;i<player.events.length;i++){
       const e=player.events[i];audio.event(e.type,e.intensity,e.material)
     }
+    if(flying)return
     const gate=race(run,player,previousZ)
     previousZ=player.z
     if(gate){
@@ -266,8 +287,12 @@ async function app(){
       if(run.finish)finished+=dt
       if(finished>1.8||s.tick>1370){showing=playing=false;reset();ui()}
     }else{
-      const cmd=input.read(dt)
-      if(relay.current){
+      let cmd=input.read(dt)
+      if(flying){
+        if(cmd.interact&&gear.state.action==='ready')flight.use(s)
+        cmd.interact=false
+        cmd=flight.board.route(cmd)
+      }else if(relay.current){
         if(cmd.interact)relay.release()
       }else if(cmd.interact&&focus){
         // Resolve only the shown ID. Never allow a failed use to become a climb.
@@ -284,15 +309,17 @@ async function app(){
           if(!cmd.fire)blockTrigger=false
           else cmd.fire=cmd.shot=false
         }
-        if(carry.ready)gear.queue(cmd)
+        if(carry.ready&&!flight.board.track)gear.queue(cmd)
         else if(cmd.fire)blockTrigger=true
         // Preserve the unarmed focus toggle and the same zoom while lowering from ADS.
         if(gear.state.action!=='ready')cmd.aim=false
-        advance(s,cmd,dt,world,t,tick)
+        advance(s,cmd,dt,flying?flight.world:world,t,tick)
       }
     }
     if(hold)reset()
-    elapsed+=dt;wind(dt);ambient(elapsed);plates.anim(dt)
+    elapsed+=dt
+    if(flying)audio.thrust(flight.f.power)
+    else{wind(dt);ambient(elapsed);plates.anim(dt)}
     if(hitTime>0)hitTime=Math.max(0,hitTime-dt)
     if(toastTime>0&&((toastTime-=dt)<=0))$('toast').classList.remove('show')
     audio.update(opts.volume*.01,s.slide,playing)
@@ -302,7 +329,7 @@ async function app(){
   function combatHud(){
     const a=gear.state,w=gear.current
     const n=a.ammo[a.slot],low=n<=Math.ceil(w.capacity*.2)
-    $('armament').hidden=carry.kind!=='armed'||!carry.visible||!!relay.current
+    $('armament').hidden=carry.kind!=='armed'||!carry.visible||!!relay.current||!!flight.board.track
     $('armament').style.opacity=1-T.MathUtils.smoothstep(carry.amount,.035,.61)
     $('armament').classList.toggle('warn',low)
     $('weaponId').textContent=w.id
@@ -376,19 +403,20 @@ async function app(){
       aimBtn.classList.toggle('held',s.aiming)
       lowBtn.textContent=s.slide?'止':s.airSlide?'滑':!s.grounded?'滑':s.low?'立':s.running?'滑':'屈'
     }
-    station.update(s,input.device,focus,nearby,relayRun&&playing&&!showing,camera)
+    if(flying)mission.update(s,camera,input.device,playing,gear.state.action==='ready')
+    else station.update(s,input.device,focus,nearby,relayRun&&playing&&!showing,camera)
     $('aim').classList.toggle('ads',v.ads>.54||!opts.weapon)
     $('aim').style.setProperty('--gap',(6+Math.min(6,s.speed*.47))+'px')
     $('hitmark').style.opacity=clamp(hitTime*14)
   }
   function draw(dt){
     const eye=sampleView(v,s,{motion:opts.motion*.01,fov:opts.fov,fovGain:opts.fovGain,aspect:camera.aspect})
-    focus=active()&&!relay.current&&gear.state.action==='ready'?relay.focus(s,config.tune):null
-    nearby=active()&&!relay.current&&!focus?findClimb(s,world,config.tune):null
+    focus=!flying&&active()&&!relay.current&&gear.state.action==='ready'?relay.focus(s,config.tune):null
+    nearby=!flying&&active()&&!relay.current&&!focus?findClimb(s,world,config.tune):null
     if((nearby||s.climb)&&toastTime&&$('toast').textContent.startsWith('正面の壁'))toast('',0)
     const previous=assist?.target
     assist=null
-    if(active()&&carry.ready&&s.aiming&&v.ads>.2&&!s.climb){
+    if(!flying&&active()&&carry.ready&&s.aiming&&v.ads>.2&&!s.climb){
       assist=assistTarget(eye,plates.list,opts,visible,previous)
       const correction=aimCorrection(assist,dt,v.ads,manual)
       const pitch=s.pitch
@@ -397,7 +425,8 @@ async function app(){
     }
     manual=0
     // Only the pilot looks forward during a hold. The other contacts keep their work framing.
-    if(relay.current?.id==='pilot')pilotView(eye,relay.current,DECK)
+    if(flying)flight.board.view(eye,camera.aspect)
+    else if(relay.current?.id==='pilot')pilotView(eye,relay.current,DECK)
     else if(relay.current){
       const {tick,clip}=relay.current
       const blend=smooth(2,39,tick)*(1-smooth(clip.end-32,clip.end,tick))
@@ -412,6 +441,7 @@ async function app(){
     for(const e of impacts){
       const melee=e.type==='strike'
       if(!melee&&compare)legacy?.fire()
+      if(flying)continue
       if(melee?plates.melee(eye):plates.fire(camera)){
         hitTime=.17;hits++;audio.event('hit')
         if(melee)audio.event('punch')
@@ -419,9 +449,13 @@ async function app(){
       }
     }
     impacts.length=0
-    const contact=equipment.sync(camera)
+    const contact=flying?vt.sync(camera):equipment.sync(camera)
     const fresh=!playing&&!s.tick
     body.classList.toggle('briefing',fresh&&!menu())
+    // In the forward pilot pose the sticks and knees are completely below this frustum.
+    // Keep stepping motion, hands and controls. Omit only their off-camera render passes.
+    const forwardOnly=flying&&!!flight.board.driver&&camera.aspect>=1.25&&camera.fov<=61.01
+    if(forwardOnly)contact.outOfFrame=true
     const showHands=carry.visible||s.climb||contact
     const drawn=carry.pose||gear.state
     let lower=carry.amount
@@ -431,18 +465,17 @@ async function app(){
       lower*=1-T.MathUtils.smoothstep(Math.min(f,1-f)*d,0,.082)
     }
     function terrain(){
-      pilotBody.draw(camera,relay.current,opts,!!showHands&&(!compare||!!contact),carry.visible&&carry.kind==='armed',lower)
-      renderer.clear();renderer.render(scene,camera)
+      if(forwardOnly)pilotBody.hide()
+      else pilotBody.draw(camera,flying?flight.board.track:relay.current,opts,!!showHands&&(!compare||!!contact),carry.visible&&carry.kind==='armed',lower)
+      renderer.clear();renderer.render(flying?vt.scene:scene,camera)
     }
     if(fresh&&!menu()){
-      pilotBody.hide()
-      renderer.clear();renderer.render(scene,camera)
-      pilotBody.portrait(camera.aspect,gear.state,v,eye)
+      cabinBody?.hide();vt.sync(camera);vt.renderCover(camera.aspect)
     }else if(compare&&!contact){
       terrain()
       if(s.climb)(hands??=climbingHands())(renderer,camera,s,config.tune)
       if(carry.visible)(legacy??=instrument()).draw(renderer,s,v,eye,dt,camera.aspect,elapsed,opts.motion*.01,drawn,null,lower)
-    }else if(showHands)weapon.draw(renderer,s,v,eye,dt,camera.aspect,elapsed,opts.motion*.01,drawn,camera,world,config.tune.radius,carry.visible?carry.kind:'relax',contact,terrain,lower)
+    }else if(showHands)weapon.draw(renderer,s,v,eye,dt,camera.aspect,elapsed,opts.motion*.01,drawn,camera,flying?flight.world:world,config.tune.radius,carry.visible?carry.kind:'relax',contact,terrain,lower)
     else terrain()
     $('revision').hidden=!compare||!!relay.current
     updateHud()
@@ -475,7 +508,7 @@ async function app(){
     }
     if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
     if(e.code==='KeyM'){e.preventDefault();openStudio()}
-    if(relay.current)return
+    if(relay.current||flight.board.track)return
     if(!menu()&&!showing&&e.code==='Digit7'){action('body');return}
     if(!menu()&&playing&&!showing&&e.code==='KeyY'){
       config.setBody(!opts.body);invalidated=true;toast(opts.body?'BODY  /  ON':'BODY  /  OFF',.7)
@@ -529,7 +562,7 @@ async function app(){
     // Link-only QA harness, used by the included regression test. No network or input capture.
     window.strideTest={
       get state(){return {gear:gear.state,nearby,assist:assist?assist.angle:null,s:{...s},view:{...v},run:{...run},hits,playing,showing,locked:input.locked(),id:config.id,options:{...opts}}},
-      get studio(){return studio},carry,relay,equipment,pilotBody,get focus(){return focus},audio,weapon,plates,openStudio,camera,renderer,world,pause,reset,play:()=>play(false),demo,action,
+      get studio(){return studio},flight,vt,carry,relay,equipment,get pilotBody(){return pilotBody},get focus(){return focus},audio,weapon,plates,openStudio,camera,renderer,world,pause,reset,play:()=>play(false),demo,action,
       pump(n){if(resizeNeeded)resize();while(n>0){input.poll();progress(Math.min(n,15)*STEP);n-=15}draw(0)},
       step(dt){if(resizeNeeded)resize();input.poll();progress(dt);draw(dt)},
       setAim(yaw,pitch){s.yaw=yaw;s.pitch=pitch},

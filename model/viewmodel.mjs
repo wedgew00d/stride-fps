@@ -133,7 +133,7 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
      if(camera.near!==.009){camera.near=.009;camera.far=8;camera.updateProjectionMatrix()}
      renderer.clearDepth()
    }
-   renderer.render(scene,camera)
+   if(!contact?.outOfFrame)renderer.render(scene,camera)
    glow=Math.max(0,glow-dt*18);kick*=Math.exp(-21*dt)
  },
  dispose(){

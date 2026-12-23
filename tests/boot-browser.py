@@ -1,4 +1,4 @@
-"""STRIDE v0.7.3 | python tests/boot-browser.py [v0.7.2 or current trial HTML] [--capture-size]
+"""STRIDE v0.8.0 | python tests/boot-browser.py [v0.7.2 or current trial HTML] [--capture-size]
 Draw the same in-game view twice per yaw. Reverse triangle submission, never the winding.
 Close-up uses a narrower subfrustum AFTER normal rig framing. No material overrides.
 """
@@ -17,8 +17,8 @@ with sync_playwright() as pw:
  p.on('request',lambda r:errors.append(r.url) if r.url.startswith('http') else None)
  p.goto(src.resolve().as_uri()+'?test&manual')
  p.wait_for_function('!!window.strideTest')
- ver='v072' if 'v0.7.2' in p.title() else 'v073'
- assert ver=='v072' or 'v0.7.3' in p.title()
+ ver='v072' if 'v0.7.2' in p.title() else 'v080'
+ assert ver=='v072' or 'v0.8.0' in p.title()
  print(b.version,p.title(),flush=True)
  p.evaluate('strideTest.play();strideTest.pump(4)')
  p.keyboard.press('v')
@@ -71,11 +71,11 @@ with sync_playwright() as pw:
     for yaw in (0,.54,-.42,1.27):
         r=p.evaluate('x=>probe(x)',[yaw,zoom])
         if r['shot']:
-            Path(f'media/v073/STRIDE-{ver}-Boot.jpg').write_bytes(base64.b64decode(r['shot'].split(',')[1]))
+            Path(f'media/v080/STRIDE-{ver}-Boot.jpg').write_bytes(base64.b64decode(r['shot'].split(',')[1]))
         vals.append(r['collar'])
         print('pitch -1.51, yaw',yaw,'x',zoom,'RGB delta > 3, collar',r['collar'],'full frame',r['changed'],'peak',r['max'],flush=True)
  assert not errors,errors
  b.close()
- if ver=='v073':assert max(vals)==0,vals
+ if ver=='v080':assert max(vals)==0,vals
  print('Boot order probe complete. No external requests.')
 

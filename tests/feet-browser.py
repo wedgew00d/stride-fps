@@ -1,8 +1,8 @@
-"""STRIDE v0.7.3 | WebGL2 touch viewport checks in Chromium."""
+"""STRIDE v0.8.0 | WebGL2 touch viewport checks in Chromium."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os
-out=Path('media/v073')
+out=Path('media/v080')
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
  p=b.new_page(viewport=dict(width=844,height=390),is_mobile=True,has_touch=True)
@@ -23,7 +23,7 @@ with sync_playwright() as pw:
  def capture(name):
     assert ev('r.root.visible&&!r.core.waist.visible&&!r.core.torso.visible&&!r.bib.visible&&r.legs.every(l=>l.thigh.visible&&l.shoe.visible)')
     assert ev('Math.abs(t.camera.aspect-innerWidth/innerHeight)<1e-4')
-    p.screenshot(path=str(out/('STRIDE-v073-'+name+'.jpg')),type='jpeg',quality=94)
+    p.screenshot(path=str(out/('STRIDE-v080-'+name+'.jpg')),type='jpeg',quality=94)
     print(name,ev('[t.camera.aspect, t.camera.fov,t.state.s.pitch,t.pilotBody.frame.low]'))
  capture('Touch')
  p.locator('[data-act=low]').tap()

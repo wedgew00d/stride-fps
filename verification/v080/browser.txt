@@ -1,0 +1,9 @@
+158.0.8127.0 STRIDE / PILOT INTEGRATION v0.8.0 FLOW
+wrist error in metres pull [0]
+wrist error in metres rail [0]
+wrist error in metres sticks [0, 0]
+wrist error in metres forward [5.551115123125783e-17, 0]
+Touch start • continuous stick • hatch cancel + release • seat • flight • return • viewport 844x390 / 390x844 OK
+Standard Gamepad API emulation • D-pad left / L1 / axes / held R2 • 3 gates + deck complete, no leaked shot
+Keyboard 8, 1-3 reserved, pause/resume at 53, reset, return to range, 6, 7, V OK
+No external requests, page errors or WebGL errors

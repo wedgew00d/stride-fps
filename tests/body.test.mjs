@@ -1,4 +1,4 @@
-// STRIDE 0.7.3 — whole-body, projection and motion regression.
+// STRIDE 0.8.0 — whole-body, projection and motion regression.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -106,7 +106,7 @@ test('Shoe samples pick the upper deck and ignore a high ceiling',()=>{
 })
 test('Body data and pose round-trip, including the previous 0.6.1 inspector',()=>{
  const old={...initial(),version:'0.6.1',look:'orbit',clip:'sticks',tick:132}
- const cur=decode(JSON.stringify(old));assert.equal(cur.version,'0.7.3');assert.equal(cur.tick,132)
+ const cur=decode(JSON.stringify(old));assert.equal(cur.version,'0.8.0');assert.equal(cur.tick,132)
  cur.look='body';cur.cam.range=7.25;assert.deepEqual(decode(JSON.stringify(cur)),cur)
  assert.deepEqual(tape('sprint')[67].body,tape('sprint')[67].body)
 })
