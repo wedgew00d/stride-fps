@@ -1,11 +1,11 @@
-// STRIDE v0.6.1 • standalone Kit check. Host supplies one three@0.170.0.
+// STRIDE v0.7.0 • standalone Kit check. Host supplies one three@0.170.0.
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v061.mjs'
-import {createViewmodel} from '../portable/Stride-Arms-v061.mjs'
+import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v070.mjs'
+import {createViewmodel} from '../portable/Stride-Arms-v070.mjs'
 import {tape} from '../studio/clips.mjs'
 import {cabinHands} from './pilot.mjs'
-assert.equal(VERSION,'0.6.1')
+assert.equal(VERSION,'0.7.0')
 const pilot=createHumanFPS(flatWorld(),{name:'FLOW'})
 for(let i=0;i<60;i++)pilot.update({forward:1,run:true},STEP)
 assert.ok(pilot.body.speed>9)
@@ -62,3 +62,16 @@ for(let i=0;i<20;i++){
  }
 }
 console.log('Armrests / moving cabin / parented camera / both grip centres OK')
+
+import {createPilot} from './body.mjs'
+const room=new T.Scene(),pilotBody=createPilot(flatWorld(),room)
+const sample=pilotBody.update({forward:1,run:true},STEP*8)
+assert.strictEqual(sample.z,pilotBody.player.body.z)
+assert.ok(sample.z<0&&sample.feet.length===2)
+assert.equal(pilotBody.suit.core.head.visible,true)
+assert.ok(pilotBody.suit.legs.every(l=>l.state.error<1e-5))
+pilotBody.reset({z:3})
+assert.equal(pilotBody.frame.z,3)
+pilotBody.dispose()
+assert.equal(room.children.length,0)
+console.log('Body / 120 Hz / leg IK / reset / disposal OK')

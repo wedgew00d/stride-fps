@@ -1,3 +1,4 @@
+import {createBodyMotion} from '../kit/body.mjs'
 import {createHandling} from '../kit/handling.mjs'
 import {PROFILES,spawn,step,STEP,newView,viewStep,sampleView,createArsenal,boxWorld,findClimb,WEAPONS} from '../kit/index.mjs'
 import {ease} from '../model/interaction.mjs'
@@ -10,7 +11,7 @@ export const bare=['open','fist','grab','sticks','stow']
 export const frames=(name,slot)=>name==='reload'?Math.ceil(WEAPONS[slot].reload*120)+47:clips[name][1]
 // Build a fixed-step tape from exactly the same movement, view and weapon updates as the range.
 export function tape(name,slot=0){
- const data=[],world=boxWorld(),gear=createArsenal(),driver=createHandling()
+ const gait=createBodyMotion(),data=[],world=boxWorld(),gear=createArsenal(),driver=createHandling()
  const t=PROFILES.FLOW,n=frames(name,slot),c=name==='mantle'||name==='ladder'
  world.add(0,-.5,-10,100,1,100)
  if(c){
@@ -42,6 +43,9 @@ export function tape(name,slot=0){
    const origin=events.some(e=>e.type==='shot')?{v:{...v},eye:sampleView(v,s)}:null
    const handling=driver.advance(gear.state,events,s.aiming,!s.climb,origin)
    since=events.some(e=>e.type==='shot')?0:since+STEP
+   const latch=78,end=139,tick=Math.min(i,latch)+Math.max(0,i-(n-end+latch))
+   const body=gait.step(s,v,name==='sticks'?{id:'pilot',tick,clip:{latch,end}}:null)
+   if(name==='sticks')body.z=.48
    if(i<0)continue
    const state={...gear.state,ammo:[...gear.state.ammo]}
    const eye=sampleView(v,s),plan=s.climb?{...s.climb}:null
@@ -52,7 +56,7 @@ export function tape(name,slot=0){
      const f=ease(.1,.39,phase)*(1-ease(.63,.91,phase))
      kind=f>.97?'stow':'armed';rig.climbing=f
    }
-   data.push({handling,time:i*STEP,phase,kind,isTraverse:c,state,v:rig,eye,plan,kick:Math.exp(-21*since),glow:Math.max(0,1-18*since),motion:.7,
+   data.push({body,handling,time:i*STEP,phase,kind,isTraverse:c,state,v:rig,eye,plan,kick:Math.exp(-21*since),glow:Math.max(0,1-18*since),motion:.7,
     events:events.map(e=>e.type),s:{yaw:s.yaw,pitch:s.pitch,climb:plan,y:s.y}})
  }
  return data

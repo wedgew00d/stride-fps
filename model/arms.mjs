@@ -101,7 +101,13 @@ export function createArm(parent,surface,side,handFactory=createHand){
    elbow.copy(lateral).multiplyScalar(fan).addScaledVector(down,inclination)
    // Rotate the bend plane around the corrected shoulder–wrist axis, keeping the socket fixed.
    if(cradle)elbow.applyAxisAngle(target.pos.clone().sub(origin).normalize(),-(.47+.39*lift)*cradle)
-   const k=solveArm(origin,target.pos,elbow,{fk:options.fk||fk,weight:options.weight??api.weight,prior:api.state?.bend,reach:options.reach??.098})
+   // The optional whole-body rig owns the shoulder. Never inherit a viewmodel-only
+   // offset when the upper arm must actually join the sleeve of the chest.
+   if(options.clavicle){
+     origin.copy(options.clavicle)
+     elbow.copy(options.bodyPole||V(s*.62,-1,.46))
+   }
+   const k=solveArm(origin,target.pos,elbow,{fk:options.fk||fk,weight:options.weight??api.weight,prior:options.clavicle?null:api.state?.bend,reach:options.reach??(options.clavicle?.064:.098)})
    const hint=V(1,0,0).applyQuaternion(target.rot)
    linkFrame(upper,k.shoulder,k.elbow,V(1,0,0))
    linkFrame(fore,k.elbow,k.wrist,V(1,0,0).lerp(hint,.40))

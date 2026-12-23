@@ -1,0 +1,14 @@
+158.0.8127.0 STRIDE / BODY AWARENESS v0.7.0
+Title [None, None, None, 70.5328, -0.064, 0, 0]
+Station [None, None, 'pilot', 70.5328, -0.35, 0, 0]
+Reach [46, False, None, 66, -0.42966, 0, 0]
+Grip [56, False, None, 65.26668, -0.36693, 0, 0]
+Pilot [78, True, None, 61, 0, 0, 0]
+Turn [78, True, None, 61, 0, 0, 0]
+Release [101, False, None, 63.5, -0.15163, 0, 0]
+Exit [None, None, 'pilot', 70.5328, -0.265, 0, 0]
+Pilot-3440 [78, True, None, 61, 0, 0, 0]
+Pilot-390 [78, True, None, 61, 0, 0, 0]
+Pilot-844 [78, True, None, 61, 0, 0, 0]
+Studio • pilot at t132 / side / t54 approach / orbit / return to t132, identical matrices
+Direct start > grip > drive > exit > late cancel > repeat > resize > reset OK

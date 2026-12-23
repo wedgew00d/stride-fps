@@ -3,6 +3,7 @@ import {advance,clamp,locomotion,spawn,turn,STEP,step} from '../kit/controller.m
 import {newView,viewStep,sampleView} from '../kit/view.mjs'
 import {browserInput} from '../kit/input.mjs'
 import {alpine} from './alpine.mjs'
+import {createBodyDisplay} from './body-display.mjs'
 import {range} from './range.mjs'
 import {instrument} from './instrument.mjs'
 import {targets} from './targets.mjs'
@@ -43,6 +44,7 @@ async function app(){
     if(type==='undock'){input.clear();gear.clearInput();blockTrigger=true}
     audio.event(type)
   })
+  const pilotBody=createBodyDisplay({scene,world,renderer,weapon,small:touch})
   const equipment=relayArt(scene,weapon,relay)
   const station=relayHud(relay,touch)
   const plates=targets(scene,world,type=>audio.cue({type,slot:0,variant:s.tick}))
@@ -117,12 +119,14 @@ async function app(){
     relayRun=at===RELAY||at===PILOT;focus=null;relay.reset(at===PILOT);blockTrigger=false
     s=spawn(at,config.tune)
     v=newView(s,config.tune);run=freshRun()
+    pilotBody.reset(s,v)
     previousZ=s.z;hits=hitTime=finished=0;gear.reset();impacts.length=0
     plates.reset();audio.stop();weapon.reset();toast('',0);hold=0
     invalidated=true
   }
   function ui(){
     body.classList.toggle('play',playing)
+    body.classList.toggle('briefing',!playing&&!menu()&&!s.tick)
     body.classList.toggle('clean',playing&&hidden)
     $('prompt').hidden=playing||menu()
     $('touch').hidden=!playing||!touch||showing
@@ -158,6 +162,12 @@ async function app(){
     toast('お手本　　T で終了',1.15)
   }
   function action(key){
+    if(key==='body'){
+      showing=false;compare=false;reset({x:8.6,z:17.35,yaw:-1.65,pitch:-1.39})
+      config.setBody(true)
+      if(!playing)play(input.device==='mouse')
+      ui();return
+    }
     if(key==='relay'||key==='pilot'){
       showing=false;compare=false;reset(key==='pilot'?PILOT:RELAY)
       if(!playing)play(input.device==='mouse')
@@ -183,6 +193,7 @@ async function app(){
     if(key==='locked'&&$('toast').textContent.includes('ドラッグ'))toast('',0)
     if(key==='fallback'&&!input.locked()&&!menu())toast('左ドラッグで視点操作　短くクリックで射撃',2.9)
   }
+  document.querySelectorAll('.bodyBtn').forEach(b=>b.onclick=()=>action('body'))
   document.querySelectorAll('.relayBtn').forEach(b=>b.onclick=()=>action('relay'))
   document.querySelectorAll('.pilotBtn').forEach(b=>b.onclick=()=>action('pilot'))
   $('start').onclick=()=>play()
@@ -206,6 +217,7 @@ async function app(){
       }
     }
     viewStep(v,player,config.tune,from)
+    pilotBody.tick(player,v,relay.current)
     if(!showing){
       const cues=weapon.drive(gear.state,gearEvents,player.aiming,opts.weapon&&!player.climb&&!using,v,
         gearEvents.some(e=>e.type==='shot')?sampleView(v,player,{motion:opts.motion*.01}):null)
@@ -388,12 +400,23 @@ async function app(){
     }
     impacts.length=0
     const contact=equipment.sync(camera)
-    renderer.clear()
-    renderer.render(scene,camera)
-    if(compare&&!contact){
+    const fresh=!playing&&!s.tick
+    body.classList.toggle('briefing',fresh&&!menu())
+    const showHands=opts.weapon||s.climb||free||contact
+    function terrain(){
+      pilotBody.draw(camera,relay.current,opts,!!showHands&&(!compare||!!contact))
+      renderer.clear();renderer.render(scene,camera)
+    }
+    if(fresh&&!menu()){
+      pilotBody.hide()
+      renderer.clear();renderer.render(scene,camera)
+      pilotBody.portrait(camera.aspect,gear.state,v,eye)
+    }else if(compare&&!contact){
+      terrain()
       if(s.climb)(hands??=climbingHands())(renderer,camera,s,config.tune)
       if(opts.weapon)(legacy??=instrument()).draw(renderer,s,v,eye,dt,camera.aspect,elapsed,opts.motion*.01,gear.state)
-    }else if(opts.weapon||s.climb||free||contact)weapon.draw(renderer,s,v,eye,dt,camera.aspect,elapsed,opts.motion*.01,gear.state,camera,world,config.tune.radius,opts.weapon?'armed':'relax',contact)
+    }else if(showHands)weapon.draw(renderer,s,v,eye,dt,camera.aspect,elapsed,opts.motion*.01,gear.state,camera,world,config.tune.radius,opts.weapon?'armed':'relax',contact,terrain)
+    else terrain()
     $('revision').hidden=!compare||!!relay.current
     updateHud()
     invalidated=false
@@ -426,6 +449,10 @@ async function app(){
     if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return
     if(e.code==='KeyM'){e.preventDefault();openStudio()}
     if(relay.current)return
+    if(!menu()&&!showing&&e.code==='Digit7'){action('body');return}
+    if(!menu()&&playing&&!showing&&e.code==='KeyY'){
+      config.setBody(!opts.body);invalidated=true;toast(opts.body?'BODY  /  ON':'BODY  /  OFF',.7)
+    }
     if(!menu()&&!showing&&e.code==='KeyB')handsMode()
     if(!menu()&&!showing&&e.code==='KeyN'&&opts.weapon){
       compare=!compare;legacy?.reset();weapon.reset()
@@ -475,7 +502,7 @@ async function app(){
     // Link-only QA harness, used by the included regression test. No network or input capture.
     window.strideTest={
       get state(){return {gear:gear.state,nearby,assist:assist?assist.angle:null,s:{...s},view:{...v},run:{...run},hits,playing,showing,locked:input.locked(),id:config.id,options:{...opts}}},
-      get studio(){return studio},relay,equipment,get focus(){return focus},audio,weapon,plates,openStudio,camera,renderer,world,pause,reset,play:()=>play(false),demo,action,
+      get studio(){return studio},relay,equipment,pilotBody,get focus(){return focus},audio,weapon,plates,openStudio,camera,renderer,world,pause,reset,play:()=>play(false),demo,action,
       pump(n){if(resizeNeeded)resize();while(n>0){input.poll();progress(Math.min(n,15)*STEP);n-=15}draw(0)},
       step(dt){if(resizeNeeded)resize();input.poll();progress(dt);draw(dt)},
       setAim(yaw,pitch){s.yaw=yaw;s.pitch=pitch},

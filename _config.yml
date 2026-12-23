@@ -40,3 +40,7 @@ exclude:
   - NOTES-v060.md
   - examples/Stride-v060-Minimal.html
   - examples/Stride-v060-Studio.html
+  - examples/body.mjs
+  - examples/Stride-v061-Minimal.html
+  - examples/Stride-v061-Studio.html
+  - NOTES-v061.md

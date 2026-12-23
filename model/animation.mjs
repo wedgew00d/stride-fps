@@ -60,6 +60,12 @@ export function handlingTransform(w,state,v,eye,o,track,seat,cycle){
      pos.y-=.012*loose
      r.multiply(rot(-.047*loose))
    }
+   // Looking straight down: ease the muzzle to the strong side, retaining the ADS axis.
+   if(o.inspectDown){
+     const w=o.inspectDown*loose*(1-load)
+     pos.x+=.059*w;pos.y-=.063*w
+     r.multiply(rot(-.28*w,-.17*w,.08*w))
+   }
    // Deliberate diagonal ADS path; shoulders draw in before the cheek weld.
    const shoulder=4*loose*ads
    const breath=Math.cos(time*1.95-.46)*o.motion*loose
@@ -132,6 +138,16 @@ export function handlingTransform(w,state,v,eye,o,track,seat,cycle){
    const a=o.contact.stash
    pos.y-=a*.378;pos.x+=a*.044
    r.multiply(rot(-.67*a,.21*a,.32*a))
+ }
+ // Third-person preview uses the torso socket for ready height and stock pitch.
+ if(o.joints&&!o.plan){
+   const em=o.joints
+   const dip=(.19+.24*v.fast)*loose*(1-load)
+   const h=(em.left.y+em.right.y)*.5
+   const z=(em.left.z+em.right.z)*.5
+   pos.y+=h+.115+.064*ads
+   pos.z+=z-.038
+   r.multiply(rot(-dip,-.055*loose,0))
  }
  return {pos,r,swap,wall,clear,jab}
 }

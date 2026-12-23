@@ -1,6 +1,6 @@
-// STRIDE v0.6.1 • hold one world-space control. No dependence on Alpine Range.
-import {createContactTrack,focusContact} from '../portable/Stride-v061.mjs'
-import {contactPose} from '../portable/Stride-Arms-v061.mjs'
+// STRIDE v0.7.0 • hold one world-space control. No dependence on Alpine Range.
+import {createContactTrack,focusContact} from '../portable/Stride-v070.mjs'
+import {contactPose} from '../portable/Stride-Arms-v070.mjs'
 
 // socket is a THREE.Object3D at the centre of a vertical handle. +Z points out of the panel.
 // Call offer() at display time and use() on a press. tick() follows the 120 Hz host clock.

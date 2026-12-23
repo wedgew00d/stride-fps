@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#15232e">
-<title>STRIDE  /  PHYSICAL INTERACTION  v0.6.1</title>
+<title>STRIDE  /  BODY AWARENESS  v0.7.0</title>
 <style>/*STYLE*/</style>
 </head>
 <body>
@@ -14,7 +14,7 @@
 <main id="hud">
   <header>
     <div class="brand"><svg viewBox="0 0 52 42" fill="currentColor"><path d="M14 2H51L45 11H20L17 16H42L28 40H0L5 31H22L25 26H0Z"/><path d="M36 40L49 17H52L39 40Z"/></svg><em>STRIDE</em></div>
-    <div class="sub">PHYSICAL INTERACTION <i></i> v0.6.1</div>
+    <div class="sub">BODY AWARENESS <i></i> v0.7.0</div>
   </header>
   <section id="race">
     <div class="chrono"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m6 2 2-2m-8 8 3-4"/></svg><span id="timer">00.000</span><div id="splits"><i></i><i></i><i></i></div></div>
@@ -56,7 +56,12 @@
 <button id="gear" aria-label="設定と操作説明" title="設定と操作説明 G"><svg viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><kbd>G</kbd></button>
 <div id="revision" hidden>VIEWMODEL　v0.3.0</div>
 <div id="prompt">
-  <div class="depart"><button class="relayBtn" id="relayStart"><strong>RELAY 06</strong> 接触訓練 <kbd>6</kbd></button>
+  <section id="ops">
+    <div class="call"><i></i> AX-04　 /　 ORBIT <span>07</span></div>
+    <h1>BODY<br><em>AWARENESS</em></h1>
+    <div class="opsTag">ALPINE RANGE　 ·　 パイロット身体訓練</div>
+  </section>
+  <div class="depart"><button id="bodyStart" class="bodyBtn">足元から <kbd>7</kbd></button><button class="relayBtn" id="relayStart"><strong>RELAY 06</strong> 接触訓練 <kbd>6</kbd></button>
   <button class="pilotBtn" id="pilotStart" title="操縦台の前から開始">操縦台から</button>
   <button data-studio id="modelEntry">STUDIO <kbd>M</kbd></button></div>
   <button id="start"><svg viewBox="0 0 20 22"><path fill="currentColor" stroke="none" d="M3 2L18 11 3 20Z"/></svg><span id="startText">クリックして開始</span></button>
@@ -75,7 +80,7 @@
 </div>
 <aside id="menu" hidden>
   <div class="sheet">
-    <div class="title"><div><small>STRIDE　 /　 PHYSICAL INTERACTION</small><h1>操作設定</h1></div><button id="close" aria-label="設定を閉じる">×</button></div>
+    <div class="title"><div><small>STRIDE　 /　 BODY AWARENESS</small><h1>操作設定</h1></div><button id="close" aria-label="設定を閉じる">×</button></div>
     <nav><button data-tab="feel" class="active">移動特性</button><button data-tab="input">入力・補助</button><button data-tab="view">視点・音</button><button data-tab="help">操作方法</button></nav>
     <div class="scroll">
       <div id="feel">
@@ -108,9 +113,11 @@
       <div id="help" hidden>
         <div class="heading">RELAY 06　 /　 接触訓練</div>
         <p>6 または方向キー上で訓練へ。正面の設備に E ／ L1 ／「操作」。セルを差し、起動して、レバーで開門。右の通路から台に登り、操縦桿を握ります。WASD または左スティックで十字を橙の輪に合わせ、少し静止。3点で完了です。操作の確定前は同じボタンで取り消し、操縦中は手を離せます。</p>
+        <button class="bodyBtn">足元から　／　下を向いて開始　7</button>
+        <p>下を向くと自分の脚が見えます。Y で胴体・脚と影を比較。M → 全身で動きと着座を確認できます。</p>
         <button class="relayBtn">接触訓練の開始地点へ　→</button>
         <button class="pilotBtn">操縦台から　／　左右の操縦桿を握る　→</button>
-        <div class="heading">手元を確認　/　v0.6.1</div><p>M でスタジオ、N で旧版と比較、B で武装と非武装の切替。C-T で採用画の構え、Q で武器変更、外部で回転。スタジオの連続デモは V で音つき再生。L で v0.5.0 と左肘を比較、G で v0.4.4 と切替、J・K で前後のイベントへ移動。Space で停止、左右キーでコマ送り、H で UI の表示切替。調整欄は縦にスクロールできます。</p><button data-studio class="studioLink">MODEL &amp; MOTION STUDIO　M</button><div class="heading">中央のタイム計測</div>
+        <div class="heading">手元を確認　/　v0.7.0</div><p>M でスタジオ、N で旧版と比較、B で武装と非武装の切替。C-T で採用画の構え、Q で武器変更、外部で回転。スタジオの連続デモは V で音つき再生。L で v0.5.0 と左肘を比較、G で v0.4.4 と切替、J・K で前後のイベントへ移動。Space で停止、左右キーでコマ送り、H で UI の表示切替。調整欄は縦にスクロールできます。</p><button data-studio class="studioLink">MODEL &amp; MOTION STUDIO　M</button><div class="heading">中央のタイム計測</div>
         <p>白いスタートラインから計測。01をくぐり、02を跳び越え、03を通過します。左右のレーンでは階段、切り返し、6枚の的を自由に試せます。射撃は任意です。</p>
         <div class="heading">武器と近接攻撃</div>
         <p>SR-17 は30発のフルオート。VX-9 は12発のセミオート。装填は R、武器切替は Q かホイール、近接攻撃は F かホイール押し込み。弾倉が空になると自動装填します。予備の弾倉は無制限です。</p>

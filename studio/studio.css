@@ -99,3 +99,9 @@
 #lab #s-force:disabled{opacity:.35}
 @media(max-width:750px){.stWord span{display:none}}
 @media(max-width:450px){#lab .stActions button{padding:5px 6px;font-size:10px}.stWord{gap:5px}.stActions{gap:4px}.stWord b{font-size:13px}.stHead{padding:0 6px}#lab #s-listen{padding-inline:4px}}
+#lab .stViews button[data-look=body]{color:var(--ice)}
+#lab .stViews button[data-look=body].sel{color:#132233;background:var(--ice)}
+#lab .stViews{max-width:96%;overflow-x:auto;scrollbar-width:thin}
+#lab .stViews button{flex:none}
+@media(max-width:1200px){#lab .stViews button{padding:7px 8px;min-width:32px}}
+@media(max-width:610px){#lab .stViews button{padding:6px 5px;min-width:29px;font-size:11px}}

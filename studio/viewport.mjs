@@ -50,7 +50,7 @@ export function targetsOverlay(scene){
  }
  const links=line(0,0x81fbe9),tips=line(1,0xff7429,7),sockets=line(2,0xffdc55,11),joints=line(3,0xc2f4ff,4)
  const p=o=>o.getWorldPosition(V())
- return (m,mode)=>{
+ return (m,mode,rig)=>{
   root.visible=!!(mode.bones||mode.targets||mode.tips)
   if(!root.visible)return
   const edges=[],fingers=[],marks=[],points=[]
@@ -69,6 +69,16 @@ export function targetsOverlay(scene){
     if(mode.tips)fingers.push(p(arm.hand.contact))
   }
   if(mode.targets&&m.gun.root.visible)marks.push(...[m.gun.main,m.gun.front,m.gun.muzzle,m.gun.sight,m.gun.magSeat].map(p))
+  if(rig){
+    const origin=p(rig.core.waist),neck=p(rig.core.head)
+    if(mode.bones)edges.push(origin,neck)
+    for(const l of rig.legs){
+      const hip=p(l.thigh),knee=p(l.joint),heel=p(l.shoe),toe=l.shoe.localToWorld(V(0,-.095,-.18))
+      if(mode.bones){edges.push(origin,hip,hip,knee,knee,heel,heel,toe);points.push(hip,knee,heel)}
+      if(mode.targets)marks.push(heel)
+      if(mode.tips)fingers.push(toe,l.shoe.localToWorld(V(0,-.095,.045)))
+    }
+  }
   links(edges);tips(fingers);sockets(marks);joints(points)
  }
 }

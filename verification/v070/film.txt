@@ -1,0 +1,7 @@
+codec_name=h264
+width=960
+height=540
+r_frame_rate=20/1
+duration=12.000000
+nb_frames=240
+TAG:title=STRIDE v0.7.0 • Body Awareness

@@ -309,3 +309,45 @@ body.piloting #rNote{bottom:max(4%,env(safe-area-inset-bottom))}
  #relayStart{gap:5px}
  #relayStart strong{font-size:14px}
 }
+/* AX-04 • release presentation. No second viewport or network assets. */
+#bodyStart,#menu .bodyBtn{background:#153744ed;color:var(--ice);border:1px solid #99ddd5a6;white-space:nowrap;border-radius:4px;font-size:13px;padding:9px 13px}
+#menu .bodyBtn{display:block;width:100%;margin-bottom:8px;text-align:left}
+#bodyStart kbd{font:700 13px var(--mono);margin:0}
+#ops{display:none}
+.briefing :is(#hud>section:not(#telemetry),#aim,#hitmark,#reset,#cross,#telemetry .read,#gauge,#armament,#counter,#perf,#race){display:none!important}
+.briefing #shade{background:linear-gradient(90deg,#06141d08 15%,#06111800 36%,#091b2ac7 56%,#05111df7 106%),linear-gradient(0deg,#06111cc9,transparent 30%,transparent 82%,#0817288a)}
+.briefing #prompt{bottom:50%;transform:translate(-50%,50%);left:72%;align-items:flex-start;gap:clamp(10px,2.8vh,24px)}
+.briefing #ops{display:block}
+#ops .call{display:flex;align-items:center;font:italic 700 clamp(14px,2.4vh,23px) var(--mono);letter-spacing:.14em;color:var(--ice);gap:12px}
+.call i{width:24px;height:11px;transform:skew(-20deg);background:linear-gradient(90deg,var(--hot) 46%,transparent 46%,transparent 58%,var(--hot) 58%)}
+.call span{font-size:.78em;padding:1px 8px;border:1px solid #7dfce793}
+#ops h1{font:italic 700 min(13vh,7.9vw)/.91 var(--mono);letter-spacing:-.032em;transform:skew(-2deg);margin:2.7vh 0;text-shadow:0 4px 17px #03253b64}
+#ops h1 em{color:#f5fcff}
+.opsTag{letter-spacing:.105em;color:#cce1e9;font-size:clamp(11px,1vw,16px)}
+.briefing #start{order:1;width:100%;padding:2vh 10px;font-size:clamp(15px,2.6vh,23px)}
+.briefing .depart{order:2;width:100%;gap:5px}
+.briefing .depart button{flex:1;justify-content:center;min-height:44px;background:#0c202de6;padding:9px clamp(6px,.9vw,15px)}
+.briefing #tips{order:3;padding:0;background:transparent;color:#d6e2e7;gap:10px;font-size:11px}
+.briefing #tips kbd{background:#112431c9}
+@media(max-width:1070px){.briefing #tips{display:none}.briefing #prompt{left:73%}.briefing .depart kbd{display:none}.briefing .depart button{padding:9px 8px}.briefing #relayStart strong{font-size:15px}}
+@media(max-width:810px){.briefing .depart button{padding:7px 6px;font-size:12px}.briefing #relayStart strong{display:none}.briefing #prompt{left:74%}}
+@media(max-width:680px),(max-aspect-ratio:1/1){
+ .briefing #shade{background:linear-gradient(#06111c5c,transparent 28%,#0b1a295c 53%,#051926fa 89%)}
+ .briefing #prompt{bottom:max(env(safe-area-inset-bottom),4vh);left:50%;transform:translateX(-50%);width:min(91vw,430px);gap:14px}
+ #ops h1{font-size:min(8.6vh,15vw);margin:1.3vh 0}
+ #ops .call{font-size:15px}.opsTag{display:none}
+ .briefing .depart button{padding:8px 6px;min-height:44px}
+ .briefing #start{padding:13px;font-size:16px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .briefing #prompt{bottom:46%;left:74%;max-width:48vw;transform:translate(-50%,50%);gap:10px}
+ .briefing .depart button{min-height:35px;padding:6px 5px;font-size:11px}
+ .briefing #relayStart strong,.opsTag{display:none}
+ #ops h1{font-size:min(12.5vh,7.8vw);margin:1.8vh 0}.briefing #start{padding:9px}
+}
+
+.briefing #telemetry{width:218px;bottom:max(var(--top),env(safe-area-inset-bottom))}
+@media (max-aspect-ratio:1/1){
+ .briefing #telemetry{left:auto;right:var(--in);top:calc(52px + var(--top));bottom:auto;width:168px}
+}
+@media (max-height:540px) and (orientation:landscape){.briefing #telemetry{width:169px}}

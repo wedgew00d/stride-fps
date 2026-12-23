@@ -83,7 +83,7 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
          poses[side]=pose
        }
        if(edit.grip)pose.pose=edit.grip
-       arm.solve(pose,{offsets:edit.offsets,weight:edit.weight,pole:edit.pole,legacyElbow:o.legacyElbow||o.baseline})
+       arm.solve(pose,{clavicle:o.joints?.[side],bodyPole:o.joints?.[side+'Pole'],offsets:edit.offsets,weight:edit.weight,pole:edit.pole,legacyElbow:o.legacyElbow||o.baseline})
        arm.hand.contact.getWorldPosition(surfaces.u.contacts.value[i])
      const ridge=surfaces.u.contactRidge?.value
      if(ridge){
@@ -97,7 +97,7 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
      armed?{time:0,motion:1,swayX:0,swayY:0,...o,settings,v}:null,guns)
    return api
  },
- draw(renderer,s,v,eye,dt,aspect,time,motion,state,worldCamera,world,radius,kind,contact=null){
+ draw(renderer,s,v,eye,dt,aspect,time,motion,state,worldCamera,world,radius,kind,contact=null,beforeWorld=null){
    const dx=s.yaw-(yaw??s.yaw),dy=s.pitch-(pitch??s.pitch)
    yaw=s.yaw;pitch=s.pitch
    swayX=swayX*Math.exp(-14*dt)+sat(dx*.067,-.016,.016)
@@ -108,8 +108,10 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    const sun=V(.78,.66,-.54).applyQuaternion(worldCamera.quaternion.clone().invert())
    illuminate('range',sun,bright)
    if(scene.environment)scene.environmentRotation.setFromQuaternion(worldCamera.quaternion.clone().invert())
-   api.pose({state,v,eye,time,motion,aspect,kind,plan:s.climb,worldCamera,radius,kick,glow,swayX,swayY,distance:dist,fps:true,handling,catchFlash:newShot,contact})
+   const inspectDown=contact||s.climb?0:ease(.78,1.39,-s.pitch)
+   api.pose({inspectDown,state,v,eye,time,motion,aspect,kind,plan:s.climb,worldCamera,radius,kick,glow,swayX,swayY,distance:dist,fps:true,handling,catchFlash:newShot,contact})
    newShot=false
+   if(beforeWorld)beforeWorld()
    // Contact pass shares world projection & depth. Only free viewmodels clear the world depth.
    if(s.climb||contact?.projection===1){
      camera.near=worldCamera.near;camera.far=worldCamera.far;camera.updateProjectionMatrix()

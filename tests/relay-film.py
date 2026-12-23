@@ -1,4 +1,4 @@
-"""STRIDE v0.6.1 • replay the actual range, at 120 ticks/s. --film also exports video & game audio.
+"""STRIDE v0.7.0 • replay the actual range, at 120 ticks/s. --film also exports video & game audio.
 Run python tests/relay-film.py review/relay [--film]. No editing of body coordinates or puzzle states.
 """
 from pathlib import Path
@@ -83,4 +83,4 @@ with sync_playwright() as pw:
  print('RELAY 06 • 3/3, released, no extra shots, no external requests or page errors',flush=True)
  b.close()
 if film:
- subprocess.run(['bash','tests/encode-relay.sh',str(out),str(out/'STRIDE-v061-Relay.mp4')],check=True)
+ subprocess.run(['bash','tests/encode-relay.sh',str(out),str(out/'STRIDE-v070-Relay.mp4')],check=True)

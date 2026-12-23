@@ -21,12 +21,12 @@ const screenFields=[
   ['aimScale','照準時感度　%',20,100,1],['fov','水平画角　16∶9',80,118,1],['fovGain','走行時の拡張　°',0,12,.1],
   ['motion','視点の揺れ　%',0,130,1],['volume','音量　%',0,100,1],['quality','描画解像度　%',50,125,5]
 ]
-const checks=[['weapon','手元の銃を表示　V'],['auto','前進時に自動で走る'],['invert','視点の上下を反転']]
+const checks=[['body','胴体と脚を表示　Y'],['bodyShadow','プレイヤーの影'],['weapon','手元の銃を表示　V'],['auto','前進時に自動で走る'],['invert','視点の上下を反転']]
 const inputDials=[['tapMs','二度押し間隔　ms',140,400,5]]
 const aimDials=[['assistAngle','判定角度　°',.5,15,.1],['assistRange','有効距離　m',5,80,1],['assistStrength','補正の強さ　%',0,100,1]]
 const toggles=[['toggleAim','照準をトグルにする'],['toggleLow','しゃがみをトグルにする'],['doubleTap','WASD の二度押しで走る・滑る']]
 const aimSwitch=[['assist','照準中のエイムアシスト']]
-const defaults={...controls,sense:100,touch:100,pad:100,aimScale:68,fov:103,fovGain:6.4,motion:70,volume:38,quality:100,weapon:true,auto:false,invert:false}
+const defaults={...controls,sense:100,touch:100,pad:100,aimScale:68,fov:103,fovGain:6.4,motion:70,volume:38,quality:100,body:true,bodyShadow:true,weapon:true,auto:false,invert:false}
 export function settings(changed){
   let saved={},migrating=false
   try{const latest=localStorage.getItem(storeKey);migrating=!latest;saved=JSON.parse(latest||localStorage.getItem('stride.human.v041')||localStorage.getItem('stride.human.v040')||localStorage.getItem('stride.human.v030')||localStorage.getItem('stride.human.v020')||localStorage.getItem('stride.human.v010'))||{}}catch{}
@@ -134,12 +134,12 @@ export function settings(changed){
     views();persist();changed('quality')
   }
   $('save').onclick=()=>{
-    const content=JSON.stringify({version:'0.6.1',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
+    const content=JSON.stringify({version:'0.7.0',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
     const a=document.createElement('a')
-    a.download='Stride-'+id+'-v061.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
+    a.download='Stride-'+id+'-v070.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
   refresh();views()
   return {get id(){return id},get tune(){return profiles[id]},get best(){return best[stamp()]||0},
-    record,options,select,weapon(){options.weapon=!options.weapon;persist();views()}}
+    record,options,select,setBody(on){options.body=on;$('body').checked=on;persist()},weapon(){options.weapon=!options.weapon;persist();views()}}
 }

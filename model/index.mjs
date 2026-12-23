@@ -15,3 +15,6 @@ export {createHandling,sampleHandling} from '../kit/handling.mjs'
 export {impactField,boxNormal} from './impacts.mjs'
 export {fingerTip,contactTarget,contactPose} from './contact.mjs'
 export {pilotSeat,pilotControls,pilotView} from './pilot.mjs'
+
+export {createBodyRig,solveLeg} from './body.mjs'
+export {createBodyShadow} from './body-shadow.mjs'

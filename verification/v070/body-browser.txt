@@ -1,0 +1,16 @@
+158.0.8127.0 STRIDE / BODY AWARENESS v0.7.0
+Title
+Look
+Off
+Feet
+Low
+Slide
+Seat [1, 78, False]
+Pilot
+Studio
+Sprint
+LowSide
+Seat
+Joints
+Vertical
+Fixed-tick body toggle, pilot release, both grips, Studio and resize OK. No external requests.

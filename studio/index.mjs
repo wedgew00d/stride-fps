@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {createBodyRig} from '../model/body.mjs'
+import {inspectionFloor} from './floor.mjs'
 import {V,D} from '../model/shapes.mjs'
 import {sat} from '../model/interaction.mjs'
 import {PROFILES} from '../kit/index.mjs'
@@ -8,6 +10,7 @@ import {panel,initial,handEdit,controlMap,decode} from './panel.mjs'
 export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.38,legacy,legacyHands,onExit}){
  const root=panel(),$=k=>root.querySelector('#s-'+k),stage=$('stage')
  const cam=new T.PerspectiveCamera(32,1,.006,15),worldCam=new T.PerspectiveCamera()
+ let figure,floor
  const canvas=renderer.domElement,sky=background(()=>{pending=true}),overlay=targetsOverlay(m.scene),fixture=ledgeGuide(m.scene,m.surfaces)
  let s=initial(),data=[],playing=true,active=false,old=false,pending=true,lastSize='',oldHands
  let audible=false,anchors=[]
@@ -69,8 +72,9 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
  }
  function look(name){
    s.look=name;old=false
-   const [y,e,r]=({drop:[0,0,1],orbit:[-1.30,.31,1.18],fps:[0,0,1],front:[Math.PI,.025,1.22],side:[-Math.PI/2,0,1.08],rear:[0,.045,1.26],left:[-1.26,.26,.31],right:[1.44,.13,.33],detail:[-1.14,.31,s.slot?.49:.88]})[name]
+   const [y,e,r]=({body:[2.34,.142,4],drop:[0,0,1],orbit:[-1.30,.31,1.18],fps:[0,0,1],front:[Math.PI,.025,1.22],side:[-Math.PI/2,0,1.08],rear:[0,.045,1.26],left:[-1.26,.26,.31],right:[1.44,.13,.33],detail:[-1.14,.31,s.slot?.49:.88]})[name]
    s.cam={yaw:y,elev:e,range:r,pan:[0,0,0]}
+   if(name==='body'){s.layer='full';s.lens=32}
    if(name==='orbit'&&s.clip==='sticks'&&pilotPreview)Object.assign(s.cam,{yaw:-2.59,elev:.38})
    if(['left','right'].includes(name)){s.side=name;if(s.layer==='gun')s.layer='full'}
    if(name==='detail'){s.layer='gun';if(bare.includes(s.clip)||['mantle','ladder'].includes(s.clip)){s.clip='idle';motion()}}
@@ -96,10 +100,11 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
    h.offsets[s.digit].forEach((n,i)=>value('joint'+i,n,'°'))
    for(const [k,def] of Object.entries(controlMap))value(k,s.settings[k],def[3])
    $('compare').classList.toggle('sel',old)
-   $('compare').textContent=old?'戻す　'+(s.baseline?'v0.4.4':s.legacyElbow?'v0.5.0':'v0.6.1'):'新旧比較　v0.3.0'
+   $('compare').textContent=old?'戻す　'+(s.baseline?'v0.4.4':s.legacyElbow?'v0.5.0':'v0.7.0'):'新旧比較　v0.3.0'
    $('compare').disabled=!legacy||bare.includes(s.clip)
    $('play').textContent=playing?'Ⅱ':'▶'
    $('guide').textContent=s.look==='drop'?'C-T　／　L 左腕比較　・　Q 武器　・　R 装填':s.look==='fps'?'主観カメラ　／　L で左腕を比較':navigator.maxTouchPoints?'ドラッグで回転　／　2本指で拡大・移動':'左ドラッグで回転　／　右ドラッグでパン　／　ホイールでズーム'
+   if(s.look==='body')$('guide').textContent='ドラッグで回転　／　Space で停止　／　← → でコマ送り'
    if(s.clip==='sticks'&&pilotPreview&&['drop','fps'].includes(s.look))$('guide').textContent='操縦視点　／　外部・左手・右手で握りを確認'
    Object.assign(m.settings,s.settings)
    m.surfaces.setAccent(s.accent);m.surfaces.setCloth(s.fabric)
@@ -137,6 +142,7 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
  function close(){
    silence();audible=false;audio?.update(0,false,false);active=false;playing=false;old=false;root.hidden=true
    document.body.classList.remove('inspecting')
+   figure?.root.removeFromParent();floor?.root.removeFromParent()
    m.surfaces.mat.wireframe=false;overlay(m,{});fixture(null)
    for(const k of ['left','right'])m.arms[k].roll=0
    m.reset();m.camera.near=.009;m.camera.far=8
@@ -146,6 +152,14 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
    if(s.look==='drop'||s.look==='fps')return m.camera
    cam.fov=s.lens;cam.aspect=aspect;cam.updateProjectionMatrix()
    const a=s.cam,hand=({left:m.arms.left,right:m.arms.right})[s.look]
+   cam.up.set(0,1,0)
+   if(s.look==='body'){
+     const p=o.body,view=worldCam.quaternion.clone().invert()
+     const center=V(p.x,p.y+.932-.18*p.low-.235*p.glide,p.z-.086-.11*p.glide).applyMatrix4(worldCam.matrixWorldInverse).add(V(...a.pan))
+     const range=a.range*Math.max(1,.72/aspect)
+     cam.position.set(Math.sin(a.yaw)*Math.cos(a.elev),Math.sin(a.elev),Math.cos(a.yaw)*Math.cos(a.elev)).applyQuaternion(view).multiplyScalar(range).add(center)
+     cam.up.applyQuaternion(view);cam.lookAt(center);cam.updateMatrixWorld();return cam
+   }
    let center=V(0,-.235,-.324)
    if(hand)center=hand.hand.root.localToWorld(V(0,0,-.058))
    else if(s.layer==='gun'){
@@ -185,10 +199,20 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
    const day=presentation&&s.light==='studio'
    m.illuminate(day?'deck':s.light,day?V(-2,2.6,-2.7):undefined);m.scene.environmentRotation.set(0,day?-.49:0,0)
    m.camera.near=.009;m.camera.far=8
-   m.pose({...o,kind:pilot?'relax':o.kind,contact:pilot?.contact,aspect,edit,presentation,fps:s.look==='fps',baseline:s.baseline,legacyElbow:s.legacyElbow,recoil:s.force*.01,vfx:s.fx,manual:s.manual?{mag:s.mag*.01,slide:s.slide*.01}:undefined,worldCamera:worldCam})
+   const full=s.look==='body'&&s.layer==='full'
+   let joints
+   if(full){
+     figure??=createBodyRig({surfaces:m.surfaces})
+     floor??=inspectionFloor()
+     m.scene.add(figure.root,floor.root)
+     figure.pose(o.body,{inverse:worldCam.matrixWorldInverse,includeSeat:!!pilot})
+     floor.pose(figure,o,worldCam,!!pilot)
+     joints=figure.joints()
+   }else{figure?.root.removeFromParent();floor?.root.removeFromParent()}
+   m.pose({...o,joints,kind:pilot?'relax':o.kind,contact:pilot?.contact,aspect,edit,presentation,fps:s.look==='fps',baseline:s.baseline,legacyElbow:s.legacyElbow,recoil:s.force*.01,vfx:s.fx,manual:s.manual?{mag:s.mag*.01,slide:s.slide*.01}:undefined,worldCamera:worldCam})
    m.arms.root.visible=s.layer!=='gun'
    if(s.layer==='arms')m.gun.root.visible=m.flash.group.visible=m.flash.sprite.visible=false,m.flash.light.intensity=0
-   overlay(m,s);fixture(o.plan,worldCam)
+   overlay(m,s,full?figure:null);fixture(o.plan,worldCam)
    const camera=aim(o,aspect)
    m.flash.sprite.quaternion.copy(camera.quaternion)
    renderer.clear();sky(renderer,aspect,day?2:s.light==='paper'?1:s.light==='night'?-1:0)
@@ -202,16 +226,21 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
      try{renderer.render(m.scene,camera)}finally{m.scene.remove(pilot.mount)}
    }else renderer.render(m.scene,camera)
    $('model').textContent=o.plan?'TRAVERSE':o.kind==='sticks'?'FLIGHT CONTROL':o.kind!=='armed'||s.layer==='arms'?'AX-04':a.slot?'VX-9':'SR-17'
-   $('caption').textContent=old?'LEGACY   /   v0.3.0':presentation?'C-T   /   DROP     •     v0.6.1':'FIRST-PERSON   /   v0.6.1'
+   $('caption').textContent=old?'LEGACY   /   v0.3.0':presentation?'C-T   /   DROP     •     v0.7.0':'FIRST-PERSON   /   v0.7.0'
    $('badge').textContent=old?'03    LEGACY':s.look==='fps'?'FPS':s.look==='left'?'L  /  HAND':s.look==='right'?'R  /  HAND':s.look==='detail'?'WEAPON':presentation?'ORBIT   /   AURORA':'ORBIT'
-   if(pilot)$('caption').textContent='PILOT   /   '+(tick<78?'GRIP':tick<=data.length-62?'HOLD':'RELEASE')+'    •    v0.6.1'
+   if(pilot)$('caption').textContent='PILOT   /   '+(tick<78?'GRIP':tick<=data.length-62?'HOLD':'RELEASE')+'    •    v0.7.0'
    $('reticle').hidden=s.look!=='fps'||!!o.plan||!!pilot
    const mm=o=>Math.round(o.state.error*1000)
    $('stats').textContent=old?'':(s.layer==='gun'?'':('IK　L '+mm(m.arms.left)+'　R '+mm(m.arms.right)+' mm'))
    if(s.clip==='reload'&&!old&&!s.manual){
      const start=eventTick('magOut'),end=eventTick('magIn'),u=(tick-start)/(end-start)
      const phase=u<0?'握り替え':u<.34?'引き抜き':u<.64?'交換':u<1?'差し込み':tick<eventTick('rack')?'装填':'構えに戻る'
-     $('caption').textContent='RELOAD    /    '+phase+'    •    v0.6.1'
+     $('caption').textContent='RELOAD    /    '+phase+'    •    v0.7.0'
+   }
+   if(full){
+     $('badge').textContent='FULL BODY'
+     $('caption').textContent='AX-04    /    '+clips[s.clip][0]+'    •    v0.7.0'
+     $('stats').textContent=pilot?'SEAT   '+Math.round(100*o.body.seat)+' %':'L   '+(o.body.feet[0].planted?'LOCK':'—')+'     R   '+(o.body.feet[1].planted?'LOCK':'—')
    }
    mark('slot',a.slot)
    const now=anchors.filter(a=>a.i<=tick).at(-1)
@@ -220,9 +249,9 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
    $('count').textContent=bare.includes(s.clip)?'AX-04':(a.slot?'VX-9  ':'SR-17  ')+String(a.ammo[a.slot]).padStart(2,'0')
    if(s.clip==='drill'||s.clip==='empty'){
      const status=words[a.action]||'READY'
-     if(!old)$('caption').textContent=(s.clip==='drill'?'DRILL':'EMPTY')+'    /    '+(now?now.label:status)+'    •    v0.6.1'
+     if(!old)$('caption').textContent=(s.clip==='drill'?'DRILL':'EMPTY')+'    /    '+(now?now.label:status)+'    •    v0.7.0'
    }
-   if((s.baseline||s.legacyElbow)&&!old)$('caption').textContent=$('caption').textContent.replace('v0.6.1',s.baseline?'v0.4.4':'v0.5.0')
+   if((s.baseline||s.legacyElbow)&&!old)$('caption').textContent=$('caption').textContent.replace('v0.7.0',s.baseline?'v0.4.4':'v0.5.0')
    $('seek').value=tick
    $('seek').style.setProperty('--at',100*tick/(data.length-1)+'%')
    $('frame').textContent=(tick/120).toFixed(3)+' s　/　'+String(tick).padStart(3,0)+' T'
@@ -243,7 +272,7 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
   const [p,q]=touches.values()
   return !p?null:q?{x:(p.x+q.x)/2,y:(p.y+q.y)/2,d:Math.hypot(p.x-q.x,p.y-q.y),pan:true}:p
  }
- const zoom=f=>{s.cam.range=sat(s.cam.range*f,.085,4);pending=true}
+ const zoom=f=>{s.cam.range=sat(s.cam.range*f,.085,s.look==='body'?9:4);pending=true}
  stage.onpointerdown=e=>{
    if(e.target.closest('button')||s.look==='fps'||s.look==='drop')return
    stage.setPointerCapture(e.pointerId)
@@ -277,7 +306,7 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
  all('[data-layer]',b=>b.onclick=()=>{
    old=false;s.layer=b.dataset.layer
    if(s.layer==='gun')look('detail')
-   else if(s.look==='detail')look('orbit')
+   else if(s.look==='detail'||s.look==='body'&&s.layer!=='full')look('orbit')
    sync()
  })
  all('[data-color]',b=>b.onclick=()=>{s.accent=b.dataset.color;sync()})
@@ -321,21 +350,21 @@ export function createStudio({renderer,weapon:m,audio,pilotPreview,volume=()=>.3
  click('reset',()=>{s=initial();playing=true;old=false;motion();sync()})
  click('export',()=>{
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}))
-  a.href=url;a.download='Stride-v061-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  a.href=url;a.download='Stride-v070-'+s.clip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
  })
  click('import',()=>$('file').click())
  $('file').onchange=async e=>{
    try{
     const file=e.target.files[0];if(!file||file.size>65536)throw Error()
     restore(await file.text());$('msg').textContent='復元しました'
-   }catch{$('msg').textContent='v0.4.0〜v0.6.1 のポーズ JSON を確認してください'}
+   }catch{$('msg').textContent='v0.4.0〜v0.7.0 のポーズ JSON を確認してください'}
    e.target.value=''
  }
- const api={get audible(){return audible},get active(){return active},get state(){return s},get frame(){return data[Math.round(s.tick)]},get old(){return old},
+ const api={get audible(){return audible},get active(){return active},get state(){return s},get figure(){return figure},get frame(){return data[Math.round(s.tick)]},get old(){return old},
    open(slot=0){
     root.hidden=false;root.classList.remove('cinema','drawer');$('show').hidden=true;lastSize=''
     document.body.classList.add('inspecting');active=true;old=false
-    if(!data.length){s.slot=slot;s.clip='drill';motion();Object.assign(s.settings,m.settings)}
+    if(!data.length){s.slot=slot;s.clip='idle';motion();Object.assign(s.settings,m.settings);look('body')}
     sync();render()
    },key(e){
     const key=e.code
