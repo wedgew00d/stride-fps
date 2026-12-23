@@ -1,4 +1,4 @@
-"""STRIDE v0.7.1 | Real keyboard events, emulated standard trigger and manual 120 Hz range."""
+"""STRIDE v0.7.2 | Real keyboard events, emulated standard trigger and manual 120 Hz range."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os

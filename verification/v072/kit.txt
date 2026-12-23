@@ -1,0 +1,6 @@
+STRIDE 0.7.2 FLOW / optional arms / SR-17 / VX-9 / cabin grip OK
+World socket / grip / control handover / release OK
+Armrests / moving cabin / parented camera / both grip centres OK
+Feet-only pass / repeated draw / return to whole body OK
+Body / 120 Hz / leg IK / reset / disposal OK
+Portable stow and first-person Studio preview match for both slots

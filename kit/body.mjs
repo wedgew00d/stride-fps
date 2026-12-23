@@ -1,4 +1,4 @@
-// STRIDE 0.7.1 | Body Awareness. Render-only leg targets. Y up, -Z forward, metres.
+// STRIDE 0.7.2 | Body Awareness. Render-only leg targets. Y up, -Z forward, metres.
 // Feed every fixed step, including those falling between two draws. Never writes to player/view.
 import {STEP,clamp,damp} from './controller.mjs'
 import {smooth} from './contact.mjs'

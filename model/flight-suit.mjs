@@ -1,4 +1,4 @@
-// STRIDE v0.7.1 • AX-04 ORBIT. Local millimetres, +Y up and -Z forward.
+// STRIDE v0.7.2 • AX-04 ORBIT. Local millimetres, +Y up and -Z forward.
 // Variable superellipse sections let the cloth flatten under straps and flare over joints.
 import {trousers,cinch,harness,cordura,web,inlay} from './near-suit.mjs'
 import * as T from 'three'

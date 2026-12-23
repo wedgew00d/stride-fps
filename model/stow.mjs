@@ -1,4 +1,4 @@
-// STRIDE v0.7.1 | Shoulder pivot shared by the solved hands, magazine and gun.
+// STRIDE v0.7.2 | Shoulder pivot shared by the solved hands, magazine and gun.
 // Positive Z points towards the wearer. No camera movement or opacity animation.
 import * as T from 'three'
 const euler=new T.Euler(),axis=new T.Quaternion(),delta=new T.Vector3()

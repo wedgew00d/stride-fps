@@ -21,7 +21,7 @@ const screenFields=[
   ['aimScale','照準時感度　%',20,100,1],['fov','水平画角　16∶9',80,118,1],['fovGain','走行時の拡張　°',0,12,.1],
   ['motion','視点の揺れ　%',0,130,1],['volume','音量　%',0,100,1],['quality','描画解像度　%',50,125,5]
 ]
-const checks=[['body','胴体と脚を表示　Y'],['bodyShadow','プレイヤーの影'],['weapon','両腕と銃を表示　V'],['auto','前進時に自動で走る'],['invert','視点の上下を反転']]
+const checks=[['body','足元を表示　Y'],['bodyShadow','プレイヤーの影'],['weapon','両腕と銃を表示　V'],['auto','前進時に自動で走る'],['invert','視点の上下を反転']]
 const inputDials=[['tapMs','二度押し間隔　ms',140,400,5]]
 const aimDials=[['assistAngle','判定角度　°',.5,15,.1],['assistRange','有効距離　m',5,80,1],['assistStrength','補正の強さ　%',0,100,1]]
 const toggles=[['toggleAim','照準をトグルにする'],['toggleLow','しゃがみをトグルにする'],['doubleTap','WASD の二度押しで走る・滑る']]
@@ -134,9 +134,9 @@ export function settings(changed){
     views();persist();changed('quality')
   }
   $('save').onclick=()=>{
-    const content=JSON.stringify({version:'0.7.1',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
+    const content=JSON.stringify({version:'0.7.2',name:id,controller:profiles[id],options,measurements:measure(profiles[id])},null,2)
     const a=document.createElement('a')
-    a.download='Stride-'+id+'-v071.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
+    a.download='Stride-'+id+'-v072.json';a.href=URL.createObjectURL(new Blob([content],{type:'application/json'}))
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
   refresh();views()

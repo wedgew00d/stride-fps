@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {createLegFraming} from '../model/leg-framing.mjs'
 import {createBodyMotion,deckProbe} from '../kit/body.mjs'
 import {createBodyRig} from '../model/body.mjs'
 import {createBodyShadow} from '../model/body-shadow.mjs'
@@ -8,6 +9,7 @@ export function createBodyDisplay({scene,world,renderer,weapon,small}){
  mat.onBeforeCompile=weapon.surfaces.mat.onBeforeCompile
  mat.envMap=weapon.scene.environment;mat.envMapIntensity=1.16
  const rig=createBodyRig({surfaces:{...weapon.surfaces,mat}})
+ const frameLegs=createLegFraming()
  const shadow=createBodyShadow({world,scene,small})
  const portraitCam=new T.PerspectiveCamera(31,1,.05,18)
  let pose
@@ -40,18 +42,13 @@ export function createBodyDisplay({scene,world,renderer,weapon,small}){
        frame={...pose,pelvis,feet}
      }
      rig.pose(frame,{upper:false,includeSeat:false,eye:camera.position.y-pose.y})
-     const down=T.MathUtils.smoothstep(-pose.pitch,.96,1.46)
-     rig.bib.position.z+=(.045+.185*down)*pose.glide+.068*pose.low+.023*flex
-     rig.bib.scale.x=1.11+.17*flex
-     rig.bib.scale.y*=1+.235*pose.glide
      root.matrix.multiply(new T.Matrix4().makeTranslation(0,0,.16*flex-.237*bend))
      root.updateMatrixWorld(true)
+     const shadowBasis=frameLegs(rig,camera)
      if(opts.bodyShadow&&!seat){
        shadow.draw(renderer,rig,pose,{lower,armed:hasHands&&equipped&&!track,rifle:weapon.gun,
-          arms:hasHands?weapon.arms:null,orientation:camera.matrixWorld,pistol:!!weapon.gun?.pistol})
+          arms:hasHands?weapon.arms:null,orientation:shadowBasis,pistol:!!weapon.gun?.pistol})
      }
-     // Show the lower spine only. The helmet and chest shell surround the first-person eye.
-     // Torso and flight pack stay in the shadow and in the external rig.
    },
    hide(){rig.root.visible=false;shadow.root.visible=false},
    portrait(aspect,state,v,eye){

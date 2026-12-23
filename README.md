@@ -1,29 +1,34 @@
-# STRIDE v0.7.1　Body Awareness
+# STRIDE v0.7.2　Body Awareness
 
 [ブラウザで試遊](https://wedgew00d.github.io/stride-fps/)　／　[LINE で開く](https://wedgew00d.github.io/stride-fps/?openExternalBrowser=1)　／　[Studio を開く](https://wedgew00d.github.io/stride-fps/#studio)
 
-[試験場](index.html)　／　[全身 Studio](examples/Stride-v071-Studio.html)　／　[v0.7.0 と比較](media/v071/STRIDE-v071-Compare.html)　／　[実行映像](media/v071/STRIDE-v071-Stow.mp4)　／　[移植用 Kit](dist/STRIDE-v071-Kit.zip)　／　[組み込み](KIT.md)　／　[変更と検証](NOTES.md)
+[試験場](index.html)　／　[全身 Studio](examples/Stride-v072-Studio.html)　／　[v0.7.1 と比較](media/v072/STRIDE-v072-Compare.html)　／　[実行映像](media/v072/STRIDE-v072-Feet.mp4)　／　[移植用 Kit](dist/STRIDE-v072-Kit.zip)　／　[組み込み](KIT.md)　／　[変更と検証](NOTES.md)
 
 WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要。試験場の初期タイプは **FLOW**。既にこのサイトで設定を保存している場合はその選択を優先する。`1` ～ `3` は空きのまま。CORE と SNAP は画面のボタン、`G` →「移動特性」、パッドの方向キー右で選べる。
 
-![STRIDE v0.7.1 タイトル](media/v071/STRIDE-v071-Title.jpg)
+![STRIDE v0.7.2 タイトル](media/v072/STRIDE-v072-Title.jpg)
 
-## v0.7.1　ORBIT の近景と V 操作
+## v0.7.2　足元の見え方
+
+**7 → V** で銃を下げて太腿、膝当て、ブーツの見え方を確認する。**C** でしゃがみ、もう一度 C で立つ。視線を少し上げて **Shift ＋ W → C** で滑走。見下ろしても胸元の板状の部分と腰の留め具を視界に入れず、全身の影と Studio の身体は残した。
+
+[比較画面](media/v072/STRIDE-v072-Compare.html) は左が v0.7.1、右が v0.7.2。同じ入力、場所、視線で立ち・しゃがみ・滑走・武装を比較できる。境界をドラッグするか、版のボタンで全面表示する。
+
+## V 操作
 
 - **V で下げる、もう一度で構え直す**。両手と銃は握りを保って画面下へ動く。動作中の押し直しにも対応。装填や持ち替えの途中なら、現在の手元をいったん画面外に出してから戻る。
 - **Q** で VX-9 へ。SR-17 より引き上げが短い。**B** は武器を持たない両手への切り替え。V で両腕ごと下げた状態とは別に扱う。
 - **M → FPS → 収納** で試験場と同じ上下動を確認。Q で両武器を比較し、Space と Shift ＋左右で停止・1 tick 送り。Studio 内の V は従来の音声付き再生を維持。
-- [比較画面](media/v071/STRIDE-v071-Compare.html) で立ち、しゃがみ、滑走を選び、境界をドラッグ。参考画は設計用の生成画像。比較の左右には同じカメラと同じ入力時刻で描画した試験場の画面を使っている。
 
 ## 身体を確認する
 
-1. タイトルの **足元から** または `7` で、光を背に足元へ視線を落とす。スーツの胸元からベルト、太腿、ブーツまでを確認。`V` で両腕と銃を下げ、`C` でしゃがむ。`Y` で身体と影を一緒に切り替えられる。足元の開始地点へ戻ると身体は再びオンになる。
+1. タイトルの **足元から** または `7` で、光を背に足元へ視線を落とす。脚と床の影を確認。`V` で両腕と銃を下げ、`C` でしゃがむ。`Y` で足元と影を一緒に切り替えられる。足元の開始地点へ戻ると身体は再びオンになる。
 2. 少し視線を上げ、`Shift＋W` で走って `C`。地上滑走では片脚を先に出す。次は `Space` で跳んでから `C`。空中加速中の膝と、着地時の腰の沈みを比べる。`Backspace` で通常のスタートへ。
 3. `G` →「視点・音」で身体、プレイヤーの影、銃の表示を個別に変更。パッドやタッチでもタイトル／設定の「足元から」を使える。身体を隠すと影も消える。照準中のサイト、移動判定と射撃線は共通。
 4. `M` で Studio へ。**全身** で上下の連動、**FPS** で手元、**外部** で腕の握りを確認。「全身」で疾走や滑走を選ぶと支持脚の表示が変わる。ドラッグで回転、ホイールでズーム、右ドラッグでパン。`Space` で停止、`Shift` ＋左右で 1/120 秒送り、`H` で UI を隠す。
 5. **全身 → 操縦桿** を選び、132 T で一時停止して横へ回す。肘掛け・グリップ・座面・ペダルとの位置関係を確認できる。試験場では操縦台で前方の計器を見る。実機体への乗降・機体操作は含まない。
 
-[主観](media/v071/STRIDE-v071-Look.jpg)　／　[腰を落とす](media/v071/STRIDE-v071-Low.jpg)　／　[滑走](media/v071/STRIDE-v071-Slide.jpg)　／　[疾走](media/v071/STRIDE-v071-Sprint.jpg)　／　[着座](media/v071/STRIDE-v071-Seat.jpg)　／　[骨格](media/v071/STRIDE-v071-Joints.jpg)
+[主観](media/v072/STRIDE-v072-Look.jpg)　／　[腰を落とす](media/v072/STRIDE-v072-Low.jpg)　／　[滑走](media/v072/STRIDE-v072-Slide.jpg)　／　[疾走](media/v072/STRIDE-v072-Sprint.jpg)　／　[着座](media/v072/STRIDE-v072-Seat.jpg)　／　[骨格](media/v072/STRIDE-v072-Joints.jpg)
 
 ## 操縦視点をすぐ確認する
 
@@ -60,7 +65,7 @@ WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要�
 | Q ／ ホイール | メインとサブを切替 |
 | F ／ ホイール押し込み | 近接攻撃 |
 | 5 | 近接の練習地点へ |
-| 7 / Y | 足元を向いて再スタート / 身体と影の表示切替 |
+| 7 / Y | 足元を向いて再スタート / 足元と影の表示切替 |
 | 6 / Backspace | 接触訓練へ / スタートに戻る |
 | G・Esc / T | 一時停止と設定 / お手本の開始と終了 |
 | M / N / B | Studio / 新旧比較 / 武装と非武装 |
@@ -98,9 +103,9 @@ WebGL 2 対応ブラウザで `index.html` を開く。ネット接続は不要�
 
 試験場には SR-17 と VX-9、照準・しゃがみの切替操作、エイムアシスト、はしご、接触訓練、リプレイと武器比較が含まれる。`N` は手元の旧版比較、`Y` は身体表示の比較。Studio の `L` は SR-17 の支持腕、`G` は反動の比較。これらの比較設定は試験場の移動処理を変更しない。
 
-- [移植ガイド](KIT.md) と [最小例](examples/body.mjs) に身体の接続方法を記載。移動だけを使うプロジェクトは `portable/Stride-v071.mjs` だけで動作する。API でタイプを省略したときは従来どおり CORE。
-- [組み込み先の表示例](examples/Stride-v071-Minimal.html) は手元用。武装と非武装、ライト、操縦桿を切り替えられる。全身の検査は [Studio](examples/Stride-v071-Studio.html)。
-- [検査記録](verification/v071/) と [配布ファイルの照合表](SHA256SUMS)。Node.js 24、Three.js 0.170.0、esbuild 0.28.2 を使用。ブラウザ試験は Python 版 Playwright と Chromium を別途使用する。`CHROME` に起動可能なブラウザの絶対パスを指定できる。
+- [移植ガイド](KIT.md) と [最小例](examples/body.mjs) に身体の接続方法を記載。移動だけを使うプロジェクトは `portable/Stride-v072.mjs` だけで動作する。API でタイプを省略したときは従来どおり CORE。
+- [組み込み先の表示例](examples/Stride-v072-Minimal.html) は手元用。武装と非武装、ライト、操縦桿を切り替えられる。全身の検査は [Studio](examples/Stride-v072-Studio.html)。
+- [検査記録](verification/v072/) と [配布ファイルの照合表](SHA256SUMS)。Node.js 24、Three.js 0.170.0、esbuild 0.28.2 を使用。ブラウザ試験は Python 版 Playwright と Chromium を別途使用する。`CHROME` に起動可能なブラウザの絶対パスを指定できる。
 - [既存の武器・接触機能と履歴（v0.6.1）](https://github.com/wedgew00d/stride-fps/blob/4a4b7d578e8d8c5c43ef3fe2038a335ce2dd786b/README.md)。この参照先を試験場が読み込むことはない。
 
 ```sh
@@ -119,7 +124,8 @@ python tests/stow-browser.py
 python tests/stow-live.py
 python tests/make-compare.py
 python tests/review-stow.py
-python tests/stow-film.py review/stow
+python tests/feet-browser.py
+python tests/feet-film.py review/feet
 ```
 
 `index.html` と Studio の単体版にはライブラリとフォントのライセンス表示を同梱。ソースから配布するときは [Three.js](THREE-LICENSE.txt)、[fflate](FFLATE-LICENSE.txt)、[Barlow Condensed](fonts/OFL.txt)、[DM Mono](art/OFL.txt) の表示も残す。
@@ -127,4 +133,5 @@ python tests/stow-film.py review/stow
 ## Body Awareness の変更履歴
 
 - [v0.7.0](NOTES-v070.md)　全身リグ、脚の接地、着座と影を追加
-- [v0.7.1](NOTES.md)　飛行服を精細化し、V で腕と武器を下げて収納
+- [v0.7.1](NOTES-v071.md)　飛行服を精細化し、V で腕と武器を下げて収納
+- [v0.7.2](NOTES.md)　主観の上体を隠し、足元と影の構図を補正

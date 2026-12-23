@@ -1,8 +1,8 @@
-// STRIDE v0.7.1 • ready-to-use pilot sockets for a cockpit hull.
+// STRIDE v0.7.2 • ready-to-use pilot sockets for a cockpit hull.
 // The host updates the seat in metres; it can be attached to a moving vehicle.
 // Input samples are two signed stick axes. Supply a 120 Hz contact track, not render time.
 import {Vector3,Quaternion,Euler} from 'three'
-import {contactPose,pilotView,pilotControls,pilotSeat} from '../portable/Stride-Arms-v071.mjs'
+import {contactPose,pilotView,pilotControls,pilotSeat} from '../portable/Stride-Arms-v072.mjs'
 export function createArmrestRig(seat,layout=pilotSeat){
  const {sticks,hands,drive}=pilotControls(seat,layout)
  const clip={latch:78,end:139,hold:true}

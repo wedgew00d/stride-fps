@@ -1,4 +1,4 @@
-// STRIDE v0.7.1 | ORBIT • close-range textile panels and harness hardware.
+// STRIDE v0.7.2 | ORBIT • close-range textile panels and harness hardware.
 // All pieces in millimetres, bound to the original hip, thigh, patella and ankle frames.
 import * as T from 'three'
 import {batch,node} from './shapes.mjs'

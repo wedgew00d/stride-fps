@@ -1,11 +1,11 @@
-// STRIDE v0.7.1 • standalone Kit check. Host supplies one three@0.170.0.
+// STRIDE v0.7.2 • standalone Kit check. Host supplies one three@0.170.0.
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v071.mjs'
-import {createViewmodel} from '../portable/Stride-Arms-v071.mjs'
+import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v072.mjs'
+import {createViewmodel} from '../portable/Stride-Arms-v072.mjs'
 import {tape} from '../studio/clips.mjs'
 import {cabinHands} from './pilot.mjs'
-assert.equal(VERSION,'0.7.1')
+assert.equal(VERSION,'0.7.2')
 const pilot=createHumanFPS(flatWorld(),{name:'FLOW'})
 for(let i=0;i<60;i++)pilot.update({forward:1,run:true},STEP)
 assert.ok(pilot.body.speed>9)
@@ -72,6 +72,18 @@ assert.equal(pilotBody.suit.core.head.visible,true)
 assert.ok(pilotBody.suit.legs.every(l=>l.state.error<1e-5))
 pilotBody.reset({z:3})
 assert.equal(pilotBody.frame.z,3)
+const inspection=new T.PerspectiveCamera(71,16/9,.025,100)
+inspection.position.set(0,1.666,3)
+inspection.rotation.x=-1.45
+inspection.updateMatrixWorld()
+pilotBody.frameFeet(inspection)
+const heldPose=pilotBody.suit.root.matrix.clone()
+pilotBody.frameFeet(inspection)
+assert.ok(pilotBody.suit.root.matrix.equals(heldPose))
+assert.ok(!pilotBody.suit.bib.visible&&!pilotBody.suit.core.torso.visible)
+pilotBody.update({},STEP)
+assert.ok(pilotBody.suit.core.torso.visible)
+console.log('Feet-only pass / repeated draw / return to whole body OK')
 pilotBody.dispose()
 assert.equal(room.children.length,0)
 console.log('Body / 120 Hz / leg IK / reset / disposal OK')

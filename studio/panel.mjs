@@ -12,7 +12,7 @@ export function panel(){
  const root=document.createElement('div')
  root.id='lab';root.hidden=true
  root.innerHTML=`
- <div class="stHead"><div class="stWord"><em>STRIDE</em><b>v0.7.1</b><span>BODY AWARENESS　/　STUDIO</span></div>
+ <div class="stHead"><div class="stWord"><em>STRIDE</em><b>v0.7.2</b><span>BODY AWARENESS　/　STUDIO</span></div>
    <div class="stActions"><button id="s-listen" title="音の切替 V">音ありで再生</button><button id="s-drawer">調整</button><button id="s-hide" title="H">UI 非表示</button><button id="s-leave">↩　試験場 <i>M</i></button></div>
  </div>
  <div id="s-stage">
@@ -38,7 +38,7 @@ export function panel(){
    <div class="stSegment"><span>01　/　HANDLING</span><b id="s-count"></b></div>
    <div class="stSplit"><button data-slot="0">SR-17</button><button data-slot="1">VX-9</button></div>
    <div class="stSplit stSmall"><button data-layer="full">両腕＋銃</button><button data-layer="arms">両腕のみ</button><button data-layer="gun">銃のみ</button></div>
-   <div class="stSplit stSmall" id="s-revs"><button data-rev="0">v0.4.4</button><button data-rev="1" title="L で左腕を比較">v0.5.0</button><button data-rev="2" title="現行の支持腕">v0.7.1</button></div>
+   <div class="stSplit stSmall" id="s-revs"><button data-rev="0">v0.4.4</button><button data-rev="1" title="L で左腕を比較">v0.5.0</button><button data-rev="2" title="現行の支持腕">v0.7.2</button></div>
    <div class="stSplit stSmall" id="s-picks"><button data-pick="drill">連続デモ</button><button data-pick="burst">ADS 連射</button><button data-pick="empty">撃ち切り</button></div>
    <div class="stSplit stCue"><button id="s-earlier" title="前のイベント">‹</button><span id="s-note"></span><button id="s-later" title="次のイベント">›</button></div>
    <div class="stSplit stSmall"><button id="s-gripView">握りを確認</button><button id="s-replay">リロード　R</button></div>
@@ -73,13 +73,13 @@ export function panel(){
  return root
 }
 export const handEdit=()=>({grip:'auto',offsets:Array.from({length:5},()=>[0,0,0,0]),ik:100,pole:25,twist:0})
-export const initial=()=>({version:'0.7.1',legacyElbow:false,force:100,fx:true,report:true,foley:true,baseline:false,slot:0,clip:'idle',tick:0,layer:'full',look:'drop',light:'studio',accent:'#ff6025',fabric:'#39414a',manual:false,slide:0,mag:0,
+export const initial=()=>({version:'0.7.2',legacyElbow:false,force:100,fx:true,report:true,foley:true,baseline:false,slot:0,clip:'idle',tick:0,layer:'full',look:'drop',light:'studio',accent:'#ff6025',fabric:'#39414a',manual:false,slide:0,mag:0,
  bones:false,tips:false,wire:false,targets:false,lens:32,rate:'1',side:'left',digit:'1',left:handEdit(),right:handEdit(),settings:defaults(),
  cam:{yaw:-1.12,elev:.24,range:1.03,pan:[0,0,0]}})
 export function decode(raw){
  const obj=JSON.parse(raw),s=initial()
  if(['0.4.0','0.4.1','0.4.2','0.4.3','0.4.4'].includes(obj?.version))Object.assign(obj,{version:s.version,legacyElbow:false,force:100,fx:true,report:true,foley:true,baseline:false})
- if(['0.5.1','0.6.0','0.6.1','0.7.0'].includes(obj?.version))obj.version=s.version
+ if(['0.5.1','0.6.0','0.6.1','0.7.0','0.7.1'].includes(obj?.version))obj.version=s.version
  if(obj?.version==='0.5.0')Object.assign(obj,{version:s.version,legacyElbow:false})
  if(obj?.version!==s.version)throw Error('version')
  const check=(x,a,b)=>{if(!Number.isFinite(x)||x<a||x>b)throw Error('range');return x}

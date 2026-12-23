@@ -46,5 +46,8 @@ exclude:
   - examples/stow.mjs
   - examples/Stride-v070-Minimal.html
   - examples/Stride-v070-Studio.html
+  - examples/Stride-v071-Minimal.html
+  - examples/Stride-v071-Studio.html
   - NOTES-v061.md
   - NOTES-v070.md
+  - NOTES-v071.md
