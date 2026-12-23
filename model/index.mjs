@@ -18,3 +18,4 @@ export {pilotSeat,pilotControls,pilotView} from './pilot.mjs'
 
 export {createBodyRig,solveLeg} from './body.mjs'
 export {createBodyShadow} from './body-shadow.mjs'
+export {stowTransform} from './stow.mjs'

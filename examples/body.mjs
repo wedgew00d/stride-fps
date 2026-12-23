@@ -1,7 +1,7 @@
-// STRIDE v0.7.0 • hips, legs and torso with the optional Three.js layer.
+// STRIDE v0.7.1 • hips, legs and torso with the optional Three.js layer.
 // The first person hands and external arm rig are independent of this example.
-import {createHumanFPS,createBodyMotion,deckProbe} from '../portable/Stride-v070.mjs'
-import {createBodyRig} from '../portable/Stride-Arms-v070.mjs'
+import {createHumanFPS,createBodyMotion,deckProbe} from '../portable/Stride-v071.mjs'
+import {createBodyRig} from '../portable/Stride-Arms-v071.mjs'
 
 export function createPilot(world,scene,{origin={},floor=world.boxes?deckProbe(world):undefined,firstPerson=false}={}){
   const player=createHumanFPS(world,{name:'FLOW'},origin)

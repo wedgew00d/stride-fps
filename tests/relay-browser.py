@@ -1,4 +1,4 @@
-"""STRIDE v0.7.0. Chromium touch emulation, simulated standard pad, keyboard arbitration."""
+"""STRIDE v0.7.1. Chromium touch emulation, simulated standard pad, keyboard arbitration."""
 from pathlib import Path
 import os,sys
 from playwright.sync_api import sync_playwright
@@ -21,7 +21,7 @@ with sync_playwright() as pw:
  def advance(n):
     ev("n=>pump(n)",n)
  def photo(name):
-    if len(sys.argv)>1:p.screenshot(path=Path(sys.argv[1])/('STRIDE-v070-Touch-'+name+'.jpg'),quality=93)
+    if len(sys.argv)>1:p.screenshot(path=Path(sys.argv[1])/('STRIDE-v071-Touch-'+name+'.jpg'),quality=93)
  def checkButtons():
     rects=ev("""()=>Array.from(document.querySelectorAll('#touch [data-act],#reset,#gear')).filter(e=>e.offsetWidth).map(e=>{
       const {left,right,top,bottom}=e.getBoundingClientRect()

@@ -1,3 +1,4 @@
+import {stowTransform,moveAssembly} from '../model/stow.mjs'
 import * as T from 'three'
 import {batch,decal,label,paint,surface} from './art.mjs'
 import {handling} from './handling.mjs'
@@ -153,7 +154,8 @@ export function instrument(){
   }),transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
   sprite.position.set(0,.02,-1.018);rig.add(sprite)
   let kick=0,glow=0,swayX=0,swayY=0,lastYaw,lastPitch
-  function draw(renderer,s,v,eye,dt,aspect,time,amount,state,sample){
+  const carry=new T.Matrix4()
+  function draw(renderer,s,v,eye,dt,aspect,time,amount,state,sample,lower=0){
     if(sample){kick=sample.kick;glow=sample.glow;cam.fov=sample.fov??58;cam.updateProjectionMatrix()}else if(cam.fov!==58){cam.fov=58;cam.updateProjectionMatrix()}
     if(cam.aspect!==aspect){cam.aspect=aspect;cam.updateProjectionMatrix()}
     const ads=v.ads,loose=1-ads,p=eye.phase,m=eye.weight*loose
@@ -175,6 +177,7 @@ export function instrument(){
     flash.position.z=state.slot?-.77:-1.03
     rig.position.y-=v.climbing*.53
     rig.rotation.x-=v.climbing*.48
+    if(lower)moveAssembly(rig,stowTransform(carry,lower,state.slot))
     sprite.material.opacity=glow;sprite.scale.setScalar(.263*glow)
     flash.intensity=glow*.4
     renderer.clearDepth()

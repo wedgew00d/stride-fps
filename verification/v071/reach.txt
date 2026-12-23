@@ -1,0 +1,49 @@
+0 drill wrist mm 0 shoulder mm 35.83 
+0 empty wrist mm 0 shoulder mm 7.111 
+0 idle wrist mm 0 shoulder mm 0 
+0 walk wrist mm 0 shoulder mm 23.254 
+0 sprint wrist mm 0 shoulder mm 0 
+0 jump wrist mm 0 shoulder mm 0 
+0 air wrist mm 0 shoulder mm 0 
+0 slide wrist mm 0 shoulder mm 0 
+0 land wrist mm 0 shoulder mm 0 
+0 crouch wrist mm 0 shoulder mm 0 
+0 aim wrist mm 0 shoulder mm 33.959 
+0 shoot wrist mm 0 shoulder mm 0 
+0 burst wrist mm 0 shoulder mm 35.913 
+0 reload wrist mm 0 shoulder mm 7.147 
+0 swap wrist mm 0 shoulder mm 12.905 
+0 melee wrist mm 0 shoulder mm 7.203 
+0 mantle wrist mm 0 shoulder mm 35.004 
+0 ladder wrist mm 0 shoulder mm 0 
+0 stow wrist mm 0 shoulder mm 0 
+0 open wrist mm 0 shoulder mm 0 
+0 fist wrist mm 0 shoulder mm 0 
+0 grab wrist mm 0 shoulder mm 0 
+1 drill wrist mm 0 shoulder mm 35.616 
+1 empty wrist mm 0 shoulder mm 0 
+1 idle wrist mm 0 shoulder mm 0 
+1 walk wrist mm 0 shoulder mm 0 
+1 sprint wrist mm 0 shoulder mm 0 
+1 jump wrist mm 0 shoulder mm 0 
+1 air wrist mm 0 shoulder mm 0 
+1 slide wrist mm 0 shoulder mm 0 
+1 land wrist mm 0 shoulder mm 0 
+1 crouch wrist mm 0 shoulder mm 0 
+1 aim wrist mm 0 shoulder mm 0 
+1 shoot wrist mm 0 shoulder mm 0 
+1 burst wrist mm 0 shoulder mm 0 
+1 reload wrist mm 0 shoulder mm 0 
+1 swap wrist mm 0 shoulder mm 0 
+1 melee wrist mm 0 shoulder mm 7.203 
+1 mantle wrist mm 0 shoulder mm 35.004 
+1 ladder wrist mm 0 shoulder mm 0 
+1 stow wrist mm 0 shoulder mm 0 
+1 open wrist mm 0 shoulder mm 0 
+1 fist wrist mm 0 shoulder mm 0 
+1 grab wrist mm 0 shoulder mm 0 
+{
+  count: 5882,
+  maxError: 2.220446049250313e-16,
+  maxOffset: 0.0359130163469612
+}

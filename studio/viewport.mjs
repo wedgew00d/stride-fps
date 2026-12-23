@@ -55,7 +55,8 @@ export function targetsOverlay(scene){
   if(!root.visible)return
   const edges=[],fingers=[],marks=[],points=[]
   for(const arm of [m.arms.left,m.arms.right]){
-    const k=arm.state
+    const k={...arm.state}
+    for(const name of ['shoulder','elbow','wrist','goal'])k[name]=m.arms.root.localToWorld(k[name].clone())
     if(mode.bones){
       edges.push(k.shoulder,k.elbow,k.elbow,k.wrist)
       points.push(k.shoulder,k.elbow,k.wrist)

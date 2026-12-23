@@ -1,0 +1,3 @@
+1120 740 OK A/B, frames, full screen comparison, concept, no external requests
+390 844 OK A/B, frames, full screen comparison, concept, no external requests
+844 390 OK A/B, frames, full screen comparison, concept, no external requests

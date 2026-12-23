@@ -1,6 +1,6 @@
 import {createBodyMotion} from '../kit/body.mjs'
 import {createHandling} from '../kit/handling.mjs'
-import {PROFILES,spawn,step,STEP,newView,viewStep,sampleView,createArsenal,boxWorld,findClimb,WEAPONS} from '../kit/index.mjs'
+import {createStow,PROFILES,spawn,step,STEP,newView,viewStep,sampleView,createArsenal,boxWorld,findClimb,WEAPONS} from '../kit/index.mjs'
 import {ease} from '../model/interaction.mjs'
 export const clips={
  drill:['連続デモ',888],empty:['撃ち切り装填',288],idle:['待機',300],walk:['歩行',240],sprint:['疾走',180],jump:['ジャンプ',144],air:['空中スライド',180],slide:['地上スライド',160],land:['着地',112],crouch:['しゃがみ',180],
@@ -11,6 +11,7 @@ export const bare=['open','fist','grab','sticks','stow']
 export const frames=(name,slot)=>name==='reload'?Math.ceil(WEAPONS[slot].reload*120)+47:clips[name][1]
 // Build a fixed-step tape from exactly the same movement, view and weapon updates as the range.
 export function tape(name,slot=0){
+ const carry=name==='stow'?createStow():null
  const gait=createBodyMotion(),data=[],world=boxWorld(),gear=createArsenal(),driver=createHandling()
  const t=PROFILES.FLOW,n=frames(name,slot),c=name==='mantle'||name==='ladder'
  world.add(0,-.5,-10,100,1,100)
@@ -53,10 +54,13 @@ export function tape(name,slot=0){
    const rig={...v}
    let kind=bare.includes(name)?name:'armed'
    if(name==='stow'){
+     if(i===18)carry.request('hidden')
+     if(i===113)carry.request('armed')
+     carry.step(slot)
      const f=ease(.1,.39,phase)*(1-ease(.63,.91,phase))
      kind=f>.97?'stow':'armed';rig.climbing=f
    }
-   data.push({body,handling,time:i*STEP,phase,kind,isTraverse:c,state,v:rig,eye,plan,kick:Math.exp(-21*since),glow:Math.max(0,1-18*since),motion:.7,
+   data.push({stow:carry?.amount,body,handling,time:i*STEP,phase,kind,isTraverse:c,state,v:rig,eye,plan,kick:Math.exp(-21*since),glow:Math.max(0,1-18*since),motion:.7,
     events:events.map(e=>e.type),s:{yaw:s.yaw,pitch:s.pitch,climb:plan,y:s.y}})
  }
  return data

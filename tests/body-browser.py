@@ -1,8 +1,8 @@
-"""STRIDE v0.7.0 · deterministic input, fixed-step camera comparison and Studio. python tests/body-browser.py [out]"""
+"""STRIDE v0.7.1 · deterministic input, fixed-step camera comparison and Studio. python tests/body-browser.py [out]"""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os,sys
-out=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v070')
+out=Path(sys.argv[1] if len(sys.argv)>1 else 'media/v071')
 out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage'])
@@ -18,7 +18,7 @@ with sync_playwright() as pw:
  def ev(expr):
     return p.evaluate('()=>{const t=strideTest,K=t.studio,P=t.pilotBody;'+expr+'}')
  def snap(name):
-    p.screenshot(path=str(out/('STRIDE-v070-'+name+'.jpg')),type='jpeg',quality=94)
+    p.screenshot(path=str(out/('STRIDE-v071-'+name+'.jpg')),type='jpeg',quality=94)
     print(name,flush=True)
  def key(key,ticks=0):
     p.keyboard.press(key)
@@ -30,8 +30,9 @@ with sync_playwright() as pw:
  key('7',4)
  assert ev('return t.state.id==="FLOW"&&P.rig.root.visible&&P.shadow.root.visible&&P.rig.bib.visible&&!P.rig.core.head.visible')
  snap('Look')
- key('v',4)
- assert ev('return !t.state.options.weapon')
+ key('v',56)
+ snap('Feet')
+ assert ev('return !t.state.options.weapon&&!t.carry.visible')
  before=shot()
  key('y')
  assert ev('return !t.state.options.body&&!P.rig.root.visible&&!P.shadow.root.visible')
@@ -39,7 +40,8 @@ with sync_playwright() as pw:
  snap('Off')
  key('y')
  assert shot()==before
- snap('Feet')
+ snap('Restore')
+ key('7',4)
  key('c',40)
  assert ev('return P.frame.low>.7')
  snap('Low')

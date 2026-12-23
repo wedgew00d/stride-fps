@@ -1,4 +1,4 @@
-// STRIDE 0.7.0 | Body Awareness. Render-only leg targets. Y up, -Z forward, metres.
+// STRIDE 0.7.1 | Body Awareness. Render-only leg targets. Y up, -Z forward, metres.
 // Feed every fixed step, including those falling between two draws. Never writes to player/view.
 import {STEP,clamp,damp} from './controller.mjs'
 import {smooth} from './contact.mjs'
@@ -142,7 +142,7 @@ export function createBodyMotion({floor,build=pilotBuild}={}){
      if(walking)pelvis[1]=min(pelvis[1],ankle[1]+Math.sqrt(max(.21,len*len-u*u-w*w)))
      feet.push({side:d,ankle,toe,tip,planted:!!plants[i],lift:h})
    }
-   return {x:s.x,y:s.y,z:s.z,yaw:angle,pelvis,feet,build,seat,glide,air,low,
+   return {x:s.x,y:s.y,z:s.z,yaw:angle,pelvis,feet,build,seat,glide,air,low,pace,
     roll:-side*.064*pace-.047*sin(phase)*pace-.09*glide,
     lean:mix(-.12-.105*run-.24*low+.23*glide-.13*hook-.23*press,-.065,seat),
     twist:carry*(.087*sin(phase+.32)*pace+.042*side*pace)+glide*.129,

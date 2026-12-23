@@ -1,0 +1,27 @@
+Locked sole samples 252 max drift 2.220446049250313e-16 m
+Whole-body tape 23 clips 9992 ankles, peak local travel 0.09200000000000012 m. Minimum sole Y -1.3877787807814457e-16
+Seated legs, minimum bottom-plane clearance 0.29772408722232824 m
+✔ The 120 Hz movement, view, events and aim are identical with and without a body (901.625428ms)
+✔ Stationary ground, crouch and moving foot strikes hold the heel and toe on the deck (474.023046ms)
+✔ Movement clips keep the two bone lengths, joint continuity and ground clearance (1632.98205ms)
+✔ Air slide extends a leg without cancelling ascent and landing compresses the pelvis (86.385463ms)
+✔ Seat and feet rewind from the same latch without ever lifting the visor into the forward view (216.054968ms)
+✔ Shoe samples pick the upper deck and ignore a high ceiling (47.653865ms)
+✔ Body data and pose round-trip, including the previous 0.6.1 inspector (155.940448ms)
+{ slot: 0, down: 40, up: 46 }
+{ slot: 1, down: 33, up: 38 }
+✔ Stow and raise have distinct mass, first and last ticks ease and input gates immediately (32.347976ms)
+✔ Request reversal preserves pose and rate, even on repeated presses (14.938747ms)
+✔ Empty hands and armed grips trade places only outside the frame (0.361214ms)
+✔ Action on V is cancelled just once. Pose retains the correct magazine and round count until off screen (9.98452ms)
+✔ Grip sockets, trigger, lens, magazine and rest pose stay coherent during transport (834.919322ms)
+✔ Both guns and both arms clear the viewport before the visibility switch (876.001551ms)
+✔ Older Studio settings import under v0.7.1 without rescaling poses (6.920837ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27056.669322

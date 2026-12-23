@@ -1,50 +1,49 @@
-# STRIDE v0.7.0　Body Awareness　／　2026-12-23
+# STRIDE v0.7.1　Body Awareness　／　2026-12-23
 
-[試験場](index.html)　／　[全身 Studio](examples/Stride-v070-Studio.html)　／　[操作と検査手順](README.md)　／　[移植](KIT.md)　／　[映像](media/v070/STRIDE-v070-Body.mp4)
+[試験場](index.html)　／　[比較](media/v071/STRIDE-v071-Compare.html)　／　[7秒の実行映像](media/v071/STRIDE-v071-Stow.mp4)　／　[操作](README.md)　／　[移植](KIT.md)
 
-## 基準と判断
+## 制作基準
 
-- 本人確認済みの基準は [STRIDE v0.6.1](https://github.com/wedgew00d/stride-fps/tree/4a4b7d578e8d8c5c43ef3fe2038a335ce2dd786b)。作業開始時の単体試遊版・main・Pages の HTML が一致した。SHA-256 は `8465f555397847d60f1870507342047df076fb6ae1f6a168365c5777ce662813`。この v0.7.0 は確認用の試遊版。
-- 継承する評価は FLOW の操作感、銃を構えたときの支持腕、操縦時に視線が前を向き、手と肘が下に収まる構図。移動タイプの `1` ～ `3` への割り当ては復活させない。新しい全身を見せるために視野角や入力の応答を変更しない。
-- 共通資料の参照点は [browser-game-notes main 180f0d7](https://github.com/wedgew00d/browser-game-notes/tree/180f0d730781bd152367797730601465e79accf7)。`Games-Start.md`、AGENTS、START_HERE、GUIDE、PREFERENCES と作品・移行元の索引から選んだ。`stride-fps` と `interaction` の接触の所有権、`multipart-character-rig` と `mecha-ik-validation` の部位ごとの長さ・目標誤差、`motion-capture-retargeting` の支持足、`motion-library-video-qa` の時刻固定、`dynamic-camera` の視点と表示の分離を採用した。動きは既存の入力シミュレーションから生成した。
-- Mecha Action Lab の Twin Control と v0.3.2〜0.3.3 のスケール検証を踏まえ、身体はメートル基準、機体側の倍率はホストの責務とした。Side View Lab v0.3.1 から、異なる姿勢で肩・手首・握り位置を同時に確かめる方法を取り入れた。外部作品のモデルや素材は追加していない。
+今回の本人確認済みの出発点は、v0.7.0 の試遊版とそのソース。v0.7.1 は試遊後に主観で上体の薄さが見えると指摘された。確認済みの FLOW、SR-17 の左腕の見切れ方、操縦時の肘掛けと視界、V を押していないときの武器操作を踏襲した。設定を保存していない時は FLOW、1〜3 は空き。
 
-## 共通化した処理
+- `STRIDE-v070-source.zip` の SHA-256 は `16916f1219d56932eade6c741e9e59ba06c4188b463e3f1f8350e27805f14c26`。展開後に同梱のチェックサムを照合した。
+- 着手時の [stride-fps main](https://github.com/wedgew00d/stride-fps/tree/4a4b7d578e8d8c5c43ef3fe2038a335ce2dd786b) は v0.6.1。配布確認前の v0.7.0 と v0.7.1 をここで追跡する。今回の作業ではリポジトリと Pages を変更していない。
+- Games-Start.md と [browser-game-notes main cadfd30](https://github.com/wedgew00d/browser-game-notes/tree/cadfd3051503b1f8d83622ab376d9571ed8aacf1) の AGENTS、START_HERE、GUIDE、PREFERENCES、作品と参照資料の索引を確認。STRIDE の既存の把持と操縦画角、Material Maker Lab の素材別の周波数とエッジ処理、Mecha Action Lab の単位規約を継承。v0.7.0 の資料参照点 180f0d7 以後の Game Environment Lab v0.7.0 のスケール検討も踏まえ、ワールド 1 単位＝1 m とし、見下ろしの補正は描画側に置いた。
 
-| ファイル | 役割 |
-| --- | --- |
-| [kit/body.mjs](kit/body.mjs) | 120 Hz の姿勢。足音に使う歩幅位相、地面の高さ、滑走・降着・登攀・着座、足裏の接地。描画への依存なし |
-| [model/body.mjs](model/body.mjs) | 左右の脚の二関節 IK と腰・胸・頭、肩の座標。主観の胸元と外部の外装を切り替える |
-| [model/flight-suit.mjs](model/flight-suit.mjs) | 断面を変えた袖口・布地・ベルト・装甲、靴、ヘルメット、ハーネス、座面とペダル。既存 ORBIT の表面処理を共有 |
-| [model/body-shadow.mjs](model/body-shadow.mjs) | 姿勢のシルエットと接地影。静的な試験場の影とは独立したローカル投影 |
-| [src/body-display.mjs](src/body-display.mjs) | 試験場とタイトルの表示、カメラに近い部位の出し分け。身体はワールドの深度を使う |
-| [studio/clips.mjs](studio/clips.mjs) と [studio/index.mjs](studio/index.mjs) | 23 動作の再生テープ、全身カメラ、支持足の表示、既存の手元・操作具との合成 |
-| [examples/body.mjs](examples/body.mjs) | 身体をホストに接続する最小例。歩幅は描画回数に依存しない |
+## 画面で確認した差と対処
 
-## 画面とリグの調整記録
+[近景の参考画](media/v071/STRIDE-v071-Concept.png) は v0.7.0 の見下ろしと滑走の画角から生成したデザイン検討用。試験場ではジオメトリと表面処理で再構築している。カメラの前に参考画を貼る処理や実行時の外部取得はない。
 
-1. 最初の主観表示では腰の丸い上面が見え、ブーツが隠れた。主観では胸元をベルトへつなぎ、深く見下ろすと腰の見える位置を最大 16 cm 後方へ補正。照準、接触中と登攀中には銃を下げる補正をかけない。発射判定は従来のカメラから行う。
-2. 地面に足を置く短い区間をワールド座標に固定。靴の前後と中央を探り、段差では一番高い面を使う。踏み出し・滑走の切替で足先が跳んだため、足首の非接地区間に移動上限を追加。初期試作の約 236 mm/tick から、この動作群で最大 92 mm/tick に短縮した。
-3. 肩がカメラ基準だと走行時に胴から離れた。全身では胸のソケットから腕を解き、銃の構えも同時に調整。さらに縁を押す終盤、カメラの沈みと腰の高さが一致せず、よじ登り 52 T で約 198 mm、はしご 148 T で約 93 mm の IK 目標ずれが生じた。接触の時刻に合わせて股関節を曲げ、胸を倒す。手を戻す既存の軌道、腕の長さ、入力と移動判定は維持した。
-4. ひじ掛けの操縦桿は `latch=78` で保持、`end=139` で解放。腰、膝と足は同じ接触時刻から作るので、確定前の取り消しでも同じ経路を戻る。主観では計器を優先し、座面とペダルは全身 Studio で表示する。
+- 主観で目に入る範囲を先に決めた。[胸元と腿](model/near-suit.mjs) は金属の差し込み口、中央の引き手、ウェビング、交差した縫い糸、ベルトに圧迫された布の断面を立体化。左右の腿は縫い目の流れを皺の山と谷に沿わせた。
+- [膝とブーツ](model/flight-suit.mjs) は膝の外周、保護材、内側のパッド、擦れ、靴ひもとハトメを分けた。[素材](model/surfaces.mjs) は近景用の織りと使用感を指定した面だけに適用。武器の既存の仕上げを保つ。
+- 最初の確認で、しゃがむと胸の布がストラップを覆い、滑走では右の腿がバックルの一部を隠した。[主観側](src/body-display.mjs) で姿勢と俯角を見て胸元の位置と幅を補正。深く見下ろした時に生地から突き出していたファスナーは、布の実際の頂点列に沿わせた縫い目に変更した。
+- 体格を一律に伸縮させると照準・足の長さ・他作品への持ち込みが不安定になる。立位では足を基準に腰を引き、速度に応じて通常歩行の接地へ戻す。身体表示は実際の当たり判定から分離。皺は布シミュレーションを使わず、脚の回転に追従する形状として成形している。
 
-## 検証範囲
+## V の動作
 
-- [自動テスト](verification/v070/unit.txt) は 139 件成功。3 タイプで身体あり／なしの入力列を照合。歩行・走行の平面上の支持足 252 点で滑りは 1 µm 未満。23 動作の足首 9,992 点で骨長と地面との関係を検査。操縦中の脚の頂点は下側視錐台面の外側に最小 298 mm。
-- [外部表示の到達範囲](verification/v070/reach.txt) は両銃 22 動作 5,882 件。よじ登り・はしごは毎 tick、他は 4 tick ごと。上腕 308 mm、前腕 268 mm を維持。目標に対する手首の残差は 1 µm 未満、肩の前方移動は最大 36 mm。独立の操縦桿は [ブラウザで検査](verification/v070/pilot-browser.txt)。これはソケットと関節の検査で、指や布の全ポリゴン間での衝突保証は含まない。
-- [足元と影](verification/v070/body-browser.txt) では `Y` で同一 tick のままカメラ・投影・弾数を照合。しゃがみ、滑走、操縦台の着座と解放、全身表示、骨格、縦画面を確認。[登攀の再検査](verification/v070/body-climb.txt) は [よじ登り](media/v070/STRIDE-v070-Mantle.jpg) と [はしご](media/v070/STRIDE-v070-Ladder.jpg) の両手。
-- [通常起動](verification/v070/relay-live.txt) はテスト用 URL 引数を使わず、試験場・操縦・離脱と Studio のコマ送りを確認。[通し入力](verification/v070/relay-film.txt) はセル、起動、ゲート、台への登攀、計器 3/3、解放、弾数維持を確認。[入力](verification/v070/relay-browser.txt) は模擬ゲームパッドとタッチ。[配布版の動作](verification/v070/kit.txt) は別ホストで検査。
-- Chromium 158.0.8127.0、WebGL 2、SwiftShader、Playwright、Node.js 24.24.0。端末サイズ、タッチとゲームパッドはエミュレーション。DS4 とスマートフォンの実機、ハードウェア GPU のフレーム時間は未測定。
+| 銃 | 下げる | 戻す |
+| --- | ---: | ---: |
+| SR-17 | 40 tick、約 333 ms | 46 tick、約 383 ms |
+| VX-9 | 33 tick、275 ms | 38 tick、約 317 ms |
 
-## 試験場固有の条件
+- [状態](kit/stow.mjs) は 120 Hz で進む。V の目標と現在の把持、射撃可能かどうかを別々に持つ。押し直すとその位置から減速し、逆方向へ動く。装填や持ち替えの途中は旧ポーズを退避し、外に下げ切ってから再装備する。弾数は従来の装填確定 tick に従う。引き金を握り続けた場合は再入力まで発射しない。
+- [変換](model/stow.mjs) は肩付近を中心にロール、銃口の下げ、引き寄せを合成。武器、手、マガジンを同じ変換で運ぶ。視野角やワールドカメラに収納用の補正は入れない。影の簡略リグも腕を体側へ戻す。
+- アクション中の手は接触先を優先する。操縦中の V は従来通り無効。V で隠したまま操縦台に入った場合も、手が接触した後、離れると再び隠れる。右クリックの注視は維持。
+- Studio の「FPS → 収納」は 18 tick から下げて 113 tick から引き上げる。Q で切り替えた両武器について、Kit の動作と各 tick を照合。外部の全身ビューには肩の位置を固定する従来の収納クリップを残した。Studio 内の V は音声付き再生に使用。
 
-影は 320²、タッチ時 192²。ヘルメット・胴体・両脚に、関節と武器ソケットから作る腕・銃の簡略形状を組み合わせ、箱形の床と段差の水平な上面に投影する。操縦台の使用中は影を止める。垂直な壁や任意の斜面への投影、足首の任意の法線への追従、機体への実際の乗降・操作、全身の物理当たり判定は対象外。一般のメッシュ床へ移す場合の差し替え箇所は [KIT.md](KIT.md) に記載。
+## 試験と再現手順
 
+- [自動テスト](verification/v071/unit.txt) は 146 件。V の反転、装填の確定前後、把持点のローカル座標、FOV、390×844 相当・16:9・21:9 のフレーム外判定、旧 Studio 保存形式を含む。[入力・移動・武器のソース照合](verification/v071/controls.txt) では v0.7.0 と同一の 11 ファイルを確認。最終調整後の[身体と収納の再検査](verification/v071/recheck.txt) も収録。
+- [試験場](verification/v071/stow-browser.txt) では V の押し直し、R の途中で V、R2 押しっぱなしと再入力、VX-9、B、操縦台の解除、注視と ADS、Studio の姿勢巻き戻しを確認。[接触](verification/v071/relay-browser.txt) は標準配列の仮想パッド、タッチ入力、844×390・390×844・667×320 で検査。
+- [足元・影・姿勢](verification/v071/body-browser.txt) で Y の前後のカメラ行列、投影、弾数、操縦、表示切り替えを検査。[全身 IK](verification/v071/reach.txt) は両銃の 22 動作で両手合計 5,882 件。肩の最大補正は約 35.91 mm。[よじ登り 52 T と梯子 148 T](verification/v071/body-climb.txt) も再検査。
+- [通常の描画ループでの V](verification/v071/stow-live.txt) では、実際のキーイベントを送って上げ下げの途中で弾数表示が追従し、G で停止できることを確認。
+- [通常起動](verification/v071/relay-live.txt) は URL 引数なし。試験場から操縦台を使って解除し、Studio でコマ送り。[比較](verification/v071/compare.txt) は 3 サイズでドラッグ、姿勢の切り替え、参考画を確認。[配布 Kit](verification/v071/kit.txt) は展開したものを実行。
+- [映像](verification/v071/film.txt) は Chromium の試験場で 120 Hz の 5 tick ごとに 1 フレームを描画。960×540、24 fps、7秒。実際のゲーム入力に合わせてキーを送り、視線角は撮影用に指定。上端に武器名と V の進行を重ねた。音はゲーム内音源を同じ時刻でオフラインミックスし、[映像の音](verification/v071/sound.txt) だけ 16 dB 上げた。端末の実測 FPS を表す映像ではない。
+- [比較画面](media/v071/STRIDE-v071-Compare.html) のキャプチャは 1280×720。両版の「足元から」で 4 tick、V から 56 tick。しゃがみは再スタートの 4 tick 後に C を押して 40 tick。滑走は再スタート直後に視線を −0.95 rad、Shift ＋ W を 42 tick、C から 26 tick 後。`python tests/previous.py 旧版のHTML` で左側、`python tests/body-browser.py` で右側を保存し、`python tests/make-compare.py` で結合する。
+- Chromium 158.0.8127.0、WebGL 2、SwiftShader、Playwright、Node.js 24.24.0。実際のブラウザで起動。スマートフォン、DS4、ユーザー環境の GPU での速度と音量バランスは実機未確認。
 
-## 映像の読み方
-
-動画は 960 × 540、20 fps、音声なし。前半 6.5 秒は 120 Hz の 6 tick ごとに取った実行画面。主観の走行・空中滑走・着地から、全身の回り込みと疾走へ移る。後半 5.5 秒は滑走、操縦画面、着座、骨格を停止した状態で比較する。ゲーム本体には既存の環境音・足音・銃声・操作音がある。撮影方法は [tests/body-film.py](tests/body-film.py) と [tests/encode-body.sh](tests/encode-body.sh)。ソフトウェア描画の収録時間を実機パフォーマンスの目安にはしない。
+影の受けは試験場の水平な床と段差に限定。操縦席では従来通り投影しない。収納後の背負い位置や実際のホルスターへの装着、動的な布の衝突計算は含まない。
 
 ## 収録版
 
-試遊時の単体 HTML と同じ内容を収録した。版ごとの調整と検証結果はこの記録と[前版のメモ](NOTES-v061.md)を参照。
+試遊時の単体 HTML と同じ内容を収録した。版ごとの調整と検証結果はこの記録と[前版のメモ](NOTES-v070.md)を参照。

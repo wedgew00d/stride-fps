@@ -21,7 +21,7 @@ export function createSurfaces({accent='#ff6025',cloth='#39414a'}={}){
  mat.onBeforeCompile=shader=>{
    Object.assign(shader.uniforms,u)
    shader.vertexShader='attribute vec4 finish; attribute vec2 wear; varying vec4 vFinish; varying vec2 vWear,vTile; varying vec3 labPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-    '#include <begin_vertex>\nvFinish=finish;vWear=wear;vTile=uv*mix(.42,.65,finish.w);labPos=(modelMatrix * vec4(position,1.)).xyz;')
+    '#include <begin_vertex>\nvFinish=finish;vWear=wear;vTile=uv*((finish.z>.1&&finish.z<.5)?(finish.z<.36?.322:.093):mix(.42,.65,finish.w));labPos=(modelMatrix * vec4(position,1.)).xyz;')
    shader.fragmentShader='uniform vec3 trim,clothTone,contacts[2],contactRidge[4];uniform sampler2D grainTex,twillTex,hideTex;varying vec4 vFinish; varying vec2 vWear,vTile; varying vec3 labPos;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`
      #include <color_fragment>
@@ -43,13 +43,22 @@ export function createSurfaces({accent='#ff6025',cloth='#39414a'}={}){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.56,.52),min(1.,scuff*.78+line*.16));
      diffuseColor.rgb*=max(.43,1.+(ink.b-.5)*mix(.82,1.89,vFinish.w)+(marks.b-.5)*.51+(dirt.b-.5)*.32);
      diffuseColor.rgb*=1.+hide*((flesh.b-.5)*.85-.066);
+     // 0.21/0.29 are the close-view woven panels, 0.42 is chipped enamel or hardware.
+     // Keep the hand and weapon material values unchanged.
+     float suit=step(.10,vFinish.z)*(1.-step(.49,vFinish.z));
+     float weave=suit*vFinish.w;
+     float paint=suit*(1.-vFinish.w);
+     float pick=ink.b-.5;
+     float spots=smoothstep(.59,.895,marks.a+(.5-dirt.b)*.7);
+     diffuseColor.rgb*=max(.36,1.+weave*(pick*1.35+(dirt.b-.5)*.73-.13)+paint*((dirt.b-.5)*.49-.19*spots));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.5,.44),paint*(.64*scuff+.095*line));
      float dst=min(distance(labPos,contacts[0]),distance(labPos,contacts[1]));
      float occ=mix(.46,1.,smoothstep(.009,.081,dst));
      float fingerDist=min(distance(labPos,contactRidge[0]),distance(labPos,contactRidge[1]));
      float thumbDist=min(distance(labPos,contactRidge[2]),distance(labPos,contactRidge[3]));
      occ*=mix(.54,1.,smoothstep(.009,.043,fingerDist))*mix(.66,1.,smoothstep(.004,.031,thumbDist));
      diffuseColor.rgb*=occ*pow(max(.05,vWear.y),.72);`)
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vFinish.x+.028+.34*(ink.b-.5)+.31*(marks.b-.5)+.15*(dirt.b-.5)-scuff*.13-line*.095+.052*burnish*(patina-.5),.19,1.);')
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vFinish.x+.028+.34*(ink.b-.5)+.31*(marks.b-.5)+.15*(dirt.b-.5)+.028*weave+.137*spots*paint-scuff*.13-line*.095+.052*burnish*(patina-.5),.19,1.);')
     .replace('#include <metalnessmap_fragment>','float metalnessFactor=mix(vFinish.y,.92,scuff);')
     .replace('#include <normal_fragment_maps>',`
      vec3 dpdx=dFdx(vViewPosition), dpdy=dFdy(vViewPosition);
@@ -59,11 +68,12 @@ export function createSurfaces({accent='#ff6025',cloth='#39414a'}={}){
      vec2 slope=((ink.rg-.5)+(marks.rg-.5)*.45)*(mix(.45,.75,vFinish.w)+.32*hide);
      normal=normalize(normal+tdir*slope.x+cross(normal,tdir)*slope.y);
      if(vFinish.z>1.5)totalEmissiveRadiance=diffuseColor.rgb*1.7;`)
-    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vWear.y*occ; reflectedLight.indirectSpecular*=vWear.y*occ; reflectedLight.directSpecular*=mix(.28,1.,vWear.y);')
+    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=vWear.y*occ; reflectedLight.indirectSpecular*=vWear.y*occ; reflectedLight.directSpecular*=mix(.28,1.,vWear.y)*(1.-.71*weave);')
     .replace('#include <opaque_fragment>',`
      // Soft shoulder for close specular reflections, independent of host tone mapping.
      if(vFinish.z<1.5){
        outgoingLight *= mix(.84,.96,hard);
+       outgoingLight*=1.-.115*weave+.05*paint;
        vec3 hi=max(outgoingLight-.25,vec3(0.));
        outgoingLight=min(outgoingLight,vec3(.25))+hi/(1.+hi*1.27);
      }

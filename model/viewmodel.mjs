@@ -1,3 +1,4 @@
+import {stowTransform,moveAssembly} from './stow.mjs'
 import * as T from 'three'
 import {createHandling} from '../kit/handling.mjs'
 import {V,node} from './shapes.mjs'
@@ -33,7 +34,8 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    }
    scene.environmentIntensity=(dark?.42:range?.95:.89)*exposure
  }
- const performance=createHandling()
+ const performance=createHandling(),lowerMatrix=new T.Matrix4()
+ let lowered=false
  let handling=null,newShot=false
  let kick=0,glow=0,yaw,pitch,swayX=0,swayY=0,dist=1,bright=1
  const api={scene,camera,arms,guns,sticks,surfaces,flash,settings,illuminate,
@@ -50,6 +52,12 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    // World contact needs the range framing from the very first tick of the approach.
    if(o.presentation&&o.isTraverse)o={...o,presentation:false}
    const {state,eye,aspect,kind,plan}=o
+   if(lowered&&arms){
+     arms.root.position.set(0,0,0);arms.root.quaternion.identity();arms.root.scale.setScalar(1)
+     arms.root.updateMatrixWorld(true)
+   }
+   lowered=!!o.lower
+   if(lowered)stowTransform(lowerMatrix,o.lower,state.slot)
    // Settle the last subpixel of exponential ADS for both the pose and projection.
    // Never modify the fixed-tick state, targeting ray, aim assist or recoil.
    const v=o.v.ads>.9999&&o.v.ads<1?{...o.v,ads:1}:o.v
@@ -68,6 +76,12 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    for(const stick of sticks)stick.visible=kind==='sticks'
    const poses=equipped&&(!plan||grasp<1)?weaponPose(gun,state,v,eye,{kick:0,motion:1,time:0,swayX:0,swayY:0,distance:1,...o,settings}):{}
    if(gun)gun.root.userData.ammo=state.ammo[state.slot]
+   // Work in view space until both gripping targets are resolved. Transport the two
+   // IK solutions and all weapon subassemblies together, including their contact AO.
+   if(lowered){
+     if(armed)moveAssembly(gun.root,lowerMatrix)
+     if(arms)moveAssembly(arms.root,lowerMatrix)
+   }
    if(arms){
      arms.root.visible=true
      for(const [i,side] of ['left','right'].entries()){
@@ -97,7 +111,7 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
      armed?{time:0,motion:1,swayX:0,swayY:0,...o,settings,v}:null,guns)
    return api
  },
- draw(renderer,s,v,eye,dt,aspect,time,motion,state,worldCamera,world,radius,kind,contact=null,beforeWorld=null){
+ draw(renderer,s,v,eye,dt,aspect,time,motion,state,worldCamera,world,radius,kind,contact=null,beforeWorld=null,lower=0){
    const dx=s.yaw-(yaw??s.yaw),dy=s.pitch-(pitch??s.pitch)
    yaw=s.yaw;pitch=s.pitch
    swayX=swayX*Math.exp(-14*dt)+sat(dx*.067,-.016,.016)
@@ -109,7 +123,7 @@ export function createViewmodel({settings=defaults(),surfaces=createSurfaces(),w
    illuminate('range',sun,bright)
    if(scene.environment)scene.environmentRotation.setFromQuaternion(worldCamera.quaternion.clone().invert())
    const inspectDown=contact||s.climb?0:ease(.78,1.39,-s.pitch)
-   api.pose({inspectDown,state,v,eye,time,motion,aspect,kind,plan:s.climb,worldCamera,radius,kick,glow,swayX,swayY,distance:dist,fps:true,handling,catchFlash:newShot,contact})
+   api.pose({lower,inspectDown,state,v,eye,time,motion,aspect,kind,plan:s.climb,worldCamera,radius,kick,glow,swayX,swayY,distance:dist,fps:true,handling,catchFlash:newShot,contact})
    newShot=false
    if(beforeWorld)beforeWorld()
    // Contact pass shares world projection & depth. Only free viewmodels clear the world depth.

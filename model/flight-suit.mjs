@@ -1,5 +1,6 @@
-// STRIDE v0.7.0 • AX-04 ORBIT. Local millimetres, +Y up and -Z forward.
+// STRIDE v0.7.1 • AX-04 ORBIT. Local millimetres, +Y up and -Z forward.
 // Variable superellipse sections let the cloth flatten under straps and flare over joints.
+import {trousers,cinch,harness,cordura,web,inlay} from './near-suit.mjs'
 import * as T from 'three'
 import {node,batch,print} from './shapes.mjs'
 const {sin,cos,PI,abs,pow}=Math
@@ -33,6 +34,7 @@ function form(b,rings,m,n=.77,fold=0,segments=24){
    nn.setXYZ(k,a.x,a.y,a.z);nn.setXYZ(k+segments,a.x,a.y,a.z)
  }
  b.add(g,0,0,0,m,null,1,.7)
+ return p
 }
 function band(b,y,w,d,h,m,z=0){
  form(b,[[y-h/2,w-3,d-3,z,.61],[y-h/2+2,w,d,z],[y+h/2-2,w,d,z],[y+h/2,w-3,d-3,z,.70]],m,.8,0,20)
@@ -50,20 +52,14 @@ function label(parent,x,y,z,w,h,text,ink='#d8e0d9'){
 }
 function thigh(g,s,d){
  const b=batch(g,s,'Vector weave • thigh')
- const rings=[]
- for(let j=0;j<=34;j++){
-   const t=j/34,y=20-458*t
-   const f=98-35*t+8*sin(PI*t)-15*pow(1-t,6)-8*pow(t,6)
-   rings.push([y,f,f+9,7-11*sin(PI*t),.94-.24*pow(t,6),4*d])
+ trousers(b,d)
+ const strap=cinch(g,s,d),strip=batch(strap,s,'Woven thigh band')
+ band(strip,0,89,99,40,web)
+ for(const j of [-1,1]){
+   band(strip,j*17,89.7,99.7,4,'seal')
+   band(strip,j*14,89.6,99.6,2.7,[0x494039,.86,.04])
  }
- form(b,rings,'fabric',.92,1)
- for(const [y,w,r,h] of [[-129,101,108,34],[-312,84,95,32]]){
-   band(b,y,w,r,h,'band',-3)
-   band(b,y+9,w+1,r+1,5,'leather',-3)
-   b.box(d*36,y,-r-4,43,h+5,10,'gun',4,[0,-d*.21,0])
-   b.box(d*36,y,-r-10,32,15,5,'void',2,[0,-d*.21,0])
-   b.box(d*39,y,-r-12,10,16,6,'accent',2,[0,-d*.21,0])
- }
+ strip.finish()
  // A flared utility pouch on the left and a rigid holster on the right.
  b.side(88*d,[[-71,-102],[48,-117],[63,-160],[50,-289],[32,-325],[-52,-310],[-76,-250]],34,'grip',4)
  b.side(110*d,[[-60,-130],[48,-143],[47,-289],[27,-309],[-42,-298],[-63,-270]],28,d<0?twill:'plate',4)
@@ -75,10 +71,6 @@ function thigh(g,s,d){
  }
  b.box(127*d,-223,-9,9,109,37,'band',3)
  b.box(134*d,-198,-9,8,32,24,d>0?'accent':'titan',3)
- b.seam([[d*75,-92,-73],[d*67,-153,-81],[d*63,-241,-78],[d*55,-304,-73],[d*49,-365,-59]],2.3,'seal')
- b.seam([[-d*70,-142,-76],[-d*66,-223,-73],[-d*57,-299,-76],[-d*42,-369,-61]],1.5,'thread')
- b.face(-100,[[-34,-148],[24,-150],[44,-181],[30,-264],[8,-294],[-28,-280],[-43,-186]],10,'knit',3)
- for(let i=0;i<4;i++)b.box(0,-189-i*19,-108,58-i*4,8,5,'leather',2,[0,0,.13*d])
  b.finish()
 }
 function calf(g,s,d){
@@ -104,30 +96,45 @@ function calf(g,s,d){
  b.finish()
 }
 function joint(g,s,d){
+ g.scale.set(.963,.932,.903)
  const b=batch(g,s,'Floating patella • 04')
  b.oval(0,0,0,72,87,79,'knit',null,.69)
- b.oval(0,0,-46,78,107,58,'grip')
+ b.oval(0,0,-36,75,89,57,web)
  for(let i=-1;i<=1;i++)b.oval(0,66+i*15,-40,68,17,41,'grip')
- b.box(0,84,-48,104,24,67,'oxide',8,[-.31,0,0])
- for(const j of [-1,0,1])b.box(0,96+j*5,-48-j*12,94,8,6,j===1?'titan':'rubber2',2,[-.27,0,0])
- b.box(22,106,-74,29,6,9,'accent',1,[-.27,0,0])
+ form(b,[[48,72,57,-47,.56],[68,75,57,-44],[85,71,56,-39,.71],[95,66,49,-42],[104,61,44,-42,.55]],web,.69,.12)
+ b.box(0,91,-69,94,17,38,web,9,[-.16,0,0])
+ for(const j of [-1,1])b.box(0,101,-59+j*12,81,5,3,'seal',1,[-.3,0,0])
+ b.box(d*24,102,-73,33,7,11,'accent',1.7,[-.2,0,0])
  for(const a of [-1,1]){
    b.rod([a*62,0,-24],[a*81,0,-24],40,'oxide',34,18)
    b.rod([a*81,0,-24],[a*84,0,-24],21,'titan',20,18)
    b.rod([a*84,0,-24],[a*86,0,-24],15,'void',15,12)
  }
- const shell=[[-64,61],[-38,94],[29,94],[67,60],[71,-21],[44,-84],[0,-101],[-45,-81],[-70,-12]]
- b.face(-76,shell,48,'coal',5)
- b.face(-105,shell.map(([x,y])=>[x*.879,y*.887]),20,ceramic,4)
- b.face(-117,[[-52,32],[-22,58],[41,58],[57,33],[49,-12],[18,-73],[-21,-73],[-48,-21]],9,iron,3)
- b.face(-123,[[-41,26],[-20,48],[22,48],[45,28],[30,-28],[14,-53],[-17,-53],[-34,-21]],6,'oxide',2)
- b.box(0,57,-122,47,7,5,'accent',1)
- for(let i=0;i<3;i++)b.box(-1,-27+i*9,-127,29+5*i,3,3,i===2?'light':'rubber',1)
- fastener(b,45,35,-121);fastener(b,-45,35,-121)
+ const shell=[[-69,54],[-41,85],[38,85],[67,51],[71,-17],[48,-79],[31,-92],[-30,-92],[-49,-77],[-70,-21]]
+ const resize=(a,b)=>shell.map(([x,y])=>[x*a,y*b])
+ b.face(-75,resize(1.04,1.08),39,'grip',5)
+ b.face(-92,resize(1,1.02),22,web,4)
+ b.face(-106,resize(.98,.96),20,[0x776e60,.56,.39,.42,0,.65],4.8)
+ b.face(-114,resize(.90,.88),20,[0xded6c3,.445,.28,.42,0,.72],7.6)
+ b.face(-125,resize(.8,.747),8,'seal',3)
+ b.face(-129,resize(.782,.733),7,[0x807b72,.365,.7,.42,0,.51],2.8)
+ b.face(-133,resize(.672,.671),7,inlay,2.4)
+ b.box(0,55,-135,48,8,6,'oxide',1.3)
+ b.box(0,56,-138,42,5,3,'accent',1)
+ b.box(0,-23,-137,43,9,4,'void',2)
+ b.box(0,-23,-139,37,4.4,2,'light',1.3)
+ for(const sign of [-1,1]){
+   const x=46*sign
+   b.rod([x,29,-128],[x,29,-135],7.2,'void',7.1,12)
+   b.rod([x,29,-134],[x,29,-136],5.1,'titan',4.8,10)
+   b.rod([x,29,-136],[x,29,-137],2.6,'void',2.5,6)
+   b.seam([[sign*49,-51,-124.8],[sign*54,-45,-124.8],[sign*59,-27,-124.8]],.88,'gun')
+ }
  b.finish()
- label(g,0,18,-127,43,31,d<0?'04':'AX')
+ label(g,0,10,-137.5,43,29,d<0?'04':'AX','#ede4d6')
 }
 function shoe(g,s,d){
+ g.scale.x=1.076
  const b=batch(g,s,'Flight boot • layered welt')
  // Heel and toe are independent cross sections rather than a scaled capsule.
  const sole=[[-76,53,136,-63],[-85,57,141,-65],[-64,60,145,-67],[-53,58,142,-67]]
@@ -140,11 +147,25 @@ function shoe(g,s,d){
  form(b,[[-59,58,141,-67],[-42,59,140,-67],[-14,58,129,-60],[0,56,96,-29],[25,58,75,-8],[60,62,70,1],[88,57,63,2]],'leather',.67)
  form(b,[[-61,59,56,-155],[-42,60,57,-155],[-19,56,53,-154],[-9,49,40,-148]],'rubber',.61)
  b.box(0,-36,-209,61,16,7,'seal',3)
- for(let j=0;j<4;j++){
-   const y=12+j*13,z=-106+j*14
-   b.rod([-36,y-9,z],[-36,y+1,z],5,'gun')
-   b.rod([36,y-9,z],[36,y+1,z],5,'gun')
-   for(const a of [-1,1])b.rod([a*35,y,z],[-a*35,y+9,z+12],2.3,'rubber2',2.3,6)
+ for(let j=0;j<2;j++)b.seam([[-46,-20,-182-j*2],[-26,-12,-199-j*2],[0,-11,-202-j*2],[26,-12,-199-j*2],[46,-20,-182-j*2]],1.42,'rubber2')
+ // Raised tongue, stitched rubber toe cap and two staggered rows of lacing.
+ const seam=[[-53,-33,-171],[-47,-21,-166],[-31,-10,-161],[0,-7,-158],[31,-10,-161],[47,-21,-166],[53,-33,-171]]
+ b.seam(seam,2.7,'seal');b.seam(seam.map(([x,y,z])=>[x,y+1.4,z-1]),.88,'thread')
+ b.box(0,25,-101,76,112,26,'grip',9,[.83,0,0])
+ for(const side of [-1,1]){
+    b.box(side*41,23,-99,16,119,16,'leather',6,[.83,side*-.12,0])
+    b.seam([[side*49,-19,-153],[side*45,0,-131],[side*43,25,-108],[side*43,53,-81]],1.1,'thread')
+ }
+ for(let j=0;j<3;j++)b.seam([[-33,-9-j*2,-167-j*9],[0,-7-j*1.5,-167-j*9],[33,-9-j*2,-167-j*9]],1.55,'seal')
+ for(let j=0;j<5;j++){
+   const y=-1+j*15,z=-129+j*14.25
+   const w=32+j
+   for(const a of [-1,1]){
+     b.rod([a*w,y-6,z+3],[a*w,y+3,z-4],5.7,'titan',5.1,10)
+     b.rod([a*w,y+3,z-4],[a*w,y+4,z-5],3.6,'void',3.4,10)
+     const p=[a*w,y+5,z-6],r=[-a*w,y+18,z+6]
+     b.seam([p,[a*13,y+11+a*1.75,z-4],[0,y+14+a*2,z-1-a*2],r],2.4,[0x524e48,.76,.06,.29,1])
+   }
  }
  band(b,72,62,70,32,'rubber')
  b.box(0,73,-70,80,20,9,'coal',3);b.box(-d*19,73,-76,17,14,4,'accent',1)
@@ -294,22 +315,23 @@ export function seatHardware(g,s){
 // with the third-person belt. No helmet interior is submitted to the first-person pass.
 export function chestInsert(parent,s){
  const g=node(parent,'AX-04 • chest facing'),b=batch(g,s)
- form(b,[[68,140,99,0,.66],[145,148,108,8],[220,166,108,21],[390,182,109,85],[550,193,112,173],[700,189,113,256]],'fabric',.7,.43)
- for(let j=0;j<5;j++){
-   const y=155+36*j,z=-99+j*10
-   b.box(0,y,z,272,35,42,j%2?'rubber':'coal',6,[.30,0,0])
-   b.box(0,y+8,z-21,113,10,5,'leather',2,[.30,0,0])
- }
- b.box(0,436,-26,281,253,69,'oxide',12,[.47,0,0])
- b.box(0,406,-64,257,149,21,'plate',7,[.47,0,0])
- b.box(0,396,-81,99,108,21,'gun',5,[.47,0,0])
+ const facing=form(b,[[-64,132,98,-15,.55],[-22,170,132,-15,.65],[24,180,142,-14,.78],[63,181,146,-15,.92],[92,177,143,-12,.66],[117,171,128,-15],[138,169,120,-15],[149,164,118,-16,.54],[174,161,108,-12],[192,159,92,-18],[214,156,81,-15,.47]],cordura,.7,1)
+ // Keep the join flush on the curved fly. A straight zipper hovered at the
+ // waist when the camera looked almost vertically down in a crouch.
  for(const d of [-1,1]){
-   b.seam([[d*126,79,-60],[d*141,206,-55],[d*152,340,-60],[d*157,491,-1],[d*159,610,71]],21,'band')
-   b.seam([[d*131,113,-77],[d*143,208,-70],[d*145,356,-79],[d*148,465,-30],[d*150,596,34]],3,'wireBlue')
-   b.box(d*96,358,-105,81,67,36,'grip',6,[.46,0,0])
-   b.box(d*96,361,-125,57,48,15,iron,4,[.46,0,0])
-   b.box(d*96,362,-134,32,33,6,'void',3,[.46,0,0])
-   b.box(d*96,356,-142,26,13,5,d>0?'accent':'rubber2',2,[.46,0,0])
+   const line=(x,z)=>Array.from({length:8},(_,j)=>{
+     const k=3*(25*(j+1)+18),l=k+3*d
+     const blend=x/Math.abs(facing[l])
+     return [d*x,facing[k+1]+blend*(facing[l+1]-facing[k+1]),facing[k+2]+blend*(facing[l+2]-facing[k+2])-z]
+   })
+   b.seam(line(41,0),1.2,'seal')
+   b.seam(line(43,.7),.52,'thread')
+   b.seam(line(5,.2),1.6,'seal')
  }
- b.finish();return g
+ for(const d of [-1,1]){
+   b.seam([[d*110,24,-58],[d*132,116,-73],[d*120,178,-57],[d*124,204,-32]],12,web)
+ }
+ b.finish()
+ harness(g,s)
+ return g
 }

@@ -14,21 +14,40 @@ export function createBodyDisplay({scene,world,renderer,weapon,small}){
  const api={rig,shadow,get frame(){return pose},
    reset(s,v){motion.reset();pose=motion.step(s,v)},
    tick(s,v,track){pose=motion.step(s,v,track)},
-   draw(camera,track,opts,hasHands){
+   draw(camera,track,opts,hasHands,equipped=opts.weapon,lower=0){
      const display=opts.body,seat=track?.id==='pilot'
      const root=rig.root
      root.visible=!!display
      shadow.root.visible=false
      if(!display)return
      scene.add(root)
-     rig.pose(pose,{upper:false,includeSeat:false,eye:camera.position.y-pose.y})
-     // The shoulders pivot forward on deep downward looks. Apply the presentation offset
-     // to the silhouette too. The sight ray, contact camera and collision capsule stay put.
-     const flex=T.MathUtils.smoothstep(-pose.pitch,.58,1.41)*(1-.8*pose.glide)*(1-pose.low*.71)*(1-pose.seat)
-     root.matrix.multiply(new T.Matrix4().makeTranslation(0,0,.16*flex))
+     // For a deep look-down, shift the hips behind the planted boots as the wearer bends.
+     // Limit the drop using the existing bone lengths. The collision capsule never moves.
+     const flex=T.MathUtils.smoothstep(-pose.pitch,.6,1.41)*(1-pose.glide)*(1-pose.low*.82)*(1-pose.seat)
+     let frame=pose
+     const bend=flex*(1-pose.air)*(1-pose.pace)
+     if(bend>0){
+       const pelvis=[...pose.pelvis]
+       pelvis[2]+=.241*bend
+       const feet=pose.feet.map(f=>{
+         const ankle=[...f.ankle]
+         ankle[2]-=(.044+f.side*.084)*bend
+         const dx=ankle[0]-pelvis[0]-f.side*pose.build.stance,dz=ankle[2]-pelvis[2]
+         const len=pose.build.thigh+pose.build.shin-.008
+         pelvis[1]=Math.min(pelvis[1],ankle[1]+Math.sqrt(Math.max(.29,len*len-dx*dx-dz*dz)))
+         return {...f,ankle}
+       })
+       frame={...pose,pelvis,feet}
+     }
+     rig.pose(frame,{upper:false,includeSeat:false,eye:camera.position.y-pose.y})
+     const down=T.MathUtils.smoothstep(-pose.pitch,.96,1.46)
+     rig.bib.position.z+=(.045+.185*down)*pose.glide+.068*pose.low+.023*flex
+     rig.bib.scale.x=1.11+.17*flex
+     rig.bib.scale.y*=1+.235*pose.glide
+     root.matrix.multiply(new T.Matrix4().makeTranslation(0,0,.16*flex-.237*bend))
      root.updateMatrixWorld(true)
      if(opts.bodyShadow&&!seat){
-       shadow.draw(renderer,rig,pose,{armed:hasHands&&opts.weapon&&!track,rifle:weapon.gun,
+       shadow.draw(renderer,rig,pose,{lower,armed:hasHands&&equipped&&!track,rifle:weapon.gun,
           arms:hasHands?weapon.arms:null,orientation:camera.matrixWorld,pistol:!!weapon.gun?.pistol})
      }
      // Show the lower spine only. The helmet and chest shell surround the first-person eye.

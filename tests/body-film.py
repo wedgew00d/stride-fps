@@ -1,4 +1,4 @@
-"""STRIDE v0.7.0 · 120 Hz range and Studio. 20 fps, no audio. python tests/body-film.py frames"""
+"""STRIDE v0.7.1 · 120 Hz range and Studio. 20 fps, no audio. python tests/body-film.py frames"""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import base64,os,sys
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
    q.fillStyle='#091522dc';q.beginPath();q.moveTo(0,19);q.lineTo(322,19);q.lineTo(311,55);q.lineTo(0,55);q.fill()
    q.fillStyle='#ff6826';q.fillRect(18,27,5,19)
    q.font='italic 700 22px Barlow';q.fillStyle='white';q.fillText('STRIDE',33,44)
-   q.font='700 17px Barlow';q.fillStyle='#8cf2e5';q.fillText('v0.7.0',105,43)
+   q.font='700 17px Barlow';q.fillStyle='#8cf2e5';q.fillText('v0.7.1',105,43)
    q.fillStyle='#fcfdff';q.fillText('BODY  AWARENESS',173,43)
    q.fillStyle='#091522dc';q.fillRect(20,478,220,39)
    q.fillStyle='#ff7533';q.font='italic 700 22px Barlow';q.fillText(tag.slice(0,2),31,505)

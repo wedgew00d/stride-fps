@@ -1,11 +1,11 @@
-// STRIDE v0.7.0 • standalone Kit check. Host supplies one three@0.170.0.
+// STRIDE v0.7.1 • standalone Kit check. Host supplies one three@0.170.0.
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v070.mjs'
-import {createViewmodel} from '../portable/Stride-Arms-v070.mjs'
+import {VERSION,createHumanFPS,flatWorld,STEP} from '../portable/Stride-v071.mjs'
+import {createViewmodel} from '../portable/Stride-Arms-v071.mjs'
 import {tape} from '../studio/clips.mjs'
 import {cabinHands} from './pilot.mjs'
-assert.equal(VERSION,'0.7.0')
+assert.equal(VERSION,'0.7.1')
 const pilot=createHumanFPS(flatWorld(),{name:'FLOW'})
 for(let i=0;i<60;i++)pilot.update({forward:1,run:true},STEP)
 assert.ok(pilot.body.speed>9)
@@ -75,3 +75,17 @@ assert.equal(pilotBody.frame.z,3)
 pilotBody.dispose()
 assert.equal(room.children.length,0)
 console.log('Body / 120 Hz / leg IK / reset / disposal OK')
+
+import {createCarryHost} from './stow.mjs'
+for(const slot of [0,1]){
+ const host=createCarryHost(),data=tape('stow',slot)
+ host.gear.state.slot=slot
+ for(let i=0;i<data.length;i++){
+  if(i===18)host.set('hidden')
+  if(i===113)host.set('armed')
+  host.step()
+  assert.equal(host.pose.lower,data[i].stow)
+ }
+ assert.ok(host.carry.ready)
+}
+console.log('Portable stow and first-person Studio preview match for both slots')

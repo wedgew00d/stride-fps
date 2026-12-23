@@ -45,7 +45,7 @@ export function createBodyShadow({world,scene,small=false,direction=V(.78,.66,-.
    part.position.copy(a).lerp(b,.5);part.quaternion.setFromUnitVectors(up,axis.normalize())
  }
  const ground=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
- function draw(renderer,rig,p,{armed=true,pistol=false,rifle=null,arms=null,orientation=null}={}){
+ function draw(renderer,rig,p,{lower=0,armed=true,pistol=false,rifle=null,arms=null,orientation=null}={}){
    const {root:body,legs,core}=rig
    if(!(root.visible=p.y> -1))return
    used=0
@@ -68,21 +68,31 @@ export function createBodyShadow({world,scene,small=false,direction=V(.78,.66,-.
    cast.matrixAutoUpdate=false;cast.matrix.copy(body.matrix);cast.matrixWorldNeedsUpdate=true
    const torso=core.torso,fromView=orientation?body.matrix.clone().invert().multiply(orientation):null
    const eyePoint=v=>v.clone().applyMatrix4(fromView)
+   // The hand solver stores local points. V rotates the completed rig at its root.
+   const handPoint=v=>eyePoint(v.clone().applyMatrix4(arms.root.matrix))
+   // Below the frame, smoothly return the shadow to hanging arms and a chest sling.
+   const rest=T.MathUtils.smoothstep(lower,.43,.985)
    for(const d of [-1,1]){
      const shoulder=V(.19*d,.50,0).applyMatrix4(torso.matrix)
      const k=arms?.[d<0?'left':'right'].state
-     const elbow=k&&fromView?eyePoint(k.elbow):shoulder.clone().add(V(.1*d,-.27,-.04))
-     const hand=k&&fromView?eyePoint(k.wrist):shoulder.clone().add(V(d*.09,-.52,-.18))
+     const elbow=shoulder.clone().add(V(.1*d,-.27,-.04))
+     const hand=shoulder.clone().add(V(d*.09,-.52,-.18))
+     if(k&&fromView&&rest<1){
+       elbow.lerp(handPoint(k.elbow),1-rest)
+       hand.lerp(handPoint(k.wrist),1-rest)
+     }
      rod(shoulder,elbow,.072);rod(elbow,hand,.062)
-     if(k&&fromView)rod(hand,eyePoint(k.wrist.clone().lerp(k.elbow,-.33)),.049)
+     if(k&&fromView&&rest<1)rod(hand,handPoint(k.wrist.clone().lerp(k.elbow,-.33)).lerp(hand,rest),.049)
    }
-   if(armed&&rifle?.root.visible&&fromView){
-     const muzzle=eyePoint(rifle.muzzle.getWorldPosition(V()))
-     const mid=eyePoint(rifle.main.getWorldPosition(V()))
+   if(armed&&rifle?.root.visible&&fromView&&rest<1){
+     const sling=V(0,.18,0).applyMatrix4(torso.matrix)
+     const muzzle=eyePoint(rifle.muzzle.getWorldPosition(V())).lerp(sling,rest)
+     const mid=eyePoint(rifle.main.getWorldPosition(V())).lerp(sling,rest)
      rod(mid,muzzle,pistol?.036:.047)
      if(!pistol){
        rod(mid,mid.clone().lerp(muzzle,-.44),.055)
-       rod(mid.clone().lerp(muzzle,.28),mid.clone().lerp(muzzle,.28).add(V(0,-.162,0)),.044)
+       const well=mid.clone().lerp(muzzle,.28)
+       rod(well,well.clone().add(V(0,-.162*(1-rest),0)),.044)
      }
    }
    for(let i=used;i<rods.length;i++)rods[i].visible=false
@@ -92,13 +102,13 @@ export function createBodyShadow({world,scene,small=false,direction=V(.78,.66,-.
    renderer.getClearColor(color)
    const parent=body.parent,visible=core.head.visible
    const was=body.visible,bib=rig.bib.visible;rig.bib.visible=false
-   stage.add(body);body.visible=core.head.visible=core.torso.visible=true
+   stage.add(body);body.visible=core.waist.visible=core.head.visible=core.torso.visible=true
    try{
      renderer.setRenderTarget(map);renderer.setClearColor(0,0);renderer.clear()
      renderer.render(stage,cam)
    }finally{
      stage.remove(body);parent?.add(body)
-     core.head.visible=core.torso.visible=visible;body.visible=was;rig.bib.visible=bib
+     core.waist.visible=core.head.visible=core.torso.visible=visible;body.visible=was;rig.bib.visible=bib
      renderer.setRenderTarget(save);renderer.setClearColor(color,alpha)
    }
  }

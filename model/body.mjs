@@ -39,6 +39,7 @@ export function createBodyRig({surfaces,seat=true}={}){
    core.pack.visible=!includeSeat
    base.position.z=.61*(1-p.seat)
    base.position.y=-.42*(1-p.seat)
+   core.waist.visible=upper
    bib.visible=!upper
    bib.position.fromArray(p.pelvis)
    bib.scale.y=Math.max(.34,eye-p.pelvis[1])/.73

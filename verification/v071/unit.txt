@@ -1,0 +1,207 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> stride-human-fps@0.7.1 test
+> node --test --test-concurrency=1 tests/*.test.mjs
+
+✔ KeyW double press runs, release gap and second pair slide in the same direction (72.021247ms)
+✔ KeyS double press runs, release gap and second pair slide in the same direction (27.155127ms)
+✔ KeyD double press runs, release gap and second pair slide in the same direction (36.754493ms)
+✔ KeyA double press runs, release gap and second pair slide in the same direction (21.073922ms)
+✔ W held during D,D yields a rightward slide without residual forward drift (15.732271ms)
+✔ ignore key repeat, mismatched keys, slow pairs, disabled pairs and expired running state (1.772222ms)
+✔ two pairs between display updates produce one sprint and one buffered slide (15.231953ms)
+✔ tap C at rest toggles, even across a frame shorter than one fixed step (25.448638ms)
+✔ a short crouch at 0, 83 and 225 ms into a run is enough for a full slide on every profile (180.146687ms)
+✔ a second C cancels slide or pending request, a beam prevents unsafe standing (24.109862ms)
+✔ toggle by default on all devices and explicit hold option for both actions (1.157725ms)
+✔ assist checks angle, range, enabled and hit flags, occlusion and closest candidate (19.665373ms)
+✔ assist strength, angular wrap, intentional flicks, hip fire and near-centre convergence (0.284175ms)
+✔ two independent E presses climb the front faces to 2.05 m and 4.20 m (69.823482ms)
+✔ 4.20 m side climb and roof access through the rail opening (48.771838ms)
+✔ climb requires a clear facing edge, the correct tag, safe ceiling and reachable top (6.329861ms)
+✔ E can be queued approaching a box, and a new obstacle interrupts without clipping (26.71937ms)
+✔ high-level factory loads a JSON profile and keeps independent body state (61.042651ms)
+✔ presentation can be sampled many times, movement events still occur only once (7.808634ms)
+✔ missing world or invalid tuning fails explicitly (16.902894ms)
+✔ portable factory exposes a climb prompt and supports an interact press shorter than one tick (38.681867ms)
+✔ portable assist obeys ADS, visibility, target state and manual turn priority (17.869798ms)
+✔ SR-17 raised stock treads, optic inner lip and fore-end have real surface clearance (2875.724444ms)
+✔ ADS stops drifting at the final subpixel, preserves trajectory, and keeps recoil (126.581109ms)
+✔ mantle • after releasing the edge no part of either glove comes back before landing (1292.706328ms)
+✔ ladder • after releasing the edge no part of either glove comes back before landing (2272.453825ms)
+✔ v0.4.0 Studio pose JSON remains readable (4.919521ms)
+✔ CORE airborne slide changes horizontal speed, not the arc, landing tick or head height abruptly (25.484218ms)
+✔ SNAP airborne slide changes horizontal speed, not the arc, landing tick or head height abruptly (16.978956ms)
+✔ FLOW airborne slide changes horizontal speed, not the arc, landing tick or head height abruptly (20.010421ms)
+✔ a jump buffered during the slide takes off with full horizontal speed, then rearms the air move (15.30196ms)
+✔ one forward launch per flight including simultaneous jump and crouch, no repeat stacking (0.86055ms)
+✔ air steering honors the explicit slide direction, zero tuning preserves the older crouch (8.249366ms)
+✔ showcase FLOW air slide goes under the beam and a second one clears the jump gate (25.898833ms)
+✔ upper deck airborne slide cannot carry the player out of the arena (32.743087ms)
+✔ held primary fires automatically, changes only the active magazine, and auto-reloads empty (4.450487ms)
+✔ pistol is semiautomatic and each slot retains its own count across switches and reloads (8.389845ms)
+✔ reload interrupt before and after insertion retains the correct ammo, and strike occurs once (10.832676ms)
+✔ climbing clears pending attacks and no shot or punch leaks into the landing (0.254377ms)
+✔ short trigger edge survives a render frame with no physics; a late melee input queues a swap (0.138737ms)
+✔ nearby strikes choose a single visible target inside the arc and respect obstructions (0.455466ms)
+Locked sole samples 252 max drift 2.220446049250313e-16 m
+Whole-body tape 23 clips 9992 ankles, peak local travel 0.09200000000000012 m. Minimum sole Y -1.3877787807814457e-16
+Seated legs, minimum bottom-plane clearance 0.29772408722232824 m
+✔ The 120 Hz movement, view, events and aim are identical with and without a body (1009.864436ms)
+✔ Stationary ground, crouch and moving foot strikes hold the heel and toe on the deck (366.097797ms)
+✔ Movement clips keep the two bone lengths, joint continuity and ground clearance (860.119309ms)
+✔ Air slide extends a leg without cancelling ascent and landing compresses the pelvis (68.184589ms)
+✔ Seat and feet rewind from the same latch without ever lifting the visor into the forward view (160.78791ms)
+✔ Shoe samples pick the upper deck and ignore a high ceiling (12.484331ms)
+✔ Body data and pose round-trip, including the previous 0.6.1 inspector (64.151568ms)
+✔ 0.3.0 portable API preserved and movement has no Three.js dependency (35.668836ms)
+✔ CORE replays 1,200 original frames with weapons, inputs and camera (682.897676ms)
+✔ SNAP replays 1,200 original frames with weapons, inputs and camera (410.495624ms)
+✔ FLOW replays 1,200 original frames with weapons, inputs and camera (240.998404ms)
+✔ Off-axis, obstructed, too high and rear contacts do not steal the focus (18.569259ms)
+✔ A different prompt, owner or action must wait for a new edge (1.514905ms)
+✔ No interaction through a wall or while sliding, climbing or in flight (48.438078ms)
+✔ Cell, switch, lever • cancel on the last tick, retry and commit exactly once (105.360754ms)
+✔ The same moving shutter blocks the cylinder, aim ray and interaction until clear (31.270565ms)
+✔ Pilot handover, partial progress and release cannot reuse input or reset the holder (31.897392ms)
+✔ A world-space index pad stays on a moving switch through camera translation and rotation (5145.863647ms)
+✔ Both hands stay coupled to separate tilted stick sockets. Bone lengths remain unchanged (3925.030367ms)
+✔ Host profile remains backward compatible. Previous Studio pose imports with legacy elbow intact (9.359224ms)
+SR-17 shoot FPS 145 ticks. Peak vs bottom (px at 720p) 59.01 -> -57.19 max transform delta 2.220446049250313e-16 wrist (deg) 33.95 max step (mm) 8.37
+SR-17 burst FPS 159 ticks. Peak vs bottom (px at 720p) 80.90 -> -32.88 max transform delta 2.220446049250313e-16 wrist (deg) 34.09 max step (mm) 21.17
+SR-17 shoot C-T 145 ticks. Peak vs bottom (px at 720p) 239.55 -> -4.40 max transform delta 1.1102230246251565e-16 wrist (deg) 42.46 max step (mm) 8.09
+Moving FLOW hip/ADS blend 30 shots, peak vs bottom (720p) -32.88
+✔ SR-17 • clear lower edge through kick and recovery / shoot FPS (2248.239427ms)
+✔ SR-17 • clear lower edge through kick and recovery / burst FPS (2625.801374ms)
+✔ SR-17 • clear lower edge through kick and recovery / shoot C-T (1873.773394ms)
+✔ VX-9 and free hands retain the same IK and twist. Aiming while the left hand is released does not apply tuck. (4817.43155ms)
+✔ ORBIT • visible guard components and old pad are mutually exclusive, geometry and normals are finite (162.441177ms)
+✔ Studio v0.5.0 migration keeps the clip, cue settings and edits. v0.5.1 also remembers the comparison. (180.101997ms)
+✔ FLOW • full magazine fired in motion, hip to ADS and back, steady hand target and shoulder clearance (5417.564877ms)
+SR-17 16:9 / FOV 50 • magazine below bottom edge 81 116 both 36 ticks
+SR-17 18 views • fully offscreen time in ticks 21 44
+VX-9 16:9 / FOV 50 • magazine below bottom edge 63 88 both 26 ticks
+VX-9 18 views • fully offscreen time in ticks 16 31
+✔ SR-17 • hand and entire pack pass below the frame at 120 Hz (5005.597742ms)
+✔ SR-17 • two shells change below the view, route returns along a different arc, scrub and insert are deterministic (243.454275ms)
+✔ SR-17 • interruption while exchanging restores the seated pack with the correct ammo (47.045707ms)
+✔ VX-9 • hand and entire pack pass below the frame at 120 Hz (3611.056253ms)
+✔ VX-9 • two shells change below the view, route returns along a different arc, scrub and insert are deterministic (102.867171ms)
+✔ VX-9 • interruption while exchanging restores the seated pack with the correct ammo (20.583886ms)
+✔ VX-9 • four fingers wrap the outside of the firing hand and stay registered through sight and recoil (373.020679ms)
+✔ v043 studio poses migrate and the pause band is inside the exchange window (2.130881ms)
+SR-17 back, slide, lift peaks (120 Hz) 1 2 3
+VX-9 back, slide, lift peaks (120 Hz) 1 2 4
+SR-17 muzzle centre, pixels below aim at 720p 41
+✔ handing 21 shots to the mixer never duplicates the last one, even on uneven render boundaries (224.725088ms)
+✔ SR-17 • bolt, body and barrel have distinct envelopes (59.041323ms)
+✔ SR-17 • dry stop persists after seating, release is not doubled (599.760053ms)
+✔ SR-17 • all firing events in the drill retain the sight through ADS and the swap (2564.477613ms)
+✔ SR-17 • deterministic case ejection, VFX solo and historical transform (104.802156ms)
+✔ SR-17 • cancel and traversal do not emit a delayed seat or rack (31.225388ms)
+✔ VX-9 • bolt, body and barrel have distinct envelopes (8.33691ms)
+✔ VX-9 • dry stop persists after seating, release is not doubled (76.055912ms)
+✔ VX-9 • all firing events in the drill retain the sight through ADS and the swap (1425.003707ms)
+✔ VX-9 • deterministic case ejection, VFX solo and historical transform (56.209512ms)
+✔ VX-9 • cancel and traversal do not emit a delayed seat or rack (39.030321ms)
+✔ 48 kHz stereo bank is reproducible, gain bounded, four shot variants per weapon (6155.400453ms)
+✔ impact directions and transient budgets (36.896522ms)
+✔ 0.4.4 pose migration and Studio drill scrubbing beyond tick 400 (55.267104ms)
+✔ range hip fire • SR-17 muzzle stays below the hit marker during each impulse (461.54837ms)
+✔ hands return from the pouch when an interrupted partial reload immediately fires (573.534399ms)
+✔ no firearm required for gloves, props or cockpit (4581.192699ms)
+✔ one glove without an arm, custom hand and receiver factories, guns without arms (15967.131985ms)
+✔ close wall and portrait sweeps: no detached wrist at default grip offsets (9779.11314ms)
+✔ driver hand-off consumes pending commands without resetting ammunition (1.396565ms)
+✔ reproducible profile benchmarks and an independent config (45.690389ms)
+✔ same held inputs and jump edge at 24/30/60/75/90/120/144/240 Hz (221.104471ms)
+✔ diagonal is normalized, analog magnitude is kept, aim cancels sprint (2.093824ms)
+✔ mouse deltas apply immediately without dt, look changes do not steer a ballistic jump (1.542915ms)
+✔ variable FOV, view motion, aspect and view sampling do not write the controller (25.360866ms)
+✔ a substep jump is kept and consumed once, large dt is bounded (0.575277ms)
+✔ jump at the edge, expiry after walking off, and no extra mid-air jump (0.752466ms)
+✔ early jump/slide near the ground and long-held crouch (10.923121ms)
+✔ late crouch release and jump below the low beam do not push eye through concrete (8.29084ms)
+✔ wall preserves the tangent, not the inward component (1.305935ms)
+✔ stair height, step limit and head clearance during a step (3.832239ms)
+✔ ten steps up and down cause no false landing or missed tread (18.890089ms)
+✔ ceiling clamps an upward jump without teleporting (1.198558ms)
+✔ an ordered timed run completes on all three profiles including an actual slide and jump (49.590369ms)
+✔ cannot earn the finish by bypassing a gate (0.731298ms)
+✔ arbitrary movement stays finite and clear of obstacles after each tick (1264.571342ms)
+C-T 0 {
+  n: 4996,
+  max: 79.44606509220259,
+  step: 0.08802872449335847,
+  delta: 16.85330085869001
+}
+C-T 1 {
+  n: 4950,
+  max: 75.33090133572684,
+  step: 0.08802872449335847,
+  delta: 16.85330085869001
+}
+✔ ORBIT • same packed geometry for both forearms, independent IK and labels (1776.144104ms)
+✔ C-T • shoulder, wrist, ADS and release sweep at studio framing / 0 (3285.208009ms)
+✔ C-T • physical contact sides in gun space / 0 (420.932129ms)
+✔ C-T • unobstructed sight line, no displacement at rest / 0 (201.632257ms)
+✔ C-T • live counter follows active slot and the existing insert tick / 0 (1415.10237ms)
+✔ C-T • shoulder, wrist, ADS and release sweep at studio framing / 1 (2314.818811ms)
+✔ C-T • physical contact sides in gun space / 1 (11.89435ms)
+✔ C-T • unobstructed sight line, no displacement at rest / 1 (64.011628ms)
+✔ C-T • live counter follows active slot and the existing insert tick / 1 (1036.745833ms)
+✔ Studio migration accepts v041, saves C-T and preserves finger edits (3.111634ms)
+Hold • all arm surfaces / signed bottom plane margin (mm) 129.751 max socket drift (m) 1.7763568394002505e-15
+Entry/exit • 849 ticks, elbow + 60 mm of forearm, minimum (mm) 15.268 { aspect: 1.7777777777777777, hfov: 103, slot: 0, armed: true, t: 52 } grip drift (m) 3.66205343881779e-15
+Offset • 676 ticks, margin (mm) 15.268 worst drift (m) 3.66205343881779e-15
+✔ PILOT • at full throw, no glove, sleeve or arm is inside the lower frustum (3010.985151ms)
+✔ PILOT • both elbows and proximal sleeves on approach, return, cancellation and re-entry (5173.20307ms)
+✔ PILOT • old pose data can be loaded, and a normal reset closes the gate (9.673406ms)
+✔ PILOT • offset approaches and moving-stick releases in both directions (3569.663228ms)
+✔ Chromium warp • pre-lock position, zero client coordinates, button edges and real flicks (13.014892ms)
+Full inventory excluding labels/glass/flash 528790
+{
+  slot: 0,
+  num: 4996,
+  max: 1.2412670766236366e-16,
+  turn: 16.85330085869001,
+  wrist: 75.33090133572684,
+  maxStep: 0.08802872449335847
+}
+{
+  slot: 1,
+  num: 4950,
+  max: 1.2412670766236366e-16,
+  turn: 16.85330085869001,
+  wrist: 75.33090133572684,
+  maxStep: 0.08802872449335847
+}
+✔ all pieces have finite positions, normals, indices and independent material channels (683.599272ms)
+✔ 120 Hz pose sweep, slot 0 • rigid bone lengths, poles and reachable goals (2489.969907ms)
+✔ 120 Hz pose sweep, slot 1 • rigid bone lengths, poles and reachable goals (1957.296722ms)
+✔ full ADS stays on optical axis over recoil, all aspect ratios and pose offsets (51.529581ms)
+✔ magazine, ammunition, charging handle, strike and swap follow gameplay ticks (94.022886ms)
+✔ reload interrupt resets motion without granting a cancelled mag (27.875731ms)
+✔ five articulated chains per hand, preset isolation and individual finger offset (24.160795ms)
+✔ v041 vertical grips remain compatible with swappable weapon factories (6297.672733ms)
+✔ IK/FK interpolation conserves lengths including unreachable, singular and near targets (19.084224ms)
+✔ world projection, wall retraction and shadow do not change game state (32.107755ms)
+✔ cockpit sample uses moving sockets, world-space camera and independent pilot scale (1706.989085ms)
+✔ JSON pose validates version, clip names, array bounds and control ranges (3.104619ms)
+{ slot: 0, down: 40, up: 46 }
+{ slot: 1, down: 33, up: 38 }
+✔ Stow and raise have distinct mass, first and last ticks ease and input gates immediately (150.491282ms)
+✔ Request reversal preserves pose and rate, even on repeated presses (34.17574ms)
+✔ Empty hands and armed grips trade places only outside the frame (27.38499ms)
+✔ Action on V is cancelled just once. Pose retains the correct magazine and round count until off screen (17.796509ms)
+✔ Grip sockets, trigger, lens, magazine and rest pose stay coherent during transport (1219.394389ms)
+✔ Both guns and both arms clear the viewport before the visibility switch (1544.588436ms)
+✔ Older Studio settings import under v0.7.1 without rescaling poses (13.664256ms)
+ℹ tests 146
+ℹ suites 0
+ℹ pass 146
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 248729.641582

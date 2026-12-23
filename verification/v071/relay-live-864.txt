@@ -1,0 +1,11 @@
+158.0.8127.0
+index.html loaded, no test parameters
+6 → CELL
+E → interacting
+ARM ready
+Pause candidate [True, 'play relay']
+G pressed [False, 'relay']
+Pause OK
+Pilot shortcut / E / drive / E released OK
+Stride-v071-Studio.html loaded, no test parameters
+Studio step OK 0.150 s　/　018 T

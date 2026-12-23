@@ -43,4 +43,8 @@ exclude:
   - examples/body.mjs
   - examples/Stride-v061-Minimal.html
   - examples/Stride-v061-Studio.html
+  - examples/stow.mjs
+  - examples/Stride-v070-Minimal.html
+  - examples/Stride-v070-Studio.html
   - NOTES-v061.md
+  - NOTES-v070.md

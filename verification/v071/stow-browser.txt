@@ -1,0 +1,6 @@
+158.0.8127.0 STRIDE / BODY AWARENESS v0.7.1
+V mid-lower reversal and return 0.34048275734914635
+V during reload, held R2 suppressed, new edge fired once
+VX-9 33/38 ticks, B unarmed and back
+Hidden carry survived pilot station use and release
+Focus, ADS, FPS Studio stow with bone overlay and rewind OK

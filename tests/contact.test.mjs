@@ -1,4 +1,4 @@
-// STRIDE v0.7.0 • contact arbitration, transactions, world-space rig.
+// STRIDE v0.7.1 • contact arbitration, transactions, world-space rig.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -131,5 +131,5 @@ test('Host profile remains backward compatible. Previous Studio pose imports wit
  assert.equal(createHumanFPS(flatWorld(),{name:'FLOW'}).tune.run,PROFILES.FLOW.run)
  const old={...initial(),version:'0.5.1',legacyElbow:true}
  const converted=decode(JSON.stringify(old))
- assert.equal(converted.version,'0.7.0');assert.equal(converted.legacyElbow,true)
+ assert.equal(converted.version,'0.7.1');assert.equal(converted.legacyElbow,true)
 })
